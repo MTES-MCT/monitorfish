@@ -97,7 +97,7 @@ export const generateHTML = (data: TemplateData) => `
             <img id="logo_cnsp" src="logo_cnsp.jpg" alt="Logo CNSP"/>
           </td>
           <td>
-            <img id="logo_gouvernement" src="gouvernement.jpg" alt="Logo Gouvernement"/>
+            <img id="logo_gouvernement" src="logo_gouvernement.png" alt="Logo Gouvernement"/>
           </td>
         </tr>
       </table>

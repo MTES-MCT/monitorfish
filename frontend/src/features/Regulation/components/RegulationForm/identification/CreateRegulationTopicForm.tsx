@@ -2,6 +2,8 @@ import { Accent, Button, TextInput } from '@mtes-mct/monitor-ui'
 import { useState } from 'react'
 import styled from 'styled-components'
 
+import { getRegulationTopic } from './utils'
+
 export function CreateRegulationTopicForm({ onCancelEdit, updateTopic }) {
   const [topicPlace, setTopicPlace] = useState<string | undefined>('')
   const [topicPlaceError, setTopicPlaceError] = useState<string | undefined>(undefined)
@@ -17,13 +19,10 @@ export function CreateRegulationTopicForm({ onCancelEdit, updateTopic }) {
   }
 
   const addNewTopic = () => {
-    if (topicPlace === '') {
+    if (!topicPlace?.trim()) {
       setTopicPlaceError('Le lieu est requis')
     } else {
-      const regulationTopic = `${topicPlace}
-        ${topicSpecies ? ` - ${topicSpecies}` : ''}
-        ${topicGears ? ` - ${topicGears}` : ''}
-        ${topicOtherIndications ? ` - ${topicOtherIndications}` : ''}`
+      const regulationTopic = getRegulationTopic([topicPlace, topicSpecies, topicGears, topicOtherIndications])
 
       updateTopic(regulationTopic)
       resetThemeForm()

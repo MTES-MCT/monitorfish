@@ -61,9 +61,17 @@ export const generateHTML = (data: TemplateData) => `
             ${data.portLandingAuthorization}`
                 : ''
             }
+            <p class="legal-basis">Au titre du règlement (CE) n° 1005/2008 du Conseil du 29 septembre 2008</p>
             </td>
           </tr>
-        </table>
+        </table>${
+          data.hasAuthorization
+            ? `
+        <p class="notice">
+          L'autorisation délivrée par le CNSP vaut exclusivement au regard des exigences réglementaires applicables à l'activité de pêche et ne saurait constituer une autorisation d'accès au port. L'admission du navire dans l'enceinte portuaire est subordonnée à l'obtention de l'autorisation expresse de la capitainerie.
+        </p>`
+            : ''
+        }
       </section>
       <section>
         <h2>ACTIVITÉ DU NAVIRE</h2>
@@ -254,6 +262,21 @@ hr {
 
 .unauthorized {
     color: var(--maximum-red);
+}
+
+.legal-basis {
+    margin: 2px 0 0 0;
+    color: var(--slate-gray);
+    font-style: italic;
+}
+
+.notice {
+    margin: 12px 0 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--maximum-red);
+    background-color: var(--maximum-red-15);
+    line-height: 14px;
+    text-align: justify;
 }
 
 tr {

@@ -7,6 +7,40 @@ export const NEW_FEATURES: Array<MonitorFishFeature> = isCypress()
   ? dummyNewFeatures
   : [
       {
+        date: '2026-11-24',
+        description: `Les types de préavis ont été mis à jour selon l'arrêté du 3 juillet 2026.
+
+**Délai selon la durée de marée** (navires de 12 m et plus avec captures à bord) :
+
+- **MEMN** : Marée ≥ 96h → 4h, Marée < 96h → 2h
+- **NAMO** et **SA** : Marée ≥ 96h → 4h, Marée 24-96h → 3h, Marée < 24h → 1h
+- **MED** : Marée ≥ 24h → 4h, Marée < 24h → 1h
+- **Corse** : « Préavis Corse » → 4h
+
+**Nouveaux types** :
+
+- « Préavis sans capture » : navires de 12 m et plus sans capture à bord → 30 min
+- « Préavis NAMO - coquille Saint-Jacques navires 22-29-35 » → 30 min
+- « Préavis ports désignés anchois » : à partir de 1 t en 27.7.e, 27.7.h et 27.8
+- « Préavis 0 » : captures déclarées à 0 kg → 30 min (désormais sélectionnable dans le filtre comme les autres types)
+
+**Affichage** :
+
+- La colonne et le filtre « Types de préavis » sont renommés **« Critères réglementaires »**
+- Liste : la durée de marée est affichée en tag, et la durée calculée est indiquée dans le détail de chaque ligne
+- Fiche du préavis : tous les types attribués sont affichés en tag`,
+        for: 'ALL',
+        title: `Préavis – Mise à jour des types de préavis (arrêté du 3 juillet 2026)`,
+        type: 'IMPROVEMENT'
+      },
+      {
+        date: '2026-11-23',
+        description: `Le filtre par zone de la recherche des zones réglementaires est désormais directement visible sous le champ de recherche : cliquez sur « Définir une zone de recherche sur la carte », puis tracez un rectangle sur la carte pour n'afficher que les zones réglementaires qui l'intersectent.`,
+        for: 'ALL',
+        title: `Zones réglementaires – Filtre par zone plus visible`,
+        type: 'IMPROVEMENT'
+      },
+      {
         date: '2026-11-19',
         description: `Les photos des navires sont de retour dans l'onglet « Résumé » de la fiche navire. Elles proviennent désormais d'[Open Vessel Photos](https://openvesselphotos.org/fr), une photothèque ouverte de navires sous licence libre, et sont affichées avec leurs crédits.
 

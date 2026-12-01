@@ -276,7 +276,6 @@ hr {
     border-left: 3px solid var(--maximum-red);
     background-color: var(--maximum-red-15);
     line-height: 14px;
-    text-align: justify;
 }
 
 tr {

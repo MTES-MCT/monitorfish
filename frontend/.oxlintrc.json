@@ -126,13 +126,15 @@
     // config maps to "error". They report 126 pre-existing violations that predate the rules and are
     // unrelated to any React Compiler adoption (the compiler is not enabled here). Rather than
     // switching the rules off wholesale, the offending files are baselined below so the rules still
-    // gate every new file — shrink these lists, never extend them.
+    // gate every new file — shrink these lists, never extend them. The only extension came from
+    // OxLint 1.95, whose sharper analysis flagged 9 more pre-existing files.
     {
       // @tanstack/react-table and @tanstack/react-virtual mutate during render; the incompatibility is
       // in the libraries, so there is nothing to fix on our side until they support the compiler.
       "files": [
         "src/features/Alert/components/SideWindowAlerts/AlertListAndReportingList/PendingAlertsList.tsx",
         "src/features/Alert/components/SideWindowAlerts/AlertsManagementList/index.tsx",
+        "src/features/PriorNotification/components/PriorNotificationList/index.tsx",
         "src/features/Reporting/components/ReportingTable/index.tsx",
         "src/features/Vessel/components/VesselList/index.tsx",
         "src/features/Vessel/components/VesselSidebar/components/TrackRequest/PositionsTable.tsx",
@@ -167,6 +169,7 @@
         "src/features/InterestPoint/layers/InterestPointLayer.tsx",
         "src/features/Logbook/overlays/LogbookMessageOverlay.tsx",
         "src/features/Map/components/ControlOverlay/index.tsx",
+        "src/features/Map/components/Overlay/hooks/useMapOverlay.ts",
         "src/features/Map/components/RightClickMapMenu.tsx",
         "src/features/Map/layers/hooks/useIsZooming.ts",
         "src/features/Measurement/components/MeasurementOverlay.jsx",
@@ -186,8 +189,10 @@
         "src/features/Reporting/components/ReportingForm/Form.tsx",
         "src/features/Reporting/components/ReportingForm/index.tsx",
         "src/features/RiskFactor/components/RiskFactorResume/ImpactRiskFactorDetails.tsx",
+        "src/features/SideWindow/index.tsx",
         "src/features/Station/components/SelectedStationOverlay.tsx",
         "src/features/Station/components/StationLayer/index.ts",
+        "src/features/Vessel/components/VesselLabelOverlay/index.tsx",
         "src/features/Vessel/components/VesselSearch/index.tsx",
         "src/features/VesselSearch/index.tsx",
         "src/hooks/useListPagination.ts",
@@ -205,7 +210,9 @@
         "src/features/ControlObjective/components/ControlObjectiveTable/index.tsx",
         "src/features/FleetSegment/components/FleetSegmentsBackoffice/index.tsx",
         "src/features/Logbook/components/VesselLogbook/LogbookSummary/summaries/FARMessageResume.tsx",
+        "src/features/Logbook/components/VesselLogbook/LogbookSummary/summaries/common/SpeciesAndWeightChart.tsx",
         "src/features/Map/components/ControlOverlay/index.tsx",
+        "src/features/Map/components/Overlay/hooks/useMapOverlay.ts",
         "src/features/Map/components/RightClickMapMenuOverlay.jsx",
         "src/features/Map/components/TrackTypeOverlay/index.tsx",
         "src/features/Map/components/VesselTrackOverlay/index.jsx",
@@ -222,12 +229,16 @@
         "src/features/Regulation/components/RegulationTables/LawType.tsx",
         "src/features/Regulation/components/RegulationTables/RegulatoryTopicInput.tsx",
         "src/features/Reporting/components/IUUReportingMapForm/index.tsx",
+        "src/features/SideWindow/index.tsx",
         "src/features/Station/components/StationCard/index.tsx",
         "src/features/Vessel/components/VesselEstimatedPositionOverlay/index.jsx",
+        "src/features/Vessel/components/VesselLabelOverlay/index.tsx",
         "src/features/Vessel/components/VesselList/FilterBar.tsx",
         "src/features/Vessel/components/VesselLoader.tsx",
         "src/features/Vessel/components/VesselSearch/index.tsx",
         "src/features/Vessel/components/VesselSidebar/components/Summary.tsx",
+        "src/features/Vessel/layers/VesselsLabelsLayer/index.tsx",
+        "src/features/VesselGroup/components/EditDynamicVesselGroupDialog/index.tsx",
         "src/features/VesselGroup/components/VesselGroupList/hooks/useGetVesselGroupsWithVessels.ts",
         "src/features/VesselSearch/index.tsx",
         "src/hooks/useClickOutsideWhenOpened.jsx",

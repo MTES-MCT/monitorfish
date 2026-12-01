@@ -1,7 +1,11 @@
-import { bannerStackAdapter, sideWindowActions } from '../slice'
+import { sideWindowActions } from '../slice'
 
 import type { MainAppThunk } from '@store'
 import type { BannerStackItem, BannerStackItemProps } from 'types'
+
+// IDs must never be reused: deriving them from the stack size gives an already used ID when a banner other than the
+// last one has been removed, and the new banner is then silently dropped by the entity adapter.
+let lastBannerId = 0
 
 /**
  * Add a banner to the side window.
@@ -11,9 +15,9 @@ import type { BannerStackItem, BannerStackItemProps } from 'types'
  */
 export const addSideWindowBanner =
   (props: BannerStackItemProps): MainAppThunk<number> =>
-  (dispatch, getState) => {
-    const { bannerStack } = getState().sideWindow
-    const nextId = bannerStackAdapter.getSelectors().selectTotal(bannerStack) + 1
+  dispatch => {
+    lastBannerId += 1
+    const nextId = lastBannerId
     const bannerStackItem: BannerStackItem = { id: nextId, props }
 
     dispatch(sideWindowActions.addBanner(bannerStackItem))

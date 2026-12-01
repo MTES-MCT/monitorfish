@@ -23,11 +23,6 @@ export const deleteVesselGroup =
       await dispatch(vesselGroupApi.endpoints.deleteVesselGroup.initiate(vesselGroupId)).unwrap()
       await dispatch(vesselGroupActions.vesselGroupIdHidden(vesselGroupId))
 
-      const vessels = await dispatch(
-        vesselApi.endpoints.getActiveVessels.initiate(undefined, RTK_FORCE_REFETCH_QUERY_OPTIONS)
-      ).unwrap()
-      dispatch(saveActiveVesselsAndDisplayLastPositions(vessels))
-
       dispatch(
         addMainWindowBanner({
           children: 'Le groupe de navires a bien été supprimé.',
@@ -46,6 +41,12 @@ export const deleteVesselGroup =
           withAutomaticClosing: true
         })
       )
+
+      // Refresh vessels once the user has been notified: refetching and rendering all active vessels can be slow
+      const vessels = await dispatch(
+        vesselApi.endpoints.getActiveVessels.initiate(undefined, RTK_FORCE_REFETCH_QUERY_OPTIONS)
+      ).unwrap()
+      dispatch(saveActiveVesselsAndDisplayLastPositions(vessels))
     } catch (error) {
       dispatch(
         addMainWindowBanner({

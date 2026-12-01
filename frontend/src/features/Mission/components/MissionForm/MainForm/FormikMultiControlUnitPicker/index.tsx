@@ -53,16 +53,18 @@ export function FormikMultiControlUnitPicker({
     name: string
   }>
 
+  const selectedControlUnits = values[name]
+
   const removeUnit = useCallback(
     (index: number) => {
-      const nextControlUnits = remove(index, 1, values[name])
+      const nextControlUnits = remove(index, 1, selectedControlUnits)
 
       updateMissionActionOtherControlsCheckboxes(values, isPreviousControlUnitPAMOrULAM)
       setFieldValue(name, nextControlUnits)
     },
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [values[name], isPreviousControlUnitPAMOrULAM]
+    [selectedControlUnits, isPreviousControlUnitPAMOrULAM]
   )
 
   const handleChange = useCallback(
@@ -70,10 +72,10 @@ export function FormikMultiControlUnitPicker({
       index: number,
       nextControlUnit: LegacyControlUnit.LegacyControlUnit | LegacyControlUnit.LegacyControlUnitDraft
     ) => {
-      const nextControlUnits = update(index, nextControlUnit, values[name])
+      const nextControlUnits = update(index, nextControlUnit, selectedControlUnits)
 
       // Resetting on any edit would erase the checkboxes at each keystroke in the unit contact
-      if (values[name][index]?.id !== nextControlUnit.id) {
+      if (selectedControlUnits[index]?.id !== nextControlUnit.id) {
         updateMissionActionOtherControlsCheckboxes(values, isPreviousControlUnitPAMOrULAM)
       }
 
@@ -82,7 +84,7 @@ export function FormikMultiControlUnitPicker({
     },
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [values[name], isPreviousControlUnitPAMOrULAM]
+    [selectedControlUnits, isPreviousControlUnitPAMOrULAM]
   )
 
   useEffect(() => {

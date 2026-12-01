@@ -5,7 +5,7 @@ import { isUnauthorizedOrForbidden } from '@api/utils'
 import { FrontendApiError } from '@libs/FrontendApiError'
 import { createApi, fetchBaseQuery, retry } from '@reduxjs/toolkit/query/react'
 import { normalizeRtkBaseQuery } from '@utils/normalizeRtkBaseQuery'
-import ky, { HTTPError } from 'ky'
+import ky, { isHTTPError } from 'ky'
 
 import { HttpStatusCode, RTK_TRANSIENT_ERROR_RETRY_DELAYS_MS, RtkCacheTagType } from './constants'
 import { RTK_RETRY_OPTIONS } from './retry'
@@ -148,8 +148,12 @@ export const monitorfishApiKy = ky.extend({
   credentials: 'include',
   hooks: {
     beforeError: [
-      async error => {
-        const { request, response } = error
+      async ({ error, request }) => {
+        if (!isHTTPError(error)) {
+          return error
+        }
+
+        const { response } = error
 
         let requestData
         try {
@@ -159,34 +163,23 @@ export const monitorfishApiKy = ky.extend({
           console.error('Could not parse request data', error)
         }
 
-        let responseData
-        try {
-          responseData = await response.json()
-        } catch {
-          // eslint-disable-next-line no-console
-          console.error('Could not parse response data', error)
-        }
-
         const customError: CustomResponseError = {
           path: response.url,
           requestData,
-          responseData,
+          responseData: error.data as BackendApi.ResponseBodyError | undefined,
           status: response.status
         }
         const email = response.headers.get(EMAIL_HEADER) ?? undefined
         redirectToLoginIfUnauthorized(customError, email)
 
-        // `beforeError` hook expect an HTTPError, so we fake it with `as unknown as HTTPError`
-        return new FrontendApiError(customError.status.toString(), customError) as unknown as HTTPError
+        return new FrontendApiError(customError.status.toString(), customError)
       }
     ],
     beforeRetry: [
       async ({ error }) => {
-        if (error) {
-          // Retry is not necessary when request is unauthorized
-          if (isUnauthorizedOrForbidden((error as HTTPError).response?.status)) {
-            return ky.stop
-          }
+        // Retry is not necessary when request is unauthorized
+        if (isHTTPError(error) && isUnauthorizedOrForbidden(error.response.status)) {
+          return ky.stop
         }
 
         return undefined

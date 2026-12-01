@@ -45,6 +45,10 @@ export function getHtmlContent(
     )
     .join('')
 
+  const isLanding = pno.message.purpose === PriorNotification.PurposeCode.LAN
+  const hasAuthorization =
+    !!pno.message.hasPortEntranceAuthorization || (isLanding && !!pno.message.hasPortLandingAuthorization)
+
   const data = {
     catchDetails,
     externalReferenceNumber: pno.externalReferenceNumber ?? 'Aucun',
@@ -52,10 +56,11 @@ export function getHtmlContent(
       ? `flags/${getAlpha2CodeFromAlpha2or3Code(pno.flagState)?.toLowerCase()}.png`
       : 'flags/unknown.png',
     gearDetails,
+    hasAuthorization,
     imo: pno.imo ?? 'Aucun',
     internalReferenceNumber: pno.internalReferenceNumber ?? 'Aucun',
     ircs: pno.ircs ?? 'Aucun',
-    isLanding: pno.message.purpose === PriorNotification.PurposeCode.LAN,
+    isLanding,
     isZero: !!pno.message.pnoTypes?.some(({ pnoTypeName }) => pnoTypeName === PRIOR_NOTIFICATION_ZERO_TYPE_NAME),
     port: pno.message.port,
     portEntranceAuthorization: pno.message.hasPortEntranceAuthorization

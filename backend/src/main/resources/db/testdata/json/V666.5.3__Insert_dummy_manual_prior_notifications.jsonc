@@ -80,6 +80,7 @@
             // - Under charter
             // - With 2 reportings
             // - Flag state: BEL
+            // - Port entrance and landing authorized
             // - Created by editor@example.org and updated by editor@example.org
             {
                 "report_id": "00000000-0000-4000-0000-000000000002",
@@ -179,6 +180,8 @@
                         }
                     ],
                     "faoZone": null,
+                    "hasPortEntranceAuthorization": true,
+                    "hasPortLandingAuthorization": true,
                     "isBeingSent": true,
                     "isInVerificationScope": false,
                     "isSent": false,
@@ -348,6 +351,7 @@
             // - Landing date = Arrival date
             // - Zero notice
             // - Flag state: ITA
+            // - Port entrance and landing denied
             {
                 "report_id": "00000000-0000-4000-0000-000000000005",
                 "cfr": "CFR120",
@@ -390,6 +394,8 @@
                         }
                     ],
                     "faoZone": null,
+                    "hasPortEntranceAuthorization": false,
+                    "hasPortLandingAuthorization": false,
                     "isBeingSent": true,
                     "isInVerificationScope": false,
                     "isSent": false,

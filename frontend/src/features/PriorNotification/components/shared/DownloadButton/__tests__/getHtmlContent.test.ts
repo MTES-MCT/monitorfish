@@ -257,9 +257,13 @@ describe('PriorNotificationCard/utils.getHtmlContent()', () => {
             <td>
             <strong class="unauthorized">Interdiction donnée d'entrer au port<br/></strong>
             <strong class="authorized">Autorisation donnée de débarquer<br/></strong>
+            <p class="legal-basis">Au titre du règlement (CE) n° 1005/2008 du Conseil du 29 septembre 2008</p>
             </td>
           </tr>
         </table>
+        <p class="notice">
+          L'autorisation délivrée par le CNSP vaut exclusivement au regard des exigences réglementaires applicables à l'activité de pêche et ne saurait constituer une autorisation d'accès au port. L'admission du navire dans l'enceinte portuaire est subordonnée à l'obtention de l'autorisation expresse de la capitainerie.
+        </p>
       </section>
       <section>
         <h2>ACTIVITÉ DU NAVIRE</h2>
@@ -474,6 +478,7 @@ describe('PriorNotificationCard/utils.getHtmlContent()', () => {
             <td class="data-label">Décision CNSP</td>
             <td>
             <strong class="unauthorized">Interdiction donnée d'entrer au port<br/></strong>
+            <p class="legal-basis">Au titre du règlement (CE) n° 1005/2008 du Conseil du 29 septembre 2008</p>
             </td>
           </tr>
         </table>
@@ -678,9 +683,13 @@ describe('PriorNotificationCard/utils.getHtmlContent()', () => {
             <td>
             <strong class="unauthorized">Interdiction donnée d'entrer au port<br/></strong>
             <strong class="authorized">Autorisation donnée de débarquer<br/></strong>
+            <p class="legal-basis">Au titre du règlement (CE) n° 1005/2008 du Conseil du 29 septembre 2008</p>
             </td>
           </tr>
         </table>
+        <p class="notice">
+          L'autorisation délivrée par le CNSP vaut exclusivement au regard des exigences réglementaires applicables à l'activité de pêche et ne saurait constituer une autorisation d'accès au port. L'admission du navire dans l'enceinte portuaire est subordonnée à l'obtention de l'autorisation expresse de la capitainerie.
+        </p>
       </section>
       <section>
         <h2>ACTIVITÉ DU NAVIRE</h2>

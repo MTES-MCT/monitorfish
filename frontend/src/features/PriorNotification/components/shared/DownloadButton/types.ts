@@ -3,6 +3,7 @@ export type TemplateData = {
   externalReferenceNumber: string
   flagStateFilePath: string
   gearDetails: string
+  hasAuthorization: boolean
   imo: string
   internalReferenceNumber: string
   ircs: string

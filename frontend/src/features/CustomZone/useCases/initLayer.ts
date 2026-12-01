@@ -8,7 +8,7 @@ import { Geometry } from 'ol/geom'
 import VectorImageLayer from 'ol/layer/VectorImage'
 import VectorSource from 'ol/source/Vector'
 
-import { computeCustomZoneStyle } from '../utils/computeCustomZoneStyle'
+import { computeCustomZonePointStyle, computeCustomZoneStyle } from '../utils/computeCustomZoneStyle'
 
 import type { CustomZone } from '../types'
 import type { MainAppThunk } from '@store'
@@ -24,6 +24,7 @@ export const initLayer = (): MainAppThunk => (_, getState) => {
 
   const customZoneLayer = new VectorImageLayer({
     className: MonitorFishMap.MonitorFishLayer.CUSTOM,
+    declutter: true,
     source: new VectorSource({
       features: showedFeatures
     }),
@@ -58,6 +59,11 @@ function getFeaturesFromGeoJson(customZones: CustomZone[]) {
 function getLayerStyle(feature: Feature) {
   const uuid: string = feature.get('uuid')
   const name = feature.get('name')
+  const geometryType = feature.getGeometry()?.getType()
+
+  if (geometryType === OpenLayersGeometryType.POINT || geometryType === OpenLayersGeometryType.MULTIPOINT) {
+    return computeCustomZonePointStyle(uuid, name)
+  }
 
   return computeCustomZoneStyle(uuid, name)
 }

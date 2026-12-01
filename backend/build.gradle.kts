@@ -143,6 +143,8 @@ dependencies {
     // Required to (de)serialize java.util.Optional (e.g. PatchableMissionActionDataInput): since the
     // Spring Boot 4 upgrade the starters ship Jackson 3 and no longer pull this Jackson 2 module.
     api("com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.22.4")
+    // Used to be pulled transitively by springdoc, which no longer depends on Jackson 2 since 3.2.
+    api("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.22.4")
     implementation("jakarta.validation:jakarta.validation-api:3.1.1")
     api("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
 

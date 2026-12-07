@@ -108,9 +108,6 @@ DATAGOUV_API_ENDPOINT = "https://www.data.gouv.fr/api/1"
 ANCHORAGES_URL = (
     f"{DATAGOUV_API_ENDPOINT}/datasets/r/e21a667e-bb25-4719-83f5-4b9ba441e93d"
 )
-FLEET_SEGMENTS_URL = (
-    f"{DATAGOUV_API_ENDPOINT}/datasets/r/41873d54-278f-4d2a-bdb2-77746c581fac"
-)
 
 FAO_AREAS_URL = (
     "https://www.fao.org/fishery/geoserver/fifao/ows?"

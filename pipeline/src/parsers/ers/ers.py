@@ -93,13 +93,13 @@ def parse_cor(cor):
     return metadata, child, None, None
 
 
-def parse_del(del_):
+def parse_del(del_, value_key="value"):
     metadata = {"operation_type": "DEL", "referenced_report_id": del_.get("RN")}
 
-    return metadata, None, None, {"value": None}
+    return metadata, None, None, {value_key: None}
 
 
-def parse_ret(ret):
+def parse_ret(ret, value_key="value"):
     metadata = {"operation_type": "RET", "referenced_report_id": ret.get("ON")}
 
     data = {
@@ -111,7 +111,7 @@ def parse_ret(ret):
     if rejection_cause:
         data["rejectionCause"] = rejection_cause
 
-    return metadata, None, None, {"value": data}
+    return metadata, None, None, {value_key: data}
 
 
 def parse_ers(ers):
@@ -204,8 +204,8 @@ parsers = {
     DataDomain.SALES: {
         "DAT": partial(simple_parser, pass_child=True),
         "COR": parse_cor,
-        "DEL": parse_del,
-        "RET": parse_ret,
+        "DEL": partial(parse_del, value_key="products"),
+        "RET": partial(parse_ret, value_key="products"),
         "QUE": partial(simple_parser, pass_child=False),
         "RSP": partial(simple_parser, pass_child=False),
         "OPS": parse_sales_ops,

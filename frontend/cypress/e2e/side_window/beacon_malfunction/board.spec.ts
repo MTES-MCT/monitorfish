@@ -393,6 +393,26 @@ context('Side Window > Beacon Malfunction Board', () => {
     )
   })
 
+  it('Temporary sent message Should be seen When clicking on sent at port reminder notification select menu', () => {
+    // In the board
+    cy.get('*[data-cy="side-window-beacon-malfunctions-columns-ARCHIVED"]')
+      .children()
+      .find('*[data-cy="side-window-beacon-malfunctions-card"]')
+      .eq(0)
+      .scrollIntoView()
+      .find('*[data-cy="side-window-beacon-malfunctions-card-vessel-name"]')
+      .click()
+    cy.getDataCy('side-window-beacon-malfunctions-detail').should('be.visible')
+
+    // When
+    cy.fill('Envoyer un message', 'Relance pour avarie à quai')
+
+    // Then
+    cy.get('*[data-cy="side-window-beacon-malfunctions-sending-notification"]').contains(
+      "En attente d’envoi d'une Relance pour avarie à quai"
+    )
+  })
+
   it('Temporary sent message Should be seen When clicking on sent notification to foreign FMC select menu', () => {
     // In the board
     cy.get('*[data-cy="side-window-beacon-malfunctions-columns-ARCHIVED"]')

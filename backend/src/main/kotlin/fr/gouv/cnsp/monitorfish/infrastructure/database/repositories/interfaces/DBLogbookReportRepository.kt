@@ -167,12 +167,10 @@ interface DBLogbookReportRepository :
 
     @Query(
         """
-        SELECT DISTINCT pno_type->>'pnoTypeName' AS uniquePnoTypeName
-        FROM logbook_reports, jsonb_array_elements(value->'pnoTypes') AS pno_type
-        WHERE log_type = 'PNO'
-        AND operation_datetime_utc > now() - interval '2 year'
-        AND COALESCE((pno_type->>'isDurationClass')::BOOLEAN, FALSE) = FALSE
-        ORDER BY uniquePnoTypeName
+        SELECT DISTINCT name
+        FROM pno_types
+        WHERE is_duration_class = FALSE
+        ORDER BY name
         """,
         nativeQuery = true,
     )

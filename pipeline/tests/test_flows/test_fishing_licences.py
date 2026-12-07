@@ -19,6 +19,7 @@ from src.flows.fishing_licences import (
     parse_date,
     parse_registration_number,
     read_fishing_licences_sheets,
+    send_message,
     transform_fishing_licences,
 )
 from src.read_query import read_query
@@ -205,7 +206,7 @@ def test_read_fishing_licences_sheets_raises_on_missing_tab():
 def test_flow(mock_download, mock_extract, mock_send_message, reset_test_data):
     mock_extract.side_effect = task(lambda: "url")
     mock_download.side_effect = task(lambda url: make_ods())
-    mock_send_message.side_effect = task(lambda msg: None)
+    mock_send_message.side_effect = task(lambda msg, is_integration: None)
 
     state = fishing_licences_flow(return_state=True)
     assert state.is_completed()
@@ -246,3 +247,13 @@ def test_requests_are_made_without_proxy(monkeypatch):
         for v in ["http_proxy", "https_proxy", "all_proxy"]
         + ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"]
     )
+
+
+@pytest.mark.parametrize("is_integration,expected_calls", [(True, 0), (False, 1)])
+def test_send_message_is_mocked_in_integration(is_integration, expected_calls):
+    msg = EmailMessage()
+    with patch("src.flows.fishing_licences.send_email") as mock_send_email:
+        with disable_run_logger():
+            send_message.fn(msg, is_integration=is_integration)
+
+    assert mock_send_email.call_count == expected_calls

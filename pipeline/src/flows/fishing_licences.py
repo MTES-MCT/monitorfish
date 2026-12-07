@@ -17,6 +17,7 @@ from config import (
     CNSP_FRANCE_EMAIL_ADDRESS,
     EMAIL_STYLESHEETS_LOCATION,
     EMAIL_TEMPLATES_LOCATION,
+    IS_INTEGRATION,
 )
 from src.generic_tasks import load
 from src.helpers.emails import create_html_email, send_email
@@ -342,8 +343,14 @@ def create_parsing_errors_message(
 
 
 @task
-def send_message(msg: EmailMessage):
-    send_email(msg)
+def send_message(msg: EmailMessage, is_integration: bool):
+    logger = get_run_logger()
+
+    if is_integration:
+        logger.info("(Mock) Sending email.")
+    else:
+        logger.info("Sending email.")
+        send_email(msg)
 
 
 @task
@@ -365,7 +372,7 @@ def load_fishing_licences(fishing_licences: pd.DataFrame):
     on_failure=[report_flow_failure_to_sentry],
     on_crashed=[report_flow_failure_to_sentry],
 )
-def fishing_licences_flow():
+def fishing_licences_flow(is_integration: bool = IS_INTEGRATION):
     logger = get_run_logger()
 
     file_url = extract_fishing_licences_file_url()
@@ -380,5 +387,5 @@ def fishing_licences_flow():
 
     html = render_email_html(parsing_errors, get_utcnow())
     msg = create_parsing_errors_message(html, parsing_errors)
-    send_message(msg)
+    send_message(msg, is_integration=is_integration)
     return msg

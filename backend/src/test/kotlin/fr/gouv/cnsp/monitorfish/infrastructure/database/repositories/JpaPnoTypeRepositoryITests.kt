@@ -16,7 +16,7 @@ class JpaPnoTypeRepositoryITests : AbstractDBTests() {
         val pnoTypes = jpaPnoTypeRepository.findAll()
 
         // Then
-        assertThat(pnoTypes).hasSize(4)
+        assertThat(pnoTypes).hasSize(6)
         assertThat(pnoTypes.first().name).isEqualTo("Préavis type 1")
         assertThat(pnoTypes.first().minimumNotificationPeriod).isEqualTo(4.0)
         assertThat(pnoTypes.first().pnoTypeRules).hasSize(3)

@@ -99,21 +99,17 @@ PROXIES = {
     "https": get_key(DOTENV_PATH, "HTTPS_PROXY_"),
 }
 
+# data.gouv.fr API
+DATAGOUV_API_ENDPOINT = "https://www.data.gouv.fr/api/1"
+
 # URLs to fetch data from
+# (data.gouv.fr resources are fetched through the API, which redirects to the
+# latest version of the resource)
 ANCHORAGES_URL = (
-    "https://www.data.gouv.fr/fr/datasets/r/e21a667e-bb25-4719-83f5-4b9ba441e93d"
+    f"{DATAGOUV_API_ENDPOINT}/datasets/r/e21a667e-bb25-4719-83f5-4b9ba441e93d"
 )
 FLEET_SEGMENTS_URL = (
-    "https://www.data.gouv.fr/fr/datasets/r/41873d54-278f-4d2a-bdb2-77746c581fac"
-)
-
-ISSCAAP_GROUPS_URL = (
-    "https://www.data.gouv.fr/fr/datasets/r/d3024324-ff69-429b-848b-945cb8748005"
-)
-
-FAO_SPECIES_URL = "https://www.fao.org/fishery/static/ASFIS/ASFIS_sp.zip"
-DATA_GOUV_SPECIES_URL = (
-    "https://www.data.gouv.fr/fr/datasets/r/32616122-6931-4875-8e26-a57832012419"
+    f"{DATAGOUV_API_ENDPOINT}/datasets/r/41873d54-278f-4d2a-bdb2-77746c581fac"
 )
 
 FAO_AREAS_URL = (
@@ -289,7 +285,6 @@ LOCATIONIQ_TOKEN = get_key(DOTENV_PATH, "LOCATIONIQ_TOKEN")
 GOOGLE_API_TOKEN = get_key(DOTENV_PATH, "GOOGLE_API_TOKEN")
 
 # data.gouv.fr configuration
-DATAGOUV_API_ENDPOINT = "https://www.data.gouv.fr/api/1"
 DATAGOUV_API_KEY = get_key(DOTENV_PATH, "DATAGOUV_API_KEY")
 
 # data.gouv.fr resource ids
@@ -344,8 +339,15 @@ PORTS_DATASET_ID = "6059e5d28e0833ba3e385aa3"
 PORTS_CSV_RESOURCE_ID = "60fe965d-5888-493b-9321-24bc3b1f84db"
 PORTS_CSV_RESOURCE_TITLE = "ports.csv"
 
+# Species: sources (FAO ASFIS + ISSCAAP groups) are merged by the `export_species`
+# flow into the data.gouv.fr species dataset, which the `species` flow then loads
+FAO_SPECIES_URL = "https://www.fao.org/fishery/static/ASFIS/ASFIS_sp.zip"
+ISSCAAP_GROUPS_URL = (
+    f"{DATAGOUV_API_ENDPOINT}/datasets/r/d3024324-ff69-429b-848b-945cb8748005"
+)
 SPECIES_DATASET_ID = "6089903b57619270ab169909"
 SPECIES_CSV_RESOURCE_ID = "32616122-6931-4875-8e26-a57832012419"
 SPECIES_CSV_RESOURCE_TITLE = "species.csv"
+DATA_GOUV_SPECIES_URL = f"{DATAGOUV_API_ENDPOINT}/datasets/r/{SPECIES_CSV_RESOURCE_ID}"
 
 NATINFS_DATASET_ID = "62c7daa168ebd3a2212821c5"

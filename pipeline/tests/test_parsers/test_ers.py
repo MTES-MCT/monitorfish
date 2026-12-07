@@ -448,6 +448,16 @@ def test_del_parser():
     assert data == {"value": None}
 
 
+def test_del_parser_sales_domain_uses_products_column():
+    xml = (
+        '<OPS AD="OOF" FR="OOF" ON="OOF20200321016003" OD="2020-03-21" OT="13:39" '
+        'TS="1"><DEL RN="OOF20200321016002"/></OPS>'
+    )
+    metadata, data_iter = parse_xml_string(xml, data_domain=DataDomain.SALES)
+    assert metadata["operation_type"] == "DEL"
+    assert list(data_iter) == [{"products": None}]
+
+
 def test_ret_parser():
     test_file = "FRA20200321502645.xml"
     metadata, data_list = parse_logbook_file(test_file)

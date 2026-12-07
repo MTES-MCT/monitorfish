@@ -267,7 +267,9 @@ def transform_fishing_licences(
         could not be parsed are `None`), and the values that could not be parsed, with
         their location in the source file.
     """
-    raw = raw_fishing_licences.reset_index(drop=True)
+    # Drop blank lines (e.g. trailing empty lines of a tab), they are not errors
+    is_blank = raw_fishing_licences[list(COLUMNS_MAPPING.values())].map(_is_empty)
+    raw = raw_fishing_licences[~is_blank.all(axis=1)].reset_index(drop=True)
     licences = raw.drop(columns=SOURCE_ROW_COLUMN).copy()
 
     for col in COLUMNS_MAPPING.values():
@@ -298,8 +300,7 @@ def transform_fishing_licences(
         .reset_index(drop=True)
     )
 
-    licences = licences.dropna(subset=list(COLUMNS_MAPPING.values()), how="all")
-    return licences.reset_index(drop=True), parsing_errors
+    return licences, parsing_errors
 
 
 @task
@@ -356,6 +357,13 @@ def send_message(msg: EmailMessage, is_integration: bool):
 @task
 def load_fishing_licences(fishing_licences: pd.DataFrame):
     logger = get_run_logger()
+
+    # The table is entirely replaced : never wipe it with an empty file
+    if len(fishing_licences) == 0:
+        raise ValueError(
+            "No fishing licences found in the file, "
+            "refusing to replace the table with an empty one."
+        )
 
     load(
         fishing_licences,

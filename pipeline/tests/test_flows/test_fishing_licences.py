@@ -16,6 +16,7 @@ from src.flows.fishing_licences import (
     download_fishing_licences_file,
     extract_fishing_licences_file_url,
     fishing_licences_flow,
+    load_fishing_licences,
     parse_date,
     parse_registration_number,
     read_fishing_licences_sheets,
@@ -190,6 +191,24 @@ def test_read_and_transform_fishing_licences():
             "value": "444444/555555",
         }
     ]
+
+
+def test_transform_fishing_licences_ignores_blank_lines():
+    raw = read_fishing_licences_sheets.fn(make_ods())
+    blank_line = {c: None for c in raw.columns}
+    blank_line.update({"facade": "MED", "source_row": 99, "vessel_name": "  "})
+    raw = pd.concat([raw, pd.DataFrame([blank_line])], ignore_index=True)
+
+    res, errors = transform_fishing_licences.fn(raw)
+
+    assert len(res) == 4
+    assert errors.source_row.tolist() == [2]
+
+
+def test_load_fishing_licences_raises_if_empty():
+    empty = pd.DataFrame(columns=["facade", "vessel_name"])
+    with disable_run_logger(), pytest.raises(ValueError, match="No fishing licences"):
+        load_fishing_licences.fn(empty)
 
 
 def test_read_fishing_licences_sheets_raises_on_missing_tab():

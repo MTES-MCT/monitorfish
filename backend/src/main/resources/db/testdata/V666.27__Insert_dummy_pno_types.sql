@@ -3,9 +3,11 @@ INSERT INTO public.pno_types (
     (1,                   'Préavis type 1',                           4,                 true),
     (2,                   'Préavis type 2',                           4,                 true),
     (3,             'Préavis par pavillon',                           4,                 true),
-    (4,                'Préavis par engin',                           4,                 true);
+    (4,                'Préavis par engin',                           4,                 true),
+    (5,                   'Préavis type A',                           4,                 true),
+    (6,                   'Préavis type C',                           4,                 true);
 
-ALTER SEQUENCE pno_types_id_seq RESTART WITH 5;
+ALTER SEQUENCE pno_types_id_seq RESTART WITH 7;
 
 INSERT INTO public.pno_type_rules (
      pno_type_id,                 species,                                                    fao_areas,                                    cgpm_areas,  gears, flag_states, minimum_quantity_kg) VALUES 

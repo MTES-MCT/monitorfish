@@ -4,7 +4,8 @@ import {
   GEAR_MARKING_NOT_APPLICABLE_CATEGORIES,
   HIDDEN_ERROR,
   LINES_GEAR_CATEGORIES,
-  NET_GEAR_CATEGORIES
+  NET_GEAR_CATEGORIES,
+  TRAPS_GEAR_CATEGORIES
 } from '@features/Mission/components/MissionForm/constants'
 import { useIsEISREnabled } from '@features/Mission/components/MissionForm/hooks/useIsEISREnabled'
 import { MissionAction } from '@features/Mission/missionAction.types'
@@ -27,6 +28,7 @@ import styled from 'styled-components'
 import { LinesFields } from './LinesFields'
 import { MeshFields } from './MeshFields'
 import { NetFields } from './NetFields'
+import { TrapsFields } from './TrapsFields'
 import { useGetMissionActionFormikUsecases } from '../../hooks/useGetMissionActionFormikUsecases'
 import { FieldGroup } from '../../shared/FieldGroup'
 import { FieldsetGroup, FieldsetGroupSpinner } from '../../shared/FieldsetGroup'
@@ -56,6 +58,10 @@ function renderGearFields(
 
   if (LINES_GEAR_CATEGORIES.includes(gearCategory)) {
     return <LinesFields gear={gear} gearOnboard={gearOnboard} index={index} />
+  }
+
+  if (TRAPS_GEAR_CATEGORIES.includes(gearCategory)) {
+    return <TrapsFields gear={gear} gearOnboard={gearOnboard} index={index} />
   }
 
   if (gearOnboard.gearCode === 'OTT') {

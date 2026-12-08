@@ -7,7 +7,7 @@ import com.neovisionaries.i18n.CountryCode
  * prior notification as a whole.
  *
  * `hasDeclaredCatches` is about the presence of catch entries, `hasCatchesOnBoard` about their total weight being
- * positive. A PNO with entries that all weigh 0 has declared catches but no catches on board ("Préavis 0").
+ * positive. A PNO with entries that all weigh 0 has declared catches but no catches on board ("Préavis zéro").
  *
  * Empty lists and `null` values mean that the rule does not filter on the corresponding criterion.
  * Lower bounds are inclusive, upper bounds are exclusive.

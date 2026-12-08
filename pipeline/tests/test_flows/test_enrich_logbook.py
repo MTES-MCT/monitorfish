@@ -1056,7 +1056,7 @@ def pno_types_with_pno_level_criteria() -> pd.DataFrame:
             {"min_vessel_length": 12, "has_declared_catches": False},
         ),
         (
-            "Préavis 0",
+            "Préavis zéro",
             0.5,
             {"has_declared_catches": True, "has_catches_on_board": False},
         ),
@@ -1158,7 +1158,7 @@ def sample_pno_catches_with_pno_level_criteria() -> pd.DataFrame:
         (4, "SCE", "27.7.e", 300.0, "NAMO", "FR", 15.0, 10.0, "29"),
         (5, "SCE", "27.7.e", 300.0, "NAMO", "FR", 15.0, 10.0, "56"),
         (6, None, None, None, "NAMO", "FR", 20.0, 10.0, "29"),
-        # All catches have a weight of 0 : "Préavis 0", whatever the vessel length
+        # All catches have a weight of 0 : "Préavis zéro", whatever the vessel length
         (11, "SOL", "27.8.a", 0.0, "NAMO", "FR", 8.0, 10.0, "56"),
         (12, "SOL", "27.8.a", 0.0, "NAMO", "FR", 20.0, 10.0, "56"),
         (12, "COD", "27.4.b", None, "NAMO", "FR", 20.0, 10.0, "56"),
@@ -1214,8 +1214,8 @@ def test_compute_pno_types_with_pno_level_criteria(
         8: ["Espadon"],
         9: "",
         10: ["Anchois", "NAMO - marée ≥ 96h"],
-        11: ["Préavis 0"],
-        12: ["Préavis 0"],
+        11: ["Préavis zéro"],
+        12: ["Préavis zéro"],
     }
 
 

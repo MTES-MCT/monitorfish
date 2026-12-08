@@ -3,7 +3,7 @@ from logging import Logger
 
 import duckdb
 import pandas as pd
-from prefect import flow, get_run_logger, task, unmapped
+from prefect import flow, get_run_logger, task
 from sqlalchemy import text
 
 from config import (
@@ -816,32 +816,21 @@ def enrich_logbook_flow(
     )
     vessels_with_active_reportings = extract_vessels_with_active_reportings()
 
+    # Chunks are processed sequentially (and not with `.map`, which would run them
+    # concurrently) in order to limit peak memory consumption.
     if recompute_all:
-        reset_pnos.map(periods).wait()
-        extract_enrich_load_logbook.map(
-            periods,
-            segments=unmapped(segments),
-            pno_types=unmapped(pno_types),
-            control_anteriority=unmapped(control_anteriority),
-            infringement_risk_levels=unmapped(infringement_risk_levels),
-            pno_units_targeting_vessels=unmapped(pno_units_targeting_vessels),
-            pno_units_ports_and_segments_subscriptions=unmapped(
-                pno_units_ports_and_segments_subscriptions
-            ),
-            utcnow=unmapped(utcnow),
-            vessels_with_active_reportings=unmapped(vessels_with_active_reportings),
-        ).wait()
-    else:
-        extract_enrich_load_logbook.map(
-            periods,
-            segments=unmapped(segments),
-            pno_types=unmapped(pno_types),
-            control_anteriority=unmapped(control_anteriority),
-            infringement_risk_levels=unmapped(infringement_risk_levels),
-            pno_units_targeting_vessels=unmapped(pno_units_targeting_vessels),
-            pno_units_ports_and_segments_subscriptions=unmapped(
-                pno_units_ports_and_segments_subscriptions
-            ),
-            utcnow=unmapped(utcnow),
-            vessels_with_active_reportings=unmapped(vessels_with_active_reportings),
-        ).wait()
+        for period in periods:
+            reset_pnos(period)
+
+    for period in periods:
+        extract_enrich_load_logbook(
+            period,
+            segments=segments,
+            pno_types=pno_types,
+            control_anteriority=control_anteriority,
+            infringement_risk_levels=infringement_risk_levels,
+            pno_units_targeting_vessels=pno_units_targeting_vessels,
+            pno_units_ports_and_segments_subscriptions=pno_units_ports_and_segments_subscriptions,
+            utcnow=utcnow,
+            vessels_with_active_reportings=vessels_with_active_reportings,
+        )

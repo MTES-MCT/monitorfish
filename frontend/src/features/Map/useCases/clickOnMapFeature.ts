@@ -1,6 +1,7 @@
 import { missionFormActions } from '@features/Mission/components/MissionForm/slice'
 import { showRegulatoryZoneMetadata } from '@features/Regulation/useCases/showRegulatoryZoneMetadata'
 import { reportingActions } from '@features/Reporting/slice'
+import { semaphoresActions } from '@features/Semaphores/slice'
 import { stationActions } from '@features/Station/slice'
 import { showVessel } from '@features/Vessel/useCases/showVessel'
 import { showVesselTrack } from '@features/Vessel/useCases/showVesselTrack'
@@ -12,6 +13,7 @@ import { showAISVesselTrack } from '../../Vessel/useCases/showAISVesselTrack'
 import { LayerProperties, OPENLAYERS_PROJECTION } from '../constants'
 import { MonitorFishMap } from '../Map.types'
 
+import type { Semaphore } from '@features/Semaphores/types'
 import type { AISVessel } from '@features/Vessel/AISVessel.types'
 import type { Vessel } from '@features/Vessel/Vessel.types'
 import type { MainAppDispatch } from '@store'
@@ -103,5 +105,11 @@ export const clickOnMapFeature =
       ).getProperties() as AISVessel.AISVessel
 
       ;(dispatch as MainAppDispatch)(showAISVesselTrack(clickedVessel))
+    }
+
+    if (clickedFeatureId.startsWith(MonitorFishMap.MonitorFishLayer.SEMAPHORE)) {
+      const clickedSemaphore = mapClick.feature.getProperties() as Semaphore
+
+      ;(dispatch as MainAppDispatch)(semaphoresActions.setSelectedSemaphore(clickedSemaphore.id))
     }
   }

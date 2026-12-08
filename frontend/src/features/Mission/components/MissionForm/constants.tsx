@@ -176,3 +176,5 @@ export const GEAR_CATEGORIES_WITHOUT_LAST_HAUL = [
   'Engin inconnu',
   "Pas d'engin"
 ]
+
+export const NET_GEAR_CATEGORIES = ['Filets tournants', 'Filets maillants et filets emmêlants', 'Filets soulevés']

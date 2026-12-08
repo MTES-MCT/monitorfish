@@ -2,7 +2,8 @@ import { useGetGearsQuery } from '@api/gear'
 import { BOOLEAN_AS_OPTIONS } from '@constants/index'
 import {
   GEAR_MARKING_NOT_APPLICABLE_CATEGORIES,
-  HIDDEN_ERROR
+  HIDDEN_ERROR,
+  NET_GEAR_CATEGORIES
 } from '@features/Mission/components/MissionForm/constants'
 import { useIsEISREnabled } from '@features/Mission/components/MissionForm/hooks/useIsEISREnabled'
 import { MissionAction } from '@features/Mission/missionAction.types'
@@ -23,6 +24,7 @@ import { useEffect, useMemo } from 'react'
 import styled from 'styled-components'
 
 import { MeshFields } from './MeshFields'
+import { NetFields } from './NetFields'
 import { useGetMissionActionFormikUsecases } from '../../hooks/useGetMissionActionFormikUsecases'
 import { FieldGroup } from '../../shared/FieldGroup'
 import { FieldsetGroup, FieldsetGroupSpinner } from '../../shared/FieldsetGroup'
@@ -38,6 +40,36 @@ const CONTROL_CHECK_OPTIONS = [
   { label: 'Non', value: MissionAction.ControlCheck.NO },
   { label: 'N/A', value: MissionAction.ControlCheck.NOT_APPLICABLE }
 ]
+
+function renderGearFields(
+  gear: Gear | undefined,
+  gearOnboard: MissionAction.GearControl,
+  gearCategory: string,
+  index: number,
+  typedError: PartialDeep<MissionAction.GearControl>[] | undefined
+) {
+  if (NET_GEAR_CATEGORIES.includes(gearCategory)) {
+    return <NetFields gear={gear} gearOnboard={gearOnboard} index={index} typedError={typedError} />
+  }
+
+  if (gearOnboard.gearCode === 'OTT') {
+    return (
+      <>
+        <MeshFields gear={gear} gearOnboard={gearOnboard} index={index} label="Chalut bâbord" typedError={typedError} />
+        <MeshFields
+          gear={gear}
+          gearOnboard={gearOnboard}
+          index={index}
+          label="Chalut tribord"
+          nameSuffix="Starboard"
+          typedError={typedError}
+        />
+      </>
+    )
+  }
+
+  return <MeshFields gear={gear} gearOnboard={gearOnboard} index={index} typedError={typedError} />
+}
 
 export function GearsField() {
   const { values } = useFormikContext<MissionActionFormValues>()
@@ -200,27 +232,7 @@ export function GearsField() {
                     />
                   )}
 
-                  {gearOnboard.gearCode === 'OTT' ? (
-                    <>
-                      <MeshFields
-                        gear={gear}
-                        gearOnboard={gearOnboard}
-                        index={index}
-                        label="Chalut bâbord"
-                        typedError={typedError}
-                      />
-                      <MeshFields
-                        gear={gear}
-                        gearOnboard={gearOnboard}
-                        index={index}
-                        label="Chalut tribord"
-                        nameSuffix="Starboard"
-                        typedError={typedError}
-                      />
-                    </>
-                  ) : (
-                    <MeshFields gear={gear} gearOnboard={gearOnboard} index={index} typedError={typedError} />
-                  )}
+                  {renderGearFields(gear, gearOnboard, gearCategory, index, typedError)}
 
                   <FormikTextarea
                     label={`${gearOnboard.gearCode} : autres mesures et dispositifs`}

@@ -10,8 +10,6 @@ import {
   Checkbox,
   FieldError,
   FormikMultiRadio,
-  FormikNumberInput,
-  FormikSelect,
   FormikTextarea,
   MultiRadio,
   Select,
@@ -24,6 +22,7 @@ import { remove as ramdaRemove, update as ramdaUpdate } from 'ramda'
 import { useEffect, useMemo } from 'react'
 import styled from 'styled-components'
 
+import { MeshFields } from './MeshFields'
 import { useGetMissionActionFormikUsecases } from '../../hooks/useGetMissionActionFormikUsecases'
 import { FieldGroup } from '../../shared/FieldGroup'
 import { FieldsetGroup, FieldsetGroupSpinner } from '../../shared/FieldsetGroup'
@@ -39,11 +38,6 @@ const CONTROL_CHECK_OPTIONS = [
   { label: 'Oui', value: MissionAction.ControlCheck.YES },
   { label: 'Non', value: MissionAction.ControlCheck.NO },
   { label: 'N/A', value: MissionAction.ControlCheck.NOT_APPLICABLE }
-]
-
-const WIRE_TYPE_OPTIONS = [
-  { label: 'Simple', value: MissionAction.WireType.SINGLE },
-  { label: 'Multiple', value: MissionAction.WireType.MANY }
 ]
 
 const WIRE_FIELDS_GEAR_CATEGORIES = new Set(['Chaluts', 'Sennes traînantes'])
@@ -211,66 +205,14 @@ export function GearsField() {
                     />
                   )}
 
-                  {hasMeshFields && (
-                    <StyledFieldGroup isInline>
-                      <FormikNumberInput
-                        isErrorMessageHidden
-                        isRequired={!!gear?.isMeshRequiredForSegment}
-                        label="Maillage déclaré"
-                        name={`gearOnboard[${index}].declaredMesh`}
-                        unit="mm"
-                      />
-                      <FormikNumberInput
-                        disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
-                        isErrorMessageHidden
-                        isUndefinedWhenDisabled
-                        label="Maillage mesuré"
-                        name={`gearOnboard[${index}].controlledMesh`}
-                        unit="mm"
-                      />
-                      <FormikNumberInput
-                        isErrorMessageHidden
-                        label="Maillage déclaré PMC"
-                        name={`gearOnboard[${index}].declaredMeshSMP`}
-                        unit="mm"
-                      />
-                      <FormikNumberInput
-                        disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
-                        isErrorMessageHidden
-                        isUndefinedWhenDisabled
-                        label="Maillage mesuré PMC"
-                        name={`gearOnboard[${index}].controlledMeshSMP`}
-                        unit="mm"
-                      />
-                    </StyledFieldGroup>
-                  )}
-                  {hasMeshFields && typedError && typedError[index]?.declaredMesh && (
-                    <FieldError>{typedError[index]?.declaredMesh}</FieldError>
-                  )}
-                  {hasMeshFields && typedError && typedError[index]?.controlledMesh && (
-                    <FieldError>{typedError[index]?.controlledMesh}</FieldError>
-                  )}
-
-                  {hasWireFields && (
-                    <StyledFieldGroup isInline>
-                      <FormikNumberInput
-                        disabled={gearOnboard.gearWasControlled === false}
-                        isErrorMessageHidden
-                        isUndefinedWhenDisabled
-                        label="Epaisseur moy. de fil"
-                        name={`gearOnboard[${index}].averageWireThickness`}
-                        unit="mm"
-                      />
-                      <FormikSelect
-                        disabled={gearOnboard.gearWasControlled === false}
-                        isErrorMessageHidden
-                        isUndefinedWhenDisabled
-                        label="Type de fil"
-                        name={`gearOnboard[${index}].wireType`}
-                        options={WIRE_TYPE_OPTIONS}
-                      />
-                    </StyledFieldGroup>
-                  )}
+                  <MeshFields
+                    gear={gear}
+                    gearOnboard={gearOnboard}
+                    hasMeshFields={hasMeshFields}
+                    hasWireFields={hasWireFields}
+                    index={index}
+                    typedError={typedError}
+                  />
 
                   <FormikTextarea
                     label={`${gearOnboard.gearCode} : autres mesures et dispositifs`}

@@ -1,27 +1,66 @@
-import { getColorWithAlpha, getHashDigitsFromString, getStyle } from '@features/Map/layers/styles/utils'
+import { getColorWithAlpha, getHashDigitsFromString, getStyle, LAVENDER_GREY } from '@features/Map/layers/styles/utils'
 import { THEME, customDayjs } from '@mtes-mct/monitor-ui'
+import { getHeight, getWidth } from 'ol/extent'
+import { MultiPoint, MultiPolygon, Polygon } from 'ol/geom'
+import { Circle, Fill, Stroke, Style } from 'ol/style'
 
 import { isForbiddenPeriod } from './utils/isForbiddenPeriod'
 
 import type { BaseRegulatoryZone } from '../../types'
 import type { MonitorFishMap } from '@features/Map/Map.types'
 import type { FeatureLike } from 'ol/Feature'
-import type { Style } from 'ol/style'
 
-export function getRegulatoryLayerStyle(
-  feature: FeatureLike | undefined,
-  regulation: BaseRegulatoryZone | MonitorFishMap.ShowedLayer | null
-): Style {
-  const randomDigits = getHashDigitsFromString(`${regulation?.topic}:${regulation?.zone}`)
-  const currentDate = customDayjs().utc()
-  const isForbidden = isForbiddenPeriod(feature, currentDate)
+/** Below this rendered size, a zone is too small to be seen and is shown with a marker. */
+export const SMALL_ZONE_MIN_PIXEL_SIZE = 8
+
+const SMALL_ZONE_MARKER_RADIUS = 5
+const ZONE_FILL_ALPHA = 0.4
+
+type Regulation = BaseRegulatoryZone | MonitorFishMap.ShowedLayer | null
+
+export function getRegulatoryLayerStyle(feature: FeatureLike | undefined, regulation: Regulation): Style {
   const metadataIsShowed = feature?.get('metadataIsShowed')
 
-  if (isForbidden) {
-    return getStyle(getColorWithAlpha(THEME.color.lightCoral, 0.4), metadataIsShowed)
+  return getStyle(getColorWithAlpha(getRegulatoryZoneColor(feature, regulation), ZONE_FILL_ALPHA), metadataIsShowed)
+}
+
+export function getRegulatoryLayerStyles(feature: FeatureLike, resolution: number, regulation: Regulation): Style[] {
+  const zoneStyle = getRegulatoryLayerStyle(feature, regulation)
+  const markerStyle = getSmallZoneMarkerStyle(feature, resolution, getRegulatoryZoneColor(feature, regulation))
+
+  return markerStyle ? [zoneStyle, markerStyle] : [zoneStyle]
+}
+
+export function getSmallZoneMarkerStyle(feature: FeatureLike, resolution: number, color: string): Style | undefined {
+  const smallPolygons = getPolygons(feature).filter(polygon => {
+    const extent = polygon.getExtent()
+
+    return Math.max(getWidth(extent), getHeight(extent)) / resolution < SMALL_ZONE_MIN_PIXEL_SIZE
+  })
+  if (!smallPolygons.length) {
+    return undefined
   }
 
-  return getLayerColor(randomDigits, metadataIsShowed)
+  return new Style({
+    geometry: new MultiPoint(smallPolygons.map(polygon => polygon.getInteriorPoint().getCoordinates().slice(0, 2))),
+    image: new Circle({
+      fill: new Fill({ color }),
+      radius: SMALL_ZONE_MARKER_RADIUS,
+      stroke: new Stroke({ color: LAVENDER_GREY, width: 1 })
+    })
+  })
+}
+
+function getPolygons(feature: FeatureLike): Polygon[] {
+  const geometry = feature.getGeometry()
+  if (geometry instanceof Polygon) {
+    return [geometry]
+  }
+  if (geometry instanceof MultiPolygon) {
+    return geometry.getPolygons()
+  }
+
+  return []
 }
 
 const DIGIT_TO_LAYER_COLOR_MAP = new Map<number, string>([
@@ -39,11 +78,12 @@ const DIGIT_TO_LAYER_COLOR_MAP = new Map<number, string>([
   [11, THEME.color.prussianBlue]
 ])
 
-const getLayerColor = (randomDigits, metadataIsShowed) => {
-  const color = DIGIT_TO_LAYER_COLOR_MAP.get(randomDigits)
-  if (!color) {
-    return getStyle(getColorWithAlpha(THEME.color.yaleBlue, 0.4), metadataIsShowed)
+function getRegulatoryZoneColor(feature: FeatureLike | undefined, regulation: Regulation): string {
+  if (isForbiddenPeriod(feature, customDayjs().utc())) {
+    return THEME.color.lightCoral
   }
 
-  return getStyle(getColorWithAlpha(color, 0.4), metadataIsShowed)
+  const randomDigits = getHashDigitsFromString(`${regulation?.topic}:${regulation?.zone}`)
+
+  return (randomDigits !== undefined && DIGIT_TO_LAYER_COLOR_MAP.get(randomDigits)) || THEME.color.yaleBlue
 }

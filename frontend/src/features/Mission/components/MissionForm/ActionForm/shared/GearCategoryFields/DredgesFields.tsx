@@ -2,30 +2,43 @@ import { MissionAction } from '@features/Mission/missionAction.types'
 import { FormikNumberInput } from '@mtes-mct/monitor-ui'
 import styled from 'styled-components'
 
-import { FieldGroup } from '../../shared/FieldGroup'
+import { FieldGroup } from '../../../shared/FieldGroup'
 
 import type { Gear } from 'domain/types/Gear'
 
-type TrapsFieldsProps = Readonly<{
+type DredgesFieldsProps = Readonly<{
   gear: Gear | undefined
   gearOnboard: MissionAction.GearControl
   index: number
 }>
-export function TrapsFields({ gear, gearOnboard, index }: TrapsFieldsProps) {
+export function DredgesFields({ gear, gearOnboard, index }: DredgesFieldsProps) {
   return (
     <StyledFieldGroup isInline>
       <FormikNumberInput
         isErrorMessageHidden
         isRequired={!!gear?.isMeshRequiredForSegment}
-        label="Nb de casiers déclarés"
-        name={`gearOnboard[${index}].declaredTraps`}
+        label="Diamètre anneaux decl."
+        name={`gearOnboard[${index}].declaredRingsDiameter`}
       />
       <FormikNumberInput
         disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
         isErrorMessageHidden
         isUndefinedWhenDisabled
-        label="Nb de casiers contrôlés"
-        name={`gearOnboard[${index}].controlledTraps`}
+        label="Diamètre anneaux mes."
+        name={`gearOnboard[${index}].controlledingsDiameter`}
+      />
+      <FormikNumberInput
+        isErrorMessageHidden
+        isRequired={!!gear?.isMeshRequiredForSegment}
+        label="Écartement dents decl."
+        name={`gearOnboard[${index}].declaredTeethSpacing`}
+      />
+      <FormikNumberInput
+        disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
+        isErrorMessageHidden
+        isUndefinedWhenDisabled
+        label="Écartement dents mes."
+        name={`gearOnboard[${index}].controlledTeethSpacing`}
       />
     </StyledFieldGroup>
   )

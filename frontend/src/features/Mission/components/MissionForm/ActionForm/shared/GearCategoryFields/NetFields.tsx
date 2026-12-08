@@ -2,7 +2,7 @@ import { MissionAction } from '@features/Mission/missionAction.types'
 import { FieldError, FormikNumberInput } from '@mtes-mct/monitor-ui'
 import styled from 'styled-components'
 
-import { FieldGroup } from '../../shared/FieldGroup'
+import { FieldGroup } from '../../../shared/FieldGroup'
 
 import type { Gear } from 'domain/types/Gear'
 import type { PartialDeep } from 'type-fest'

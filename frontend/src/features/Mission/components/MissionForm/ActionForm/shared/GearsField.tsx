@@ -1,6 +1,7 @@
 import { useGetGearsQuery } from '@api/gear'
 import { BOOLEAN_AS_OPTIONS } from '@constants/index'
 import {
+  DREDGES_GEAR_CATEGORIES,
   GEAR_MARKING_NOT_APPLICABLE_CATEGORIES,
   HIDDEN_ERROR,
   LINES_GEAR_CATEGORIES,
@@ -25,6 +26,7 @@ import { remove as ramdaRemove, update as ramdaUpdate } from 'ramda'
 import { useEffect, useMemo } from 'react'
 import styled from 'styled-components'
 
+import { DredgesFields } from './DredgesFields'
 import { LinesFields } from './LinesFields'
 import { MeshFields } from './MeshFields'
 import { NetFields } from './NetFields'
@@ -62,6 +64,10 @@ function renderGearFields(
 
   if (TRAPS_GEAR_CATEGORIES.includes(gearCategory)) {
     return <TrapsFields gear={gear} gearOnboard={gearOnboard} index={index} />
+  }
+
+  if (DREDGES_GEAR_CATEGORIES.includes(gearCategory)) {
+    return <DredgesFields gear={gear} gearOnboard={gearOnboard} index={index} />
   }
 
   if (gearOnboard.gearCode === 'OTT') {

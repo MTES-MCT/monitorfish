@@ -182,3 +182,5 @@ export const NET_GEAR_CATEGORIES = ['Filets tournants', 'Filets maillants et fil
 export const LINES_GEAR_CATEGORIES = ['Lignes et hameçons', 'Palangres']
 
 export const TRAPS_GEAR_CATEGORIES = ['Pièges et casiers']
+
+export const DREDGES_GEAR_CATEGORIES = ['Dragues']

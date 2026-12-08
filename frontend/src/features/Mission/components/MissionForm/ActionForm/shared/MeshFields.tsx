@@ -1,9 +1,13 @@
+import { useIsEISREnabled } from '@features/Mission/components/MissionForm/hooks/useIsEISREnabled'
 import { MissionAction } from '@features/Mission/missionAction.types'
-import { FieldError, FormikNumberInput, FormikSelect } from '@mtes-mct/monitor-ui'
+import { FieldError, FormikNumberInput, FormikSelect, Label } from '@mtes-mct/monitor-ui'
+import { useFormikContext } from 'formik'
 import styled from 'styled-components'
 
 import { FieldGroup } from '../../shared/FieldGroup'
+import { hasGearMesh } from '../../utils'
 
+import type { MissionActionFormValues } from '../../types'
 import type { Gear } from 'domain/types/Gear'
 import type { PartialDeep } from 'type-fest'
 
@@ -12,11 +16,11 @@ const WIRE_TYPE_OPTIONS = [
   { label: 'Multiple', value: MissionAction.WireType.MANY }
 ]
 
+const WIRE_FIELDS_GEAR_CATEGORIES = new Set(['Chaluts', 'Sennes traînantes'])
+
 type MeshFieldsProps = Readonly<{
   gear: Gear | undefined
   gearOnboard: MissionAction.GearControl
-  hasMeshFields: boolean
-  hasWireFields: boolean
   index: number
   /** Optional side label (e.g. "Bâbord" / "Tribord") rendered above the fields. */
   label?: string
@@ -24,21 +28,19 @@ type MeshFieldsProps = Readonly<{
   nameSuffix?: string
   typedError: PartialDeep<MissionAction.GearControl>[] | undefined
 }>
-export function MeshFields({
-  gear,
-  gearOnboard,
-  hasMeshFields,
-  hasWireFields,
-  index,
-  label,
-  nameSuffix = '',
-  typedError
-}: MeshFieldsProps) {
+export function MeshFields({ gear, gearOnboard, index, label, nameSuffix = '', typedError }: MeshFieldsProps) {
+  const { values } = useFormikContext<MissionActionFormValues>()
+  const isEISREnabled = useIsEISREnabled(values.actionDatetimeUtc, values.isEISR)
+
+  const gearCategory = gear?.category
+  const hasMeshFields = hasGearMesh(gearOnboard.gearCode, gearCategory)
+  const hasWireFields = isEISREnabled && WIRE_FIELDS_GEAR_CATEGORIES.has(gearCategory ?? '')
+
   const fieldName = (field: string) => `gearOnboard[${index}].${field}${nameSuffix}`
 
   return (
-    <>
-      {label && <SideLabel>{label}</SideLabel>}
+    <FieldGroup>
+      {label && <Label>{label}</Label>}
       {hasMeshFields && (
         <StyledFieldGroup isInline>
           <FormikNumberInput
@@ -99,7 +101,7 @@ export function MeshFields({
           />
         </StyledFieldGroup>
       )}
-    </>
+    </FieldGroup>
   )
 }
 
@@ -108,6 +110,7 @@ const StyledFieldGroup = styled(FieldGroup)`
   margin-top: 8px !important;
 
   > .Field-NumberInput {
+    margin-top: 0px !important;
     margin-right: 16px;
 
     > input {
@@ -115,15 +118,12 @@ const StyledFieldGroup = styled(FieldGroup)`
     }
   }
 
+  > .Field-Select {
+    margin-top: 0px !important;
+  }
+
   > div:last-child {
     margin-bottom: 0;
     width: 150px;
   }
-`
-
-const SideLabel = styled.p`
-  color: ${p => p.theme.color.slateGray};
-  font-size: 13px;
-  font-weight: 700;
-  margin: 16px 0 0;
 `

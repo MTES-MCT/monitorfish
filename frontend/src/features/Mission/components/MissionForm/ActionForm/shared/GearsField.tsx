@@ -27,7 +27,6 @@ import { useGetMissionActionFormikUsecases } from '../../hooks/useGetMissionActi
 import { FieldGroup } from '../../shared/FieldGroup'
 import { FieldsetGroup, FieldsetGroupSpinner } from '../../shared/FieldsetGroup'
 import { FieldsetGroupSeparator } from '../../shared/FieldsetGroupSeparator'
-import { hasGearMesh } from '../../utils'
 
 import type { MissionActionFormValues } from '../../types'
 import type { Option } from '@mtes-mct/monitor-ui'
@@ -39,8 +38,6 @@ const CONTROL_CHECK_OPTIONS = [
   { label: 'Non', value: MissionAction.ControlCheck.NO },
   { label: 'N/A', value: MissionAction.ControlCheck.NOT_APPLICABLE }
 ]
-
-const WIRE_FIELDS_GEAR_CATEGORIES = new Set(['Chaluts', 'Sennes traînantes'])
 
 export function GearsField() {
   const { values } = useFormikContext<MissionActionFormValues>()
@@ -164,8 +161,6 @@ export function GearsField() {
           {input.value.map((gearOnboard, index) => {
             const gear = gearsAsOptions.find(o => o.value.code === gearOnboard.gearCode)?.value
             const gearCategory = gear?.category ?? ''
-            const hasMeshFields = hasGearMesh(gearOnboard.gearCode, gearCategory)
-            const hasWireFields = isEISREnabled && WIRE_FIELDS_GEAR_CATEGORIES.has(gearCategory)
 
             return (
               <Row
@@ -179,7 +174,7 @@ export function GearsField() {
                     onDelete={() => remove(index)}
                   >{`${gearOnboard.gearCode} - ${gearOnboard.gearName}`}</SingleTag>
 
-                  <StyledFieldGroup isInline>
+                  <FieldGroup isInline>
                     <MultiRadio
                       error={typedError?.[index]?.gearWasControlled as unknown as string | undefined}
                       isErrorMessageHidden
@@ -192,7 +187,7 @@ export function GearsField() {
                       value={gearOnboard.gearWasControlled}
                     />
                     <GearInWaterCheckbox label="Engin à l'eau" name="gearOnboard[${index}].gearInWater" />
-                  </StyledFieldGroup>
+                  </FieldGroup>
 
                   {isEISREnabled && !GEAR_MARKING_NOT_APPLICABLE_CATEGORIES.includes(gearCategory) && (
                     <FormikMultiRadio
@@ -210,32 +205,21 @@ export function GearsField() {
                       <MeshFields
                         gear={gear}
                         gearOnboard={gearOnboard}
-                        hasMeshFields={hasMeshFields}
-                        hasWireFields={hasWireFields}
                         index={index}
-                        label="Bâbord"
+                        label="Chalut bâbord"
                         typedError={typedError}
                       />
                       <MeshFields
                         gear={gear}
                         gearOnboard={gearOnboard}
-                        hasMeshFields={hasMeshFields}
-                        hasWireFields={hasWireFields}
                         index={index}
-                        label="Tribord"
+                        label="Chalut tribord"
                         nameSuffix="Starboard"
                         typedError={typedError}
                       />
                     </>
                   ) : (
-                    <MeshFields
-                      gear={gear}
-                      gearOnboard={gearOnboard}
-                      hasMeshFields={hasMeshFields}
-                      hasWireFields={hasWireFields}
-                      index={index}
-                      typedError={typedError}
-                    />
+                    <MeshFields gear={gear} gearOnboard={gearOnboard} index={index} typedError={typedError} />
                   )}
 
                   <FormikTextarea
@@ -292,24 +276,6 @@ const RowInnerWrapper = styled.div`
   > div:not(:first-child),
   > fieldset:not(:first-child) {
     margin-top: 16px;
-  }
-`
-
-const StyledFieldGroup = styled(FieldGroup)`
-  justify-content: flex-start;
-  margin-top: 8px !important;
-
-  > .Field-NumberInput {
-    margin-right: 16px;
-
-    > input {
-      width: 150px;
-    }
-  }
-
-  > div:last-child {
-    margin-bottom: 0;
-    width: 150px;
   }
 `
 

@@ -205,14 +205,38 @@ export function GearsField() {
                     />
                   )}
 
-                  <MeshFields
-                    gear={gear}
-                    gearOnboard={gearOnboard}
-                    hasMeshFields={hasMeshFields}
-                    hasWireFields={hasWireFields}
-                    index={index}
-                    typedError={typedError}
-                  />
+                  {gearOnboard.gearCode === 'OTT' ? (
+                    <>
+                      <MeshFields
+                        gear={gear}
+                        gearOnboard={gearOnboard}
+                        hasMeshFields={hasMeshFields}
+                        hasWireFields={hasWireFields}
+                        index={index}
+                        label="Bâbord"
+                        typedError={typedError}
+                      />
+                      <MeshFields
+                        gear={gear}
+                        gearOnboard={gearOnboard}
+                        hasMeshFields={hasMeshFields}
+                        hasWireFields={hasWireFields}
+                        index={index}
+                        label="Tribord"
+                        nameSuffix="Starboard"
+                        typedError={typedError}
+                      />
+                    </>
+                  ) : (
+                    <MeshFields
+                      gear={gear}
+                      gearOnboard={gearOnboard}
+                      hasMeshFields={hasMeshFields}
+                      hasWireFields={hasWireFields}
+                      index={index}
+                      typedError={typedError}
+                    />
+                  )}
 
                   <FormikTextarea
                     label={`${gearOnboard.gearCode} : autres mesures et dispositifs`}

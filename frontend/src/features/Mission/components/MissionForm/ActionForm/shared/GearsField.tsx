@@ -3,6 +3,7 @@ import { BOOLEAN_AS_OPTIONS } from '@constants/index'
 import {
   GEAR_MARKING_NOT_APPLICABLE_CATEGORIES,
   HIDDEN_ERROR,
+  LINES_GEAR_CATEGORIES,
   NET_GEAR_CATEGORIES
 } from '@features/Mission/components/MissionForm/constants'
 import { useIsEISREnabled } from '@features/Mission/components/MissionForm/hooks/useIsEISREnabled'
@@ -23,6 +24,7 @@ import { remove as ramdaRemove, update as ramdaUpdate } from 'ramda'
 import { useEffect, useMemo } from 'react'
 import styled from 'styled-components'
 
+import { LinesFields } from './LinesFields'
 import { MeshFields } from './MeshFields'
 import { NetFields } from './NetFields'
 import { useGetMissionActionFormikUsecases } from '../../hooks/useGetMissionActionFormikUsecases'
@@ -50,6 +52,10 @@ function renderGearFields(
 ) {
   if (NET_GEAR_CATEGORIES.includes(gearCategory)) {
     return <NetFields gear={gear} gearOnboard={gearOnboard} index={index} typedError={typedError} />
+  }
+
+  if (LINES_GEAR_CATEGORIES.includes(gearCategory)) {
+    return <LinesFields gear={gear} gearOnboard={gearOnboard} index={index} />
   }
 
   if (gearOnboard.gearCode === 'OTT') {

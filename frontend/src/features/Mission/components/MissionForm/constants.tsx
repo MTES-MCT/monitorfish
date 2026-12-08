@@ -178,3 +178,5 @@ export const GEAR_CATEGORIES_WITHOUT_LAST_HAUL = [
 ]
 
 export const NET_GEAR_CATEGORIES = ['Filets tournants', 'Filets maillants et filets emmêlants', 'Filets soulevés']
+
+export const LINES_GEAR_CATEGORIES = ['Lignes et hameçons', 'Palangres']

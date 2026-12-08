@@ -7,6 +7,7 @@ import {
 import { useIsEISREnabled } from '@features/Mission/components/MissionForm/hooks/useIsEISREnabled'
 import { MissionAction } from '@features/Mission/missionAction.types'
 import {
+  Checkbox,
   FieldError,
   FormikMultiRadio,
   FormikNumberInput,
@@ -184,17 +185,20 @@ export function GearsField() {
                     onDelete={() => remove(index)}
                   >{`${gearOnboard.gearCode} - ${gearOnboard.gearName}`}</SingleTag>
 
-                  <MultiRadio
-                    error={typedError?.[index]?.gearWasControlled as unknown as string | undefined}
-                    isErrorMessageHidden
-                    isInline
-                    isRequired
-                    label="Engin contrôlé"
-                    name={`gearOnboard[${index}].gearWasControlled`}
-                    onChange={updateGearWasControlled(index)}
-                    options={BOOLEAN_AS_OPTIONS}
-                    value={gearOnboard.gearWasControlled}
-                  />
+                  <StyledFieldGroup isInline>
+                    <MultiRadio
+                      error={typedError?.[index]?.gearWasControlled as unknown as string | undefined}
+                      isErrorMessageHidden
+                      isInline
+                      isRequired
+                      label="Engin contrôlé"
+                      name={`gearOnboard[${index}].gearWasControlled`}
+                      onChange={updateGearWasControlled(index)}
+                      options={BOOLEAN_AS_OPTIONS}
+                      value={gearOnboard.gearWasControlled}
+                    />
+                    <GearInWaterCheckbox label="Engin à l'eau" name="gearOnboard[${index}].gearInWater" />
+                  </StyledFieldGroup>
 
                   {isEISREnabled && !GEAR_MARKING_NOT_APPLICABLE_CATEGORIES.includes(gearCategory) && (
                     <FormikMultiRadio
@@ -207,44 +211,37 @@ export function GearsField() {
                     />
                   )}
 
-                  {(hasMeshFields || hasWireFields) && (
+                  {hasMeshFields && (
                     <StyledFieldGroup isInline>
-                      {hasMeshFields && (
-                        <>
-                          <FormikNumberInput
-                            isErrorMessageHidden
-                            isRequired={!!gear?.isMeshRequiredForSegment}
-                            label="Maillage déclaré"
-                            name={`gearOnboard[${index}].declaredMesh`}
-                          />
-                          <FormikNumberInput
-                            disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
-                            isErrorMessageHidden
-                            isUndefinedWhenDisabled
-                            label="Maillage mesuré"
-                            name={`gearOnboard[${index}].controlledMesh`}
-                          />
-                        </>
-                      )}
-                      {hasWireFields && (
-                        <>
-                          <FormikNumberInput
-                            disabled={gearOnboard.gearWasControlled === false}
-                            isErrorMessageHidden
-                            isUndefinedWhenDisabled
-                            label="Epaisseur moy. de fil"
-                            name={`gearOnboard[${index}].averageWireThickness`}
-                          />
-                          <FormikSelect
-                            disabled={gearOnboard.gearWasControlled === false}
-                            isErrorMessageHidden
-                            isUndefinedWhenDisabled
-                            label="Type de fil"
-                            name={`gearOnboard[${index}].wireType`}
-                            options={WIRE_TYPE_OPTIONS}
-                          />
-                        </>
-                      )}
+                      <FormikNumberInput
+                        isErrorMessageHidden
+                        isRequired={!!gear?.isMeshRequiredForSegment}
+                        label="Maillage déclaré"
+                        name={`gearOnboard[${index}].declaredMesh`}
+                        unit="mm"
+                      />
+                      <FormikNumberInput
+                        disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
+                        isErrorMessageHidden
+                        isUndefinedWhenDisabled
+                        label="Maillage mesuré"
+                        name={`gearOnboard[${index}].controlledMesh`}
+                        unit="mm"
+                      />
+                      <FormikNumberInput
+                        isErrorMessageHidden
+                        label="Maillage déclaré PMC"
+                        name={`gearOnboard[${index}].declaredMeshSMP`}
+                        unit="mm"
+                      />
+                      <FormikNumberInput
+                        disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
+                        isErrorMessageHidden
+                        isUndefinedWhenDisabled
+                        label="Maillage mesuré PMC"
+                        name={`gearOnboard[${index}].controlledMeshSMP`}
+                        unit="mm"
+                      />
                     </StyledFieldGroup>
                   )}
                   {hasMeshFields && typedError && typedError[index]?.declaredMesh && (
@@ -252,6 +249,27 @@ export function GearsField() {
                   )}
                   {hasMeshFields && typedError && typedError[index]?.controlledMesh && (
                     <FieldError>{typedError[index]?.controlledMesh}</FieldError>
+                  )}
+
+                  {hasWireFields && (
+                    <StyledFieldGroup isInline>
+                      <FormikNumberInput
+                        disabled={gearOnboard.gearWasControlled === false}
+                        isErrorMessageHidden
+                        isUndefinedWhenDisabled
+                        label="Epaisseur moy. de fil"
+                        name={`gearOnboard[${index}].averageWireThickness`}
+                        unit="mm"
+                      />
+                      <FormikSelect
+                        disabled={gearOnboard.gearWasControlled === false}
+                        isErrorMessageHidden
+                        isUndefinedWhenDisabled
+                        label="Type de fil"
+                        name={`gearOnboard[${index}].wireType`}
+                        options={WIRE_TYPE_OPTIONS}
+                      />
+                    </StyledFieldGroup>
                   )}
 
                   <FormikTextarea
@@ -335,4 +353,13 @@ const StyledFieldError = styled(FieldError)`
     The expected margin-top is 4px.
   */
   margin: 0;
+`
+
+const GearInWaterCheckbox = styled(Checkbox)`
+  margin-left: 16px;
+  /*
+    The negative margin is needed because the MultiRadio is cut vertically thus the checkbox is not aligned with it.
+    Furthermore, the radio options text is not vertically aligned with the options pickers. Need to investigate monitor-ui.
+  */
+  margin-bottom: -4px !important;
 `

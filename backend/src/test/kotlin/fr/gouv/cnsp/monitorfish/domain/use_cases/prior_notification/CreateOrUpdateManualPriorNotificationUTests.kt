@@ -130,7 +130,7 @@ class CreateOrUpdateManualPriorNotificationUTests {
     }
 
     @Test
-    fun `execute Should create a manual prior notification And not sent it When it is a Préavis 0`() {
+    fun `execute Should create a manual prior notification And not sent it When it is a Préavis zéro`() {
         val newFakePriorNotification = PriorNotificationFaker.fakePriorNotification()
 
         // Given

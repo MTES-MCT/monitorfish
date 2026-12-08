@@ -1056,7 +1056,7 @@ def pno_types_with_pno_level_criteria() -> pd.DataFrame:
             {"min_vessel_length": 12, "has_declared_catches": False},
         ),
         (
-            "Préavis 0",
+            "Préavis zéro",
             0.5,
             {"has_declared_catches": True, "has_catches_on_board": False},
         ),
@@ -1139,7 +1139,12 @@ def pno_types_with_pno_level_criteria() -> pd.DataFrame:
                 "is_duration_class": "marée" in name,
                 "pno_type_rule_id": i,
                 "minimum_quantity_kg": rule.get("minimum_quantity_kg", 0.0),
-                **{c: rule.get(c, []) for c in list_columns},
+                **{
+                    c: rule.get(
+                        c, ["FRA"] if c == "flag_states" and "marée" in name else []
+                    )
+                    for c in list_columns
+                },
                 **{c: rule.get(c) for c in nullable_columns},
             }
             for i, (name, minimum_notification_period, rule) in enumerate(types, 1)
@@ -1158,7 +1163,7 @@ def sample_pno_catches_with_pno_level_criteria() -> pd.DataFrame:
         (4, "SCE", "27.7.e", 300.0, "NAMO", "FR", 15.0, 10.0, "29"),
         (5, "SCE", "27.7.e", 300.0, "NAMO", "FR", 15.0, 10.0, "56"),
         (6, None, None, None, "NAMO", "FR", 20.0, 10.0, "29"),
-        # All catches have a weight of 0 : "Préavis 0", whatever the vessel length
+        # All catches have a weight of 0 : "Préavis zéro", whatever the vessel length
         (11, "SOL", "27.8.a", 0.0, "NAMO", "FR", 8.0, 10.0, "56"),
         (12, "SOL", "27.8.a", 0.0, "NAMO", "FR", 20.0, 10.0, "56"),
         (12, "COD", "27.4.b", None, "NAMO", "FR", 20.0, 10.0, "56"),
@@ -1167,6 +1172,8 @@ def sample_pno_catches_with_pno_level_criteria() -> pd.DataFrame:
         (9, "ANE", "27.8.a", 800.0, "SA", "FR", 8.0, 5.0, "64"),
         (10, "ANE", "27.8.b", 600.0, "NAMO", "FR", 15.0, 100.0, "29"),
         (10, "ANE", "27.8.b", 600.0, "NAMO", "FR", 15.0, 100.0, "29"),
+        # Non-French vessel : duration classes do not apply
+        (13, "SOL", "27.8.a", 50.0, "NAMO", "GB", 15.0, 10.0, "56"),
     ]
     df = pd.DataFrame(
         catches,
@@ -1187,7 +1194,7 @@ def sample_pno_catches_with_pno_level_criteria() -> pd.DataFrame:
         predicted_arrival_datetime_utc=datetime(2025, 5, 2),
         year=2025,
         trip_gears=[[{"gear": "OTB", "mesh": 80, "dimensions": None}]] * len(df),
-        flag_state="FRA",
+        flag_state=df.country_code_iso2.map({"GB": "GBR"}).fillna("FRA"),
         locode="FRXXX",
     )
 
@@ -1214,8 +1221,9 @@ def test_compute_pno_types_with_pno_level_criteria(
         8: ["Espadon"],
         9: "",
         10: ["Anchois", "NAMO - marée ≥ 96h"],
-        11: ["Préavis 0"],
-        12: ["Préavis 0"],
+        11: ["Préavis zéro"],
+        12: ["Préavis zéro"],
+        13: "",
     }
 
 

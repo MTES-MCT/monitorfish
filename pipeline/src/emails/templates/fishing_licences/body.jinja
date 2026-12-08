@@ -1,0 +1,9 @@
+<h2>Licences de pêche - Erreurs dans le fichier</h2>
+<h4>Vérification du {{ verification_date }}</h4>
+
+<br>
+<hr />
+<p>{{ n_errors }} valeur(s) du fichier des licences globales publié sur <a href="{{ page_url }}">Légipêche</a> n'ont pas pu être interprétées et n'ont pas été importées dans Monitorfish (la valeur est laissée vide) :</p>
+{{ errors }}
+<p>Les numéros de ligne sont ceux du fichier tableur (la ligne 1 est la ligne d'en-tête). Les dates attendues sont de la forme <i>JJ/MM/AAAA</i> (une année seule ou une campagne <i>AAAA/AAAA</i> est acceptée) et les immatriculations sont des nombres de 6 chiffres.</p>
+<p>Merci de corriger ces valeurs dans le fichier. La liste complète est également jointe à ce message au format CSV.</p>

@@ -26,8 +26,10 @@ from config import (
 from src.flows.activity_visualizations import activity_visualizations_flow
 from src.flows.admin_areas import admin_areas_flow
 from src.flows.anchorages import anchorages_flow
+from src.flows.beacon_malfunction_activity_detection import (
+    beacon_malfunction_activity_detection_flow,
+)
 from src.flows.beacons import beacons_flow
-from src.flows.beacon_malfunction_activity_detection import beacon_malfunction_activity_detection_flow
 from src.flows.control_anteriority import control_anteriority_flow
 from src.flows.control_units import control_units_flow
 from src.flows.controls import controls_flow
@@ -42,6 +44,7 @@ from src.flows.export_species import export_species_flow
 from src.flows.facade_areas import facade_areas_flow
 from src.flows.fao_areas import fao_areas_flow
 from src.flows.fishing_gear_codes import fishing_gear_codes_flow
+from src.flows.fishing_licences import fishing_licences_flow
 from src.flows.foreign_fmcs import foreign_fmcs_flow
 from src.flows.infractions import infractions_flow
 from src.flows.init_infraction_threat_characterization import (
@@ -111,7 +114,8 @@ flows_to_deploy = [
         flow=beacons_flow, schedules=[Schedule(cron="4,14,24,34,44,54 * * * *")]
     ),
     FlowAndSchedules(
-        flow=beacon_malfunction_activity_detection_flow, schedules=[Schedule(cron="17 * * * *")]
+        flow=beacon_malfunction_activity_detection_flow,
+        schedules=[Schedule(cron="17 * * * *")],
     ),
     FlowAndSchedules(
         flow=control_anteriority_flow, schedules=[Schedule(cron="5 * * * *")]
@@ -205,6 +209,10 @@ flows_to_deploy = [
     FlowAndSchedules(flow=facade_areas_flow),
     FlowAndSchedules(flow=fao_areas_flow),
     FlowAndSchedules(flow=fishing_gear_codes_flow),
+    FlowAndSchedules(
+        flow=fishing_licences_flow,
+        schedules=[Schedule(cron="20 5 * * *")],
+    ),
     FlowAndSchedules(flow=foreign_fmcs_flow, schedules=[Schedule(cron="37 10 * * *")]),
     FlowAndSchedules(flow=infractions_flow, schedules=[Schedule(cron="1 8 * * *")]),
     FlowAndSchedules(flow=init_infraction_threat_characterization_flow),

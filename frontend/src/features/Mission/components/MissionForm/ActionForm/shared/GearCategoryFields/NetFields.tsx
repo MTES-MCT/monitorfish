@@ -34,7 +34,6 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
         />
         <FormikNumberInput
           isErrorMessageHidden
-          isRequired={!!gear?.isMeshRequiredForSegment}
           label="Longueur déclarée"
           name={`gearOnboard[${index}].declaredLength`}
           unit="mm"
@@ -53,8 +52,7 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
       <StyledFieldGroup isInline>
         <FormikNumberInput
           isErrorMessageHidden
-          isRequired={!!gear?.isMeshRequiredForSegment}
-          label="Hauteur de chute declarée"
+          label="Hauteur de chute decl."
           name={`gearOnboard[${index}].declaredDropHeight`}
           unit="mm"
         />
@@ -62,7 +60,7 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
           isErrorMessageHidden
           isUndefinedWhenDisabled
-          label="Hauteur de chute mesurée"
+          label="Hauteur de chute mes."
           name={`gearOnboard[${index}].controlledDropHeight`}
           unit="mm"
         />

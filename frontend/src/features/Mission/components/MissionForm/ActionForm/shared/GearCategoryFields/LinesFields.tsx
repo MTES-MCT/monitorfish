@@ -4,19 +4,15 @@ import styled from 'styled-components'
 
 import { FieldGroup } from '../../../shared/FieldGroup'
 
-import type { Gear } from 'domain/types/Gear'
-
 type LinesFieldsProps = Readonly<{
-  gear: Gear | undefined
   gearOnboard: MissionAction.GearControl
   index: number
 }>
-export function LinesFields({ gear, gearOnboard, index }: LinesFieldsProps) {
+export function LinesFields({ gearOnboard, index }: LinesFieldsProps) {
   return (
     <StyledFieldGroup isInline>
       <FormikNumberInput
         isErrorMessageHidden
-        isRequired={!!gear?.isMeshRequiredForSegment}
         label="Longueur déclarée"
         name={`gearOnboard[${index}].declaredLength`}
         unit="mm"

@@ -4,19 +4,15 @@ import styled from 'styled-components'
 
 import { FieldGroup } from '../../../shared/FieldGroup'
 
-import type { Gear } from 'domain/types/Gear'
-
 type TrapsFieldsProps = Readonly<{
-  gear: Gear | undefined
   gearOnboard: MissionAction.GearControl
   index: number
 }>
-export function TrapsFields({ gear, gearOnboard, index }: TrapsFieldsProps) {
+export function TrapsFields({ gearOnboard, index }: TrapsFieldsProps) {
   return (
     <StyledFieldGroup isInline>
       <FormikNumberInput
         isErrorMessageHidden
-        isRequired={!!gear?.isMeshRequiredForSegment}
         label="Nb de casiers déclarés"
         name={`gearOnboard[${index}].declaredTraps`}
       />

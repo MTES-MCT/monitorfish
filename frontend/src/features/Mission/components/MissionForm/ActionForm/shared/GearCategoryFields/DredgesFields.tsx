@@ -4,19 +4,15 @@ import styled from 'styled-components'
 
 import { FieldGroup } from '../../../shared/FieldGroup'
 
-import type { Gear } from 'domain/types/Gear'
-
 type DredgesFieldsProps = Readonly<{
-  gear: Gear | undefined
   gearOnboard: MissionAction.GearControl
   index: number
 }>
-export function DredgesFields({ gear, gearOnboard, index }: DredgesFieldsProps) {
+export function DredgesFields({ gearOnboard, index }: DredgesFieldsProps) {
   return (
     <StyledFieldGroup isInline>
       <FormikNumberInput
         isErrorMessageHidden
-        isRequired={!!gear?.isMeshRequiredForSegment}
         label="Diamètre anneaux decl."
         name={`gearOnboard[${index}].declaredRingsDiameter`}
       />
@@ -29,7 +25,6 @@ export function DredgesFields({ gear, gearOnboard, index }: DredgesFieldsProps) 
       />
       <FormikNumberInput
         isErrorMessageHidden
-        isRequired={!!gear?.isMeshRequiredForSegment}
         label="Écartement dents decl."
         name={`gearOnboard[${index}].declaredTeethSpacing`}
       />

@@ -4,10 +4,10 @@ import { FieldError, FormikNumberInput, FormikSelect, Label } from '@mtes-mct/mo
 import { useFormikContext } from 'formik'
 import styled from 'styled-components'
 
-import { FieldGroup } from '../../shared/FieldGroup'
-import { hasGearMesh } from '../../utils'
+import { FieldGroup } from '../../../shared/FieldGroup'
+import { hasGearMesh } from '../../../utils'
 
-import type { MissionActionFormValues } from '../../types'
+import type { MissionActionFormValues } from '../../../types'
 import type { Gear } from 'domain/types/Gear'
 import type { PartialDeep } from 'type-fest'
 

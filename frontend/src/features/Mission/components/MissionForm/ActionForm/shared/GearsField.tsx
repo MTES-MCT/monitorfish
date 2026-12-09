@@ -2,6 +2,7 @@ import { useGetGearsQuery } from '@api/gear'
 import { BOOLEAN_AS_OPTIONS } from '@constants/index'
 import {
   DREDGES_GEAR_CATEGORIES,
+  GEAR_CATEGORIES_WITHOUT_MESH,
   GEAR_MARKING_NOT_APPLICABLE_CATEGORIES,
   HIDDEN_ERROR,
   LINES_GEAR_CATEGORIES,
@@ -28,9 +29,9 @@ import styled from 'styled-components'
 
 import { DredgesFields } from './GearCategoryFields/DredgesFields'
 import { LinesFields } from './GearCategoryFields/LinesFields'
+import { MeshFields } from './GearCategoryFields/MeshFields'
 import { NetFields } from './GearCategoryFields/NetFields'
 import { TrapsFields } from './GearCategoryFields/TrapsFields'
-import { MeshFields } from './MeshFields'
 import { useGetMissionActionFormikUsecases } from '../../hooks/useGetMissionActionFormikUsecases'
 import { FieldGroup } from '../../shared/FieldGroup'
 import { FieldsetGroup, FieldsetGroupSpinner } from '../../shared/FieldsetGroup'
@@ -59,15 +60,15 @@ function renderGearFields(
   }
 
   if (LINES_GEAR_CATEGORIES.includes(gearCategory)) {
-    return <LinesFields gear={gear} gearOnboard={gearOnboard} index={index} />
+    return <LinesFields gearOnboard={gearOnboard} index={index} />
   }
 
   if (TRAPS_GEAR_CATEGORIES.includes(gearCategory)) {
-    return <TrapsFields gear={gear} gearOnboard={gearOnboard} index={index} />
+    return <TrapsFields gearOnboard={gearOnboard} index={index} />
   }
 
   if (DREDGES_GEAR_CATEGORIES.includes(gearCategory)) {
-    return <DredgesFields gear={gear} gearOnboard={gearOnboard} index={index} />
+    return <DredgesFields gearOnboard={gearOnboard} index={index} />
   }
 
   if (gearOnboard.gearCode === 'OTT') {
@@ -86,7 +87,11 @@ function renderGearFields(
     )
   }
 
-  return <MeshFields gear={gear} gearOnboard={gearOnboard} index={index} typedError={typedError} />
+  if (!GEAR_CATEGORIES_WITHOUT_MESH.includes(gearCategory)) {
+    return <MeshFields gear={gear} gearOnboard={gearOnboard} index={index} typedError={typedError} />
+  }
+
+  return null
 }
 
 export function GearsField() {

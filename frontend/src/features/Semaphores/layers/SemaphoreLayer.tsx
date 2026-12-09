@@ -28,6 +28,7 @@ function UnmemoizedSemaphoreLayer() {
 
   const isSemaphoreLayerDisplayed = useMainAppSelector(state => state.displayedComponent.isSemaphoreLayerDisplayed)
   const selectedSemaphoreFeatureId = useMainAppSelector(state => state.semaphores.selectedSemaphoreId)
+  const isHighlightedSemaphore = useMainAppSelector(state => state.semaphores.isSemaphoreHighlighted)
 
   const { data } = useGetSemaphoresQuery()
 
@@ -37,13 +38,15 @@ function UnmemoizedSemaphoreLayer() {
   )
 
   useEffect(() => {
+    const fetureCode = MonitorFishMap.MonitorFishLayer.SEMAPHORE
     vectorSource.forEachFeature(feature => {
       feature.setState({
-        isSelected:
-          feature.code === MonitorFishMap.MonitorFishLayer.SEMAPHORE && feature.entityId === selectedSemaphoreFeatureId
+        isHighlighted:
+          feature.code === fetureCode && feature.entityId === selectedSemaphoreFeatureId && isHighlightedSemaphore,
+        isSelected: feature.code === fetureCode && feature.entityId === selectedSemaphoreFeatureId
       })
     })
-  }, [vectorSource, selectedSemaphoreFeatureId])
+  }, [vectorSource, selectedSemaphoreFeatureId, isHighlightedSemaphore])
 
   useEffect(() => {
     vectorSource.clear()

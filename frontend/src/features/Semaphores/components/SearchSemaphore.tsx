@@ -17,17 +17,6 @@ import { semaphoresActions } from '../slice'
 import type { Semaphore } from '../types'
 import type { Feature } from 'ol'
 
-const zoomOnSemaphore = geom => {
-  const feature = new GeoJSON({
-    featureProjection: OPENLAYERS_PROJECTION
-  }).readFeature(geom) as Feature
-
-  const extent = feature?.getGeometry()?.getExtent()
-  if (extent) {
-    fitMapToVesselTrack(extent)
-  }
-}
-
 export function SearchSemaphores({ isOpened }: { isOpened: boolean }) {
   const dispatch = useMainAppDispatch()
   const rightMapBoxOpened = useMainAppSelector(state => state.global.rightMapBoxOpened)
@@ -62,11 +51,34 @@ export function SearchSemaphores({ isOpened }: { isOpened: boolean }) {
     [options]
   )
 
+  const zoomOnSemaphore = geom => {
+    dispatch(setDisplayedComponents({ isSemaphoreLayerDisplayed: true }))
+
+    const feature = new GeoJSON({
+      featureProjection: OPENLAYERS_PROJECTION
+    }).readFeature(geom) as Feature
+
+    const extent = feature?.getGeometry()?.getExtent()
+    if (extent) {
+      fitMapToVesselTrack(extent)
+    }
+
+    // we want to highlight the semaphore for 5 seconds
+    dispatch(semaphoresActions.setIsSemaphoreHighlighted(true))
+    window.setTimeout(() => {
+      dispatch(semaphoresActions.setIsSemaphoreHighlighted(false))
+    }, 5000)
+  }
+
   const closeSearchSemaphore = () => {
     dispatch(setRightMapBoxDisplayed(rightMapBoxOpened === MapBox.SEMAPHORES ? undefined : MapBox.SEMAPHORES))
+    dispatch(semaphoresActions.setSelectedSemaphore(undefined))
   }
 
   const setSemaphoreVisibilityOnMap = () => {
+    if (isSemaphoreLayerDisplayed) {
+      dispatch(semaphoresActions.setSelectedSemaphore(undefined))
+    }
     dispatch(setDisplayedComponents({ isSemaphoreLayerDisplayed: !isSemaphoreLayerDisplayed }))
   }
 
@@ -90,10 +102,10 @@ export function SearchSemaphores({ isOpened }: { isOpened: boolean }) {
   }
 
   return (
-    <MapToolBox isOpen={isOpened}>
-      <MapMenuDialog.Container style={{ margin: '0' }}>
+    <StyledMapToolBox isOpen={isOpened}>
+      <StyledMapMenuDialogContainer>
         <MapMenuDialog.Header>
-          <MapMenuDialog.CloseButton Icon={Icon.Close} onClick={closeSearchSemaphore} />
+          <MapMenuDialog.CloseButton Icon={Icon.Close} onClick={closeSearchSemaphore} title="Fermer la recherche" />
           <MapMenuDialog.Title>Sémaphores</MapMenuDialog.Title>
 
           <MapMenuDialog.VisibilityButton
@@ -128,10 +140,24 @@ export function SearchSemaphores({ isOpened }: { isOpened: boolean }) {
             ))}
           </StyledRegisteredSemaphoreList>
         )}
-      </MapMenuDialog.Container>
-    </MapToolBox>
+      </StyledMapMenuDialogContainer>
+    </StyledMapToolBox>
   )
 }
+
+const StyledMapToolBox = styled(MapToolBox)`
+  top: 0;
+  > * {
+    box-sizing: border-box !important;
+    > * {
+      box-sizing: border-box !important;
+    }
+  }
+`
+
+const StyledMapMenuDialogContainer = styled(MapMenuDialog.Container)`
+  margin: 0;
+`
 
 const StyledSearch = styled(Search)`
   .rs-picker-menu {

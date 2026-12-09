@@ -49,7 +49,7 @@ export function getSemaphoresPoint(
   return reduce(
     semaphores?.entities,
     (features, semaphore) => {
-      if (semaphore && semaphore.geom) {
+      if (semaphore.geom) {
         const semaphoreFeature = getSemaphoreZoneFeature(semaphore)
         if (!semaphoreFeature) {
           return features

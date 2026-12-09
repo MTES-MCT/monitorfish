@@ -30,7 +30,7 @@ const semaphoresSlice = createSlice({
       if (state.semaphoresResearchHistory.length === 5) {
         state.semaphoresResearchHistory.shift()
       }
-      if (!state.semaphoresResearchHistory.find(registeredSemaphore => registeredSemaphore.id === action.payload.id)) {
+      if (!state.semaphoresResearchHistory.some(registeredSemaphore => registeredSemaphore.id === action.payload.id)) {
         state.semaphoresResearchHistory.push(action.payload)
       }
     },

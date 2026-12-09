@@ -23,10 +23,10 @@ const MARGINS = {
 
 export type SemaphoreOverlayProps = {
   feature: Feature | FeatureWithCodeAndEntityId | undefined
-  isSelected?: boolean
   onDrag?: (anchorCoordinates: number[], nextCoordinates: number[], offset: number[]) => void
   zoomHasChanged?: number | undefined
 }
+
 export function SemaphoreOverlay({ feature, onDrag, zoomHasChanged }: SemaphoreOverlayProps) {
   const reportingCardRef = useRef<HTMLDivElement | null>(null)
   const { data } = useGetSemaphoresQuery()

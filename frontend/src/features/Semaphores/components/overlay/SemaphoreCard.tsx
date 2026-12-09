@@ -61,16 +61,29 @@ export function SemaphoreCardWithRef({ feature, isSelected }: SemaphoreCardProps
   }, [dispatch])
 
   const onCopyPhone = () => {
-    navigator.clipboard.writeText(phoneNumber)
-    setTooltipPhoneState(PHONE_TOOLTIP_STATE.click)
-    setTooltipMailState(MAIL_TOOLTIP_STATE.hover)
+    navigator.clipboard
+      .writeText(phoneNumber)
+      .then(() => {
+        setTooltipPhoneState(PHONE_TOOLTIP_STATE.click)
+        setTooltipMailState(MAIL_TOOLTIP_STATE.hover)
+      })
+      .catch(error => {
+        console.error('Failed to copy phone number:', error)
+      })
   }
 
   const onCopyMail = () => {
-    navigator.clipboard.writeText(email)
-    setTooltipMailState(MAIL_TOOLTIP_STATE.click)
-    setTooltipPhoneState(PHONE_TOOLTIP_STATE.hover)
+    navigator.clipboard
+      .writeText(email)
+      .then(() => {
+        setTooltipMailState(MAIL_TOOLTIP_STATE.click)
+        setTooltipPhoneState(PHONE_TOOLTIP_STATE.hover)
+      })
+      .catch(error => {
+        console.error('Failed to copy email:', error)
+      })
   }
+
   if (!isSemaphoreLayerDisplayed) {
     return null
   }

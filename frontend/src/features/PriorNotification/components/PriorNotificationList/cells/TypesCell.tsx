@@ -34,7 +34,9 @@ export function TypesCell({ priorNotification }: TypesCellProps) {
   return (
     <Wrapper>
       {hasPriorNotificationZeroTag && (
-        <Tag borderColor={THEME.color.slateGray}>{PRIOR_NOTIFICATION_ZERO_TYPE_NAME}</Tag>
+        <Tag borderColor={THEME.color.gunMetal} color={THEME.color.gunMetal}>
+          {PRIOR_NOTIFICATION_ZERO_TYPE_NAME}
+        </Tag>
       )}
       {durationClassTypeLabels.map(label => (
         <Tag key={label} borderColor={THEME.color.slateGray} color={THEME.color.slateGray}>

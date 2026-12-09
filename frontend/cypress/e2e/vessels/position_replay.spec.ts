@@ -231,7 +231,7 @@ context('Position replay', () => {
     // Then
     cy.contains('Pas de signalement en mode rejeu').should('be.visible')
     cy.get('[title="Afficher les signalements (indisponible en mode rejeu des positions)"]').should('be.disabled')
-    cy.get('[title="Définir une zone de filtre manuelle (indisponible en mode rejeu des positions)"]').should(
+    cy.get('[title="Définir une zone de filtre sur la carte (indisponible en mode rejeu des positions)"]').should(
       'be.disabled'
     )
   })

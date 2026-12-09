@@ -3,8 +3,7 @@ import { selectPositionsDateTime } from '@features/PositionReplay/selectors'
 import { startPositionReplay } from '@features/PositionReplay/useCases/startPositionReplay'
 import { useMainAppDispatch } from '@hooks/useMainAppDispatch'
 import { useMainAppSelector } from '@hooks/useMainAppSelector'
-import { usePrevious } from '@mtes-mct/monitor-ui'
-import { customDayjs } from '@mtes-mct/monitor-ui'
+import { customDayjs, usePrevious } from '@mtes-mct/monitor-ui'
 import { useEffect } from 'react'
 
 /** Restores the replay from the URL on load, then keeps the URL in sync with the replayed date. */

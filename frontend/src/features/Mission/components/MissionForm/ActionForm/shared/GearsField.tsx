@@ -148,17 +148,37 @@ export function GearsField() {
       ...(input.value ?? []),
       {
         averageWireThickness: undefined,
+        averageWireThicknessStarboard: undefined,
         comments: undefined,
+        controlledDropHeight: undefined,
+        controlledLength: undefined,
         controlledMesh: undefined,
+        controlledMeshSMP: undefined,
+        controlledMeshSMPStarboard: undefined,
+        controlledMeshStarboard: undefined,
+        controlledRingsDiameter: undefined,
+        controlledTeethSpacing: undefined,
+        controlledTraps: undefined,
+        declaredDropHeight: undefined,
+        declaredLength: undefined,
         declaredMesh: undefined,
+        declaredMeshSMP: undefined,
+        declaredMeshSMPStarboard: undefined,
+        declaredMeshStarboard: undefined,
+        declaredRingsDiameter: undefined,
+        declaredTeethSpacing: undefined,
+        declaredTraps: undefined,
         gearCode: newGear.code,
+        gearInWater: undefined,
         gearMarkingIsCompliant: GEAR_MARKING_NOT_APPLICABLE_CATEGORIES.includes(newGear.category)
           ? MissionAction.ControlCheck.NOT_APPLICABLE
           : undefined,
         gearName: newGear.name,
         gearWasControlled: undefined,
         hasUncontrolledMesh: false,
-        wireType: undefined
+        hooksCount: undefined,
+        wireType: undefined,
+        wireTypeStarboard: undefined
       }
     ]
 

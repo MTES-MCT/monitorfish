@@ -11,4 +11,24 @@ class GearControl {
     var averageWireThickness: Double? = null
     var wireType: WireType? = null
     var comments: String? = null
+    var gearInWater: Boolean? = null
+    var declaredMeshSMP: Double? = null
+    var controlledMeshSMP: Double? = null
+    var declaredLength: Double? = null
+    var controlledLength: Double? = null
+    var declaredDropHeight: Double? = null
+    var controlledDropHeight: Double? = null
+    var hooksCount: Int? = null
+    var declaredTraps: Int? = null
+    var controlledTraps: Int? = null
+    var declaredRingsDiameter: Double? = null
+    var controlledRingsDiameter: Double? = null
+    var declaredTeethSpacing: Double? = null
+    var controlledTeethSpacing: Double? = null
+    var declaredMeshStarboard: Double? = null
+    var controlledMeshStarboard: Double? = null
+    var declaredMeshSMPStarboard: Double? = null
+    var controlledMeshSMPStarboard: Double? = null
+    var averageWireThicknessStarboard: Double? = null
+    var wireTypeStarboard: WireType? = null
 }

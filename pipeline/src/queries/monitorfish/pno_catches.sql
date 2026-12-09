@@ -64,7 +64,7 @@ pno_species AS (
         operation_datetime_utc >= :min_pno_date
         AND operation_datetime_utc < :max_pno_date
         AND log_type = 'PNO'
-        AND NOT enriched
+        AND (NOT enriched OR :recompute_all)
 ),
 
 pno_trips AS (

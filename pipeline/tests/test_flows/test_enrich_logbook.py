@@ -23,7 +23,6 @@ from src.flows.enrich_logbook import (
     flag_pnos_to_verify_and_send,
     load_enriched_pnos,
     merge_pnos_data,
-    reset_pnos,
 )
 from src.helpers.dates import Period
 from src.read_query import read_query
@@ -1304,7 +1303,7 @@ def test_flag_pnos_to_verify_and_send(
     pd.testing.assert_frame_equal(res, flagged_pnos_with_active_reportings)
 
 
-def test_load_then_reset_logbook(
+def test_load_logbook(
     reset_test_data,
     pnos_to_load,
     pnos_to_load_bis,
@@ -1346,10 +1345,6 @@ def test_load_then_reset_logbook(
 
     pd.testing.assert_frame_equal(final_pnos, expected_loaded_pnos)
 
-    # Reset logbook and check that the logbook_reports table is back to its original
-    # state, except for the distribution attributes, which are not reset.
-    reset_pnos(pno_period)
-
     distribution_attributes = [
         "is_in_verification_scope",
         "is_verified",
@@ -1357,15 +1352,8 @@ def test_load_then_reset_logbook(
         "is_being_sent",
     ]
 
-    pnos_after_reset = read_query(query, db="monitorfish_remote")
-
     pd.testing.assert_frame_equal(
-        pnos_after_reset.drop(columns=distribution_attributes),
-        initial_pnos.drop(columns=distribution_attributes),
-    )
-
-    pd.testing.assert_frame_equal(
-        pnos_after_reset[distribution_attributes],
+        final_pnos[distribution_attributes],
         expected_loaded_pnos[distribution_attributes],
     )
 

@@ -21,7 +21,7 @@ export function DredgesFields({ gearOnboard, index }: DredgesFieldsProps) {
         isErrorMessageHidden
         isUndefinedWhenDisabled
         label="Diamètre anneaux mes."
-        name={`gearOnboard[${index}].controlledingsDiameter`}
+        name={`gearOnboard[${index}].controlledRingsDiameter`}
       />
       <FormikNumberInput
         isErrorMessageHidden

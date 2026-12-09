@@ -86,5 +86,5 @@ function getRegulatoryZoneColor(feature: FeatureLike | undefined, regulation: Re
 
   const randomDigits = getHashDigitsFromString(`${regulation?.topic}:${regulation?.zone}`)
 
-  return (randomDigits !== undefined && DIGIT_TO_LAYER_COLOR_MAP.get(randomDigits)) || THEME.color.yaleBlue
+  return (randomDigits !== undefined && DIGIT_TO_LAYER_COLOR_MAP.get(randomDigits)) ?? THEME.color.yaleBlue
 }

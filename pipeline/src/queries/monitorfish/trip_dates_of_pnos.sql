@@ -8,7 +8,7 @@ WITH pnos AS (
         operation_datetime_utc >= :pno_emission_start_datetime_utc
         AND operation_datetime_utc <= :pno_emission_end_datetime_utc
         AND log_type = 'PNO'
-        AND NOT enriched
+        AND (NOT enriched OR :recompute_all)
 )
 
 -- Dates too far from the PNO emission date are aberrant (typos in the declaration) and

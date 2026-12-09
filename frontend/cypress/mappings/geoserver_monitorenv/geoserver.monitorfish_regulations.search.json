@@ -140,6 +140,24 @@
             "next_id": null
           },
           "bbox": [41.3664, 9.3307, 43.2277, 9.8282]
+        },
+        {
+          "type": "Feature",
+          "id": "regulations.fid-5c8e2754_1a25544fd49_326d",
+          "geometry": null,
+          "properties": {
+            "id": 11889,
+            "law_type": "Reg. Outre-mer",
+            "topic": "Polynésie",
+            "zone": "Localisation des points d'ancrage DCP",
+            "region": "Polynésie Française",
+            "species": "{\"authorized\": {\"species\": [], \"speciesGroups\": []}, \"unauthorized\": {\"species\": [], \"speciesGroups\": []}}",
+            "gears": "{\"authorized\": {\"allGears\": false, \"allTowedGears\": false, \"regulatedGears\": {}, \"allPassiveGears\": false, \"regulatedGearCategories\": {}, \"selectedCategoriesAndGears\": []}, \"unauthorized\": {\"allGears\": false, \"allTowedGears\": false, \"regulatedGears\": {}, \"allPassiveGears\": false, \"regulatedGearCategories\": {}, \"selectedCategoriesAndGears\": []}}",
+            "regulatory_references": "[{\"url\": \"https://legipeche.metier.e2.rie.gouv.fr/arrete-no-1661-cm-du-4-12-2000-polynesie-a18434.html?id_rub=1299\", \"endDate\": \"infinite\", \"textType\": [\"creation\", \"regulation\"], \"reference\": \"Arrêté n° 1661 CM du 4/12/2000/POLYNESIE\", \"startDate\": \"2000-12-04T00:00:00.000Z\"}, {\"url\": \"https://legipeche.metier.e2.rie.gouv.fr/listing-dcp-ancres-polynesie-francaise-a19414.html?id_rub=1299\", \"endDate\": \"infinite\", \"textType\": [\"regulation\"], \"reference\": \"Liste DCP\", \"startDate\": \"2026-12-08T09:40:51.973Z\"}]",
+            "next_id": null,
+            "tags": null
+          },
+          "bbox": [-23.2634, -152.8346, -8.7723, -135.0491]
         }
       ],
       "totalFeatures": 918,

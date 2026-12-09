@@ -1,4 +1,4 @@
-import { getColorWithAlpha, getHashDigitsFromString, getStyle, LAVENDER_GREY } from '@features/Map/layers/styles/utils'
+import { getColorWithAlpha, getHashDigitsFromString, getStyle } from '@features/Map/layers/styles/utils'
 import { THEME, customDayjs } from '@mtes-mct/monitor-ui'
 import { getHeight, getWidth } from 'ol/extent'
 import { MultiPoint, MultiPolygon, Polygon } from 'ol/geom'
@@ -20,8 +20,9 @@ type Regulation = BaseRegulatoryZone | MonitorFishMap.ShowedLayer | null
 
 export function getRegulatoryLayerStyle(feature: FeatureLike | undefined, regulation: Regulation): Style {
   const metadataIsShowed = feature?.get('metadataIsShowed')
+  const color = getRegulatoryZoneColor(feature, regulation)
 
-  return getStyle(getColorWithAlpha(getRegulatoryZoneColor(feature, regulation), ZONE_FILL_ALPHA), metadataIsShowed)
+  return getStyle(getColorWithAlpha(color, ZONE_FILL_ALPHA), metadataIsShowed)
 }
 
 export function getRegulatoryLayerStyles(feature: FeatureLike, resolution: number, regulation: Regulation): Style[] {
@@ -44,9 +45,9 @@ export function getSmallZoneMarkerStyle(feature: FeatureLike, resolution: number
   return new Style({
     geometry: new MultiPoint(smallPolygons.map(polygon => polygon.getInteriorPoint().getCoordinates().slice(0, 2))),
     image: new Circle({
-      fill: new Fill({ color }),
+      fill: new Fill({ color: getColorWithAlpha(color, ZONE_FILL_ALPHA) }),
       radius: SMALL_ZONE_MARKER_RADIUS,
-      stroke: new Stroke({ color: LAVENDER_GREY, width: 1 })
+      stroke: new Stroke({ color, width: 1 })
     })
   })
 }

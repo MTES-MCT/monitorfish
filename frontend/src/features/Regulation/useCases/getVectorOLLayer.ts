@@ -2,7 +2,7 @@ import { LayerProperties } from '@features/Map/constants'
 import VectorImageLayer from 'ol/layer/VectorImage'
 
 import { getRegulatoryVectorSource } from './getRegulatoryVectorSource'
-import { getRegulatoryLayerStyle } from '../layers/styles/regulatoryLayer.style'
+import { getRegulatoryLayerStyles } from '../layers/styles/regulatoryLayer.style'
 
 import type { MonitorFishMap } from '@features/Map/Map.types'
 import type { HybridAppThunk } from '@store/types'
@@ -22,7 +22,7 @@ export const getVectorOLLayer =
     const newLayer = new VectorImageLayer({
       className: 'regulatory',
       source,
-      style: feature => [getRegulatoryLayerStyle(feature, nextVisibleLayer)]
+      style: (feature, resolution) => getRegulatoryLayerStyles(feature, resolution, nextVisibleLayer)
     })
 
     newLayer.setProperties({ code: name, isClickable: true, isHoverable: true })

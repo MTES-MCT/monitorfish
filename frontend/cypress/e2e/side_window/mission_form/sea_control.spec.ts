@@ -204,7 +204,7 @@ context('Side Window > Mission Form > Sea Control', () => {
     cy.fill('Echelle de coupée présente et conforme', 'Oui')
     cy.fill('Bonne émission VMS', 'Oui')
     cy.fill('Bonne émission AIS', 'Non')
-    cy.fill('Journal de pêche ouvert avant le contrôle', 'Oui')
+    cy.fill('Marée ouverte avant le contrôle dans le journal de pêche', 'Oui')
     cy.fill('Déclarations journal de pêche conformes à l’activité du navire', 'N/A')
     cy.fill('Autorisations de pêche (AEP, ANP, licences locales) conformes à l’activité du navire ', 'Non')
     // The propulsion power check is hidden (forced to N/A) since the regulation is not mature yet.
@@ -245,8 +245,8 @@ context('Side Window > Mission Form > Sea Control', () => {
     cy.fill('Maillage mesuré', 20, { index: 1 })
     cy.fill('MIS : autres mesures et dispositifs', 'Autres mesures.')
 
-    cy.fill('Poids des espèces vérifiés', 'Oui')
-    cy.fill('Taille des espèces vérifiées', 'Non')
+    cy.fill('Poids des espèces vérifié', 'Oui')
+    cy.fill('Taille des espèces vérifiée', 'Non')
     cy.fill('Arrimage séparé des espèces soumises à plan', 'Oui')
     cy.fill("Arrimage séparé des poissons n'ayant pas la taille requise", 'Oui')
     cy.fill("Enregistrement séparé des poissons n'ayant pas la taille requise", 'Non')
@@ -279,7 +279,7 @@ context('Side Window > Mission Form > Sea Control', () => {
     cy.get('[id="speciesOnboard[2].declaredWeight"]').type('10', { force: true })
     cy.get('[id="speciesOnboard[2].controlledWeight"]').type('20', { force: true })
     cy.get('[id="speciesOnboard[2].underSizedWeight"]').type('5', { force: true })
-    cy.fill('Présentation', ['FIL - En filets'])
+    cy.fill('Présentation', 'FIL - En filets')
     cy.fill('Zone de pêche', ['27.8.b'])
     // Stop hovering so the catch-row editors collapse, leaving only the "Rejets" card zones in the DOM.
     // React derives `onMouseLeave` from the native `mouseout` event, so trigger `mouseout` (not `mouseleave`).
@@ -1221,13 +1221,10 @@ context('Side Window > Mission Form > Sea Control', () => {
     // risk factor catches, and discard entries (one per species + nature) that feed the "Rejets" card.
     cy.intercept('GET', '/bff/v1/vessels/logbook/species-control-prefill*', {
       body: [
-        // The declared weight is the net weight computed from the FAR weights and conversion factors.
-        {
-          declaredWeight: 400.5,
-          faoZones: ['27.8.a', '27.8.b'],
-          presentationCodes: ['WHL', 'GUT'],
-          speciesCode: 'HKE'
-        },
+        // One entry per (species, presentation): the declared weight is the net weight computed from the FAR
+        // weights and conversion factors.
+        { declaredWeight: 300.5, faoZones: ['27.8.a', '27.8.b'], presentationCodes: ['WHL'], speciesCode: 'HKE' },
+        { declaredWeight: 100, faoZones: ['27.8.a'], presentationCodes: ['GUT'], speciesCode: 'HKE' },
         { faoZones: ['27.8.c'], presentationCodes: ['WHL'], speciesCode: 'BLI' },
         { discardReason: 'DIS', faoZones: ['27.8.a', '27.8.b'], rejectedWeight: 50.0, speciesCode: 'HKE' },
         { discardReason: 'DIM', faoZones: ['27.8.c'], rejectedWeight: 5.0, speciesCode: 'BLI' }
@@ -1276,10 +1273,17 @@ context('Side Window > Mission Form > Sea Control', () => {
           ],
           speciesOnboard: [
             {
-              // The prefill net declared weight overrides the risk factor live weight (471.2).
-              declaredWeight: 400.5,
+              // A species landed under two presentations takes one row per presentation, and the prefill net
+              // declared weight overrides the risk factor live weight (471.2).
+              declaredWeight: 300.5,
               faoZones: ['27.8.a', '27.8.b'],
-              presentationCodes: ['WHL', 'GUT'],
+              presentationCodes: ['WHL'],
+              speciesCode: 'HKE'
+            },
+            {
+              declaredWeight: 100,
+              faoZones: ['27.8.a'],
+              presentationCodes: ['GUT'],
               speciesCode: 'HKE'
             },
             {

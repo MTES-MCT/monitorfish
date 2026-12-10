@@ -31,6 +31,7 @@ export const MissionActionSchema = z.strictObject({
   flightGoals: z.array(z.enum(MissionAction.FlightGoal)),
   gangwayPresentAndCompliant: z.union([z.enum(MissionAction.ControlCheck), z.undefined()]),
   gearOnboard: z.array(GearControlSchema),
+  goodsDestination: z.union([z.enum(MissionAction.GoodsDestination), z.undefined()]),
   hasSomeGearsSeized: z.boolean(),
   hasSomeSpeciesSeized: z.boolean(),
   holdControlledAfterUnloading: z.union([z.enum(MissionAction.ControlCheck), z.undefined()]),
@@ -88,6 +89,8 @@ export const MissionActionSchema = z.strictObject({
   vesselName: stringOrUndefined,
   vmsEmissionControlBeforeArrival: z.union([z.enum(MissionAction.ControlCheck), z.undefined()]),
   weighingCertificateAndSystemsValid: z.union([z.enum(MissionAction.ControlCheck), z.undefined()]),
-  weighingOperationsMonitoredByInspectors: z.union([z.enum(MissionAction.ControlCheck), z.undefined()]),
+  weighingDerogation: z.union([z.enum(MissionAction.ControlCheck), z.undefined()]),
+  weighingDerogationType: z.union([z.enum(MissionAction.WeighingDerogationType), z.undefined()]),
+  weighingDerogationValid: z.union([z.enum(MissionAction.ControlCheck), z.undefined()]),
   weightControlMethod: z.union([z.enum(MissionAction.WeightControlMethod), z.undefined()])
 })

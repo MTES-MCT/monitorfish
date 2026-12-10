@@ -31,6 +31,7 @@ export const MISSION_ACTION_FORM_VALUES_SKELETON: Undefine<MissionActionFormValu
   facade: undefined,
   gangwayPresentAndCompliant: undefined,
   gearOnboard: [],
+  goodsDestination: undefined,
   holdControlledAfterUnloading: undefined,
   id: undefined,
   infractions: [],
@@ -74,7 +75,9 @@ export const MISSION_ACTION_FORM_VALUES_SKELETON: Undefine<MissionActionFormValu
   vesselName: undefined,
   vmsEmissionControlBeforeArrival: undefined,
   weighingCertificateAndSystemsValid: undefined,
-  weighingOperationsMonitoredByInspectors: undefined,
+  weighingDerogation: undefined,
+  weighingDerogationType: undefined,
+  weighingDerogationValid: undefined,
   weightControlMethod: undefined
 }
 

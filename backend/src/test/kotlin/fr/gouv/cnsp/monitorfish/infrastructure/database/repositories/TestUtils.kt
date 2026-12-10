@@ -5,10 +5,12 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Completi
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.ControlCheck
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.FleetSegment
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.FlightGoal
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GoodsDestination
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Infraction
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.InfractionType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionAction
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionType
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WeighingDerogationType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WeightControlMethod
 import fr.gouv.cnsp.monitorfish.domain.entities.vessel.VesselIdentifier
 import fr.gouv.cnsp.monitorfish.domain.entities.vessel_group.DynamicVesselGroup
@@ -60,7 +62,10 @@ object TestUtils {
         weightControlMethod = WeightControlMethod.WEIGHING,
         approvedWeighingOperatorInformation = ControlCheck.NOT_APPLICABLE,
         holdControlledAfterUnloading = ControlCheck.YES,
-        weighingOperationsMonitoredByInspectors = ControlCheck.NO,
+        weighingDerogation = ControlCheck.YES,
+        weighingDerogationType = WeighingDerogationType.WEIGHING_AFTER_TRANSPORT,
+        weighingDerogationValid = ControlCheck.NO,
+        goodsDestination = GoodsDestination.OTHER_MEMBER_STATE,
         infractions =
             listOf(
                 Infraction(

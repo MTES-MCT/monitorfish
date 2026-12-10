@@ -125,7 +125,7 @@ class GetSpeciesControlPrefillFromLogbookUTests {
     }
 
     @Test
-    fun `execute Should collect distinct presentationCodes across multiple FAR catches`() {
+    fun `execute Should return one catch entry per presentation across multiple FAR catches`() {
         given(logbookReportRepository.findAllTrips(any())).willReturn(listOf(trip))
         val catchWhole =
             LogbookFishingCatch().also {
@@ -153,8 +153,13 @@ class GetSpeciesControlPrefillFromLogbookUTests {
 
         val result = GetSpeciesControlPrefillFromLogbook(logbookReportRepository, getLogbookMessages).execute(cfr)
 
-        assertThat(result).hasSize(1)
-        assertThat(result.first().presentationCodes).containsExactlyInAnyOrder("WHL", "GUT")
+        assertThat(result).hasSize(2)
+        val whole = result.single { it.presentationCodes == listOf("WHL") }
+        assertThat(whole.speciesCode).isEqualTo("HKE")
+        assertThat(whole.declaredWeight).isEqualTo(300.0)
+        val gutted = result.single { it.presentationCodes == listOf("GUT") }
+        assertThat(gutted.speciesCode).isEqualTo("HKE")
+        assertThat(gutted.declaredWeight).isEqualTo(300.0)
     }
 
     @Test

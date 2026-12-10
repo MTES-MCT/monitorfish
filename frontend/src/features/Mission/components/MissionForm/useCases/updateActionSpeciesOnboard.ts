@@ -4,6 +4,7 @@ import { computeIsEISREnabled } from '@features/Mission/components/MissionForm/h
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { riskFactorApi } from '@features/RiskFactor/apis'
 import { mainStore } from '@store'
+import { groupBy } from 'lodash-es'
 
 import type { Logbook } from '@features/Logbook/Logbook.types'
 import type { MissionActionFormValues } from '@features/Mission/components/MissionForm/types'
@@ -66,7 +67,7 @@ export const updateActionSpeciesOnboard =
 /**
  * Splits the logbook prefill into:
  * - `nextSpeciesOnboard`: the risk factor catches enriched with FAR metadata (faoZones, presentationCodes,
- *   and the net declared weight computed with the logbook conversion factors).
+ *   and the net declared weight computed with the logbook conversion factors), one row per presentation.
  * - `discardedSpecies`: one entry per logbook discard (DIS/DIM), kept separate from the catches.
  */
 export function mergeSpeciesOnboardWithPrefill(
@@ -76,21 +77,25 @@ export function mergeSpeciesOnboardWithPrefill(
   discardedSpecies: MissionAction.DiscardedSpeciesControl[]
   nextSpeciesOnboard: MissionAction.SpeciesOnboardControl[]
 } {
-  // Catch prefill entries (no discardReason) carry the FAR metadata to merge into the risk factor catches.
-  const catchPrefillBySpecies = new Map(prefillData.filter(p => !p.discardReason).map(p => [p.speciesCode, p]))
+  // Catch prefill entries (no discardReason) carry the FAR metadata to merge into the risk factor catches,
+  // with one entry per (species, presentation).
+  const catchPrefillsBySpecies = groupBy(
+    prefillData.filter(prefill => !prefill.discardReason),
+    prefill => prefill.speciesCode
+  )
 
-  const nextSpeciesOnboard = riskFactorSpecies.map(specy => {
-    const prefill = catchPrefillBySpecies.get(specy.speciesCode)
-    if (!prefill) {
-      return specy
+  const nextSpeciesOnboard = riskFactorSpecies.flatMap(specy => {
+    const prefills = catchPrefillsBySpecies[specy.speciesCode]
+    if (!prefills) {
+      return [specy]
     }
 
-    return {
+    return prefills.map(prefill => ({
       ...specy,
       declaredWeight: prefill.declaredWeight ?? specy.declaredWeight,
       faoZones: prefill.faoZones ?? specy.faoZones,
       presentationCodes: prefill.presentationCodes ?? specy.presentationCodes
-    }
+    }))
   })
 
   // Discard prefill entries (with a discardReason) become standalone discard entries.

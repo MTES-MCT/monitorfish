@@ -182,6 +182,12 @@ export const StyledSpeciesSelect = styled(Select<Specy>)<{
   }
 `
 
+export const StyledPresentationSelect = styled(Select<string>)<{
+  $isHovered: boolean
+}>`
+  ${selectFieldCss}
+`
+
 export const StyledCheckPicker = styled(FormikCheckPicker)<{
   $isHovered: boolean
 }>`

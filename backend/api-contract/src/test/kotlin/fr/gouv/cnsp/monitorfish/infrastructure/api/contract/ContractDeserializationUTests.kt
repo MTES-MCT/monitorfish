@@ -11,6 +11,7 @@ import org.assertj.core.api.Assertions.assertThat
 import java.time.ZonedDateTime
 import java.util.Optional
 import kotlin.test.Test
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v2.PublicMissionActionDataOutput as PublicMissionActionDataOutputV2
 
 class ContractDeserializationUTests {
     private val mapper =
@@ -100,6 +101,51 @@ class ContractDeserializationUTests {
         // Then
         assertThat(output.id).isEqualTo(12)
         assertThat(output.controlUnits.single().name).isEqualTo("PAM Jeanne Barret")
+    }
+
+    @Test
+    fun `v2 PublicMissionActionDataOutput Should be read from the flattened public API payload with the weighing derogation`() {
+        // Given
+        val json =
+            """
+            {
+              "id": 12,
+              "flagState": "FR",
+              "missionId": 34,
+              "actionType": "LAND_CONTROL",
+              "actionDatetimeUtc": "2026-06-10T08:42:00Z",
+              "weightControlMethod": "CRATE_COUNT",
+              "weighingDerogation": "YES",
+              "weighingDerogationType": "WEIGHING_AFTER_TRANSPORT",
+              "weighingDerogationValid": "NO",
+              "goodsDestination": "LANDING_MEMBER_STATE",
+              "speciesOnboard": [
+                { "speciesCode": "HKE", "presentationCodes": ["WHL"] },
+                { "speciesCode": "HKE", "presentationCodes": ["GUT"] }
+              ],
+              "userTrigram": "LTH",
+              "hasSomeGearsSeized": false,
+              "hasSomeSpeciesSeized": false,
+              "completion": "TO_COMPLETE",
+              "isFromPoseidon": false,
+              "isLastHaul": false,
+              "tripNumber": "20210001"
+            }
+            """.trimIndent()
+
+        // When
+        val output = mapper.readValue<PublicMissionActionDataOutputV2>(json)
+
+        // Then
+        assertThat(output.tripNumber).isEqualTo("20210001")
+        with(output.missionAction) {
+            assertThat(weightControlMethod).isEqualTo(WeightControlMethod.CRATE_COUNT)
+            assertThat(weighingDerogation).isEqualTo(ControlCheck.YES)
+            assertThat(weighingDerogationType).isEqualTo(WeighingDerogationType.WEIGHING_AFTER_TRANSPORT)
+            assertThat(weighingDerogationValid).isEqualTo(ControlCheck.NO)
+            assertThat(goodsDestination).isEqualTo(GoodsDestination.LANDING_MEMBER_STATE)
+            assertThat(speciesOnboard.map { it.presentationCodes }).containsExactly(listOf("WHL"), listOf("GUT"))
+        }
     }
 
     @Test

@@ -151,6 +151,7 @@ describe('features/Mission/components/MissionForm/utils', () => {
             wireType: undefined
           }
         ],
+        goodsDestination: undefined,
         hasSomeGearsSeized: false,
         hasSomeSpeciesSeized: false,
         holdControlledAfterUnloading: undefined,
@@ -228,7 +229,9 @@ describe('features/Mission/components/MissionForm/utils', () => {
         vesselName: 'PHENOMENE',
         vmsEmissionControlBeforeArrival: undefined,
         weighingCertificateAndSystemsValid: undefined,
-        weighingOperationsMonitoredByInspectors: undefined,
+        weighingDerogation: undefined,
+        weighingDerogationType: undefined,
+        weighingDerogationValid: undefined,
         weightControlMethod: undefined
       }
     ]
@@ -386,6 +389,7 @@ describe('features/Mission/components/MissionForm/utils', () => {
             wireType: undefined
           }
         ],
+        goodsDestination: undefined,
         hasSomeGearsSeized: false,
         hasSomeSpeciesSeized: false,
         holdControlledAfterUnloading: undefined,
@@ -463,7 +467,9 @@ describe('features/Mission/components/MissionForm/utils', () => {
         vesselName: 'PHENOMENE',
         vmsEmissionControlBeforeArrival: undefined,
         weighingCertificateAndSystemsValid: undefined,
-        weighingOperationsMonitoredByInspectors: undefined,
+        weighingDerogation: undefined,
+        weighingDerogationType: undefined,
+        weighingDerogationValid: undefined,
         weightControlMethod: undefined
       }
     ]

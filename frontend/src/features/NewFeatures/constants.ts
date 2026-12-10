@@ -7,6 +7,18 @@ export const NEW_FEATURES: Array<MonitorFishFeature> = isCypress()
   ? dummyNewFeatures
   : [
       {
+        date: '2026-12-10',
+        description: `Suite aux retours sur la co-saisie des CR de contrôle à la débarque (M3) :
+
+- Le champ « Journal de pêche ouvert avant le contrôle » devient **« Marée ouverte avant le contrôle dans le journal de pêche »**,
+- Une section **« Navire dérogatoire à la pesée »** remplace « Autorisation pour la pesée à bord » : le type de dérogation (pesée à bord ou pesée après transport) affiche les champs correspondants (certificat de pesée, dérogation valide, destination de la marchandise),
+- Le champ « Suivi des opérations de pesée par les inspecteurs » est intégré au menu **« Moyen de contrôle du poids des espèces »** (décompte des caisses, échantillonnage, suivi des opérations de pesée), affiché lorsque le poids des espèces est vérifié,
+- Le tableau des espèces comporte désormais **une ligne par présentation** : le pré-remplissage depuis le journal de pêche crée une ligne par espèce et par présentation.`,
+        for: 'CNSP',
+        title: `CR de contrôle – Dérogation à la pesée et une ligne par présentation (M3)`,
+        type: 'IMPROVEMENT'
+      },
+      {
         date: '2026-11-27',
         description: `Vous pouvez désormais **afficher les positions des navires à une date passée** (VMS, et AIS sur le dernier mois), avec le bouton « horloge » du menu de droite de la carte.
 

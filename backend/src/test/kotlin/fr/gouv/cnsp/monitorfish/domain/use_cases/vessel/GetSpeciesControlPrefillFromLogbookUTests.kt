@@ -125,23 +125,26 @@ class GetSpeciesControlPrefillFromLogbookUTests {
     }
 
     @Test
-    fun `execute Should return one catch entry per presentation across multiple FAR catches`() {
+    fun `execute Should return one catch entry per presentation, with the faoZones of its own catches`() {
         given(logbookReportRepository.findAllTrips(any())).willReturn(listOf(trip))
         val catchWhole =
             LogbookFishingCatch().also {
                 it.species = "HKE"
+                it.faoZone = "27.8.a"
                 it.presentation = "WHL"
                 it.weight = 200.0
             }
         val catchGutted =
             LogbookFishingCatch().also {
                 it.species = "HKE"
+                it.faoZone = "27.8.c"
                 it.presentation = "GUT"
                 it.weight = 300.0
             }
         val catchWholeAgain =
             LogbookFishingCatch().also {
                 it.species = "HKE"
+                it.faoZone = "27.8.b"
                 it.presentation = "WHL"
                 it.weight = 100.0
             }
@@ -157,9 +160,11 @@ class GetSpeciesControlPrefillFromLogbookUTests {
         val whole = result.single { it.presentationCodes == listOf("WHL") }
         assertThat(whole.speciesCode).isEqualTo("HKE")
         assertThat(whole.declaredWeight).isEqualTo(300.0)
+        assertThat(whole.faoZones).containsExactlyInAnyOrder("27.8.a", "27.8.b")
         val gutted = result.single { it.presentationCodes == listOf("GUT") }
         assertThat(gutted.speciesCode).isEqualTo("HKE")
         assertThat(gutted.declaredWeight).isEqualTo(300.0)
+        assertThat(gutted.faoZones).containsExactly("27.8.c")
     }
 
     @Test

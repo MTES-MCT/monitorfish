@@ -6,18 +6,18 @@ import type { MonitorFishFeature } from '@features/NewFeatures/types'
 export const NEW_FEATURES: Array<MonitorFishFeature> = isCypress()
   ? dummyNewFeatures
   : [
-    {
-      date: '2026-11-27',
-      description: `Vous pouvez désormais **afficher les positions des navires à une date passée** (VMS, et AIS sur le dernier mois), avec le bouton « horloge » du menu de droite de la carte.
+      {
+        date: '2026-11-27',
+        description: `Vous pouvez désormais **afficher les positions des navires à une date passée** (VMS, et AIS sur le dernier mois), avec le bouton « horloge » du menu de droite de la carte.
 
 Les pistes et les JPE des navires sélectionnés sont alors ceux de cette date.
 
 Astuces : les flèches ← et → du clavier reculent ou avancent d'une heure (d'un jour avec Maj), et l'URL de la page contient la date rejouée, pour la partager.`,
-      for: 'ALL',
-      title: `Carte – Rejeu des positions des navires`,
-      type: 'NEW_FEATURE'
-    },
-    {
+        for: 'ALL',
+        title: `Carte – Rejeu des positions des navires`,
+        type: 'NEW_FEATURE'
+      },
+      {
         date: '2026-11-24',
         description: `Les types de préavis ont été mis à jour selon l'arrêté du 3 juillet 2026.
 

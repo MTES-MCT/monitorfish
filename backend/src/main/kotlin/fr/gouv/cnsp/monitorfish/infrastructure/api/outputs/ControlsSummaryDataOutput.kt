@@ -1,7 +1,7 @@
 package fr.gouv.cnsp.monitorfish.infrastructure.api.outputs
 
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.ControlsSummary
-import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.MissionActionDataOutput
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v2.MissionActionDataOutput
 
 data class ControlsSummaryDataOutput(
     val vesselId: Int,
@@ -20,7 +20,7 @@ data class ControlsSummaryDataOutput(
                 numberOfControlsWithSomeSpeciesSeized = controlsSummary.numberOfControlsWithSomeSpeciesSeized,
                 controls =
                     controlsSummary.controls.map {
-                        it.toMissionActionDataOutput(useThreatHierarchyForForm = false)
+                        it.toMissionActionDataOutputV2(useThreatHierarchyForForm = false)
                     },
                 inquiries = controlsSummary.inquiries.map { InquiryDataOutput.fromInquiry(it) },
             )

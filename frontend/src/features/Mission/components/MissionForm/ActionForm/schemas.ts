@@ -12,7 +12,15 @@ function makeEIsrDeclarativeObligationsSchema(isEISR: boolean) {
     ? object({
         logbookOpenedPriorToControl: string().required(HIDDEN_ERROR),
         europeanFishingLicenceValid: string().required(HIDDEN_ERROR),
-        stowagePlanPresent: string().required(HIDDEN_ERROR),
+        stowagePlanPresent: string().required(HIDDEN_ERROR)
+      })
+    : object({})
+}
+
+function makeSeaControlEIsrObligationsSchema(isEISR: boolean) {
+  return isEISR
+    ? object({
+        gangwayPresentAndCompliant: string().required(HIDDEN_ERROR),
         onboardWeighingPermit: string().required(HIDDEN_ERROR),
         weighingCertificateAndSystemsValid: string().when('onboardWeighingPermit', {
           is: (val?: string) => val === MissionAction.ControlCheck.YES,
@@ -23,18 +31,31 @@ function makeEIsrDeclarativeObligationsSchema(isEISR: boolean) {
     : object({})
 }
 
-function makeSeaControlEIsrObligationsSchema(isEISR: boolean) {
-  return isEISR
-    ? object({
-        gangwayPresentAndCompliant: string().required(HIDDEN_ERROR)
-      })
-    : object({})
-}
-
 function makeLandControlEIsrObligationsSchema(isEISR: boolean) {
   return isEISR
     ? object({
-        portEntranceAndLandingAuthorized: string().required(HIDDEN_ERROR)
+        portEntranceAndLandingAuthorized: string().required(HIDDEN_ERROR),
+        weighingDerogation: string().required(HIDDEN_ERROR),
+        weighingDerogationType: string().when('weighingDerogation', {
+          is: (val?: string) => val === MissionAction.ControlCheck.YES,
+          then: schema => schema.required(HIDDEN_ERROR),
+          otherwise: schema => schema.notRequired()
+        }),
+        weighingCertificateAndSystemsValid: string().when('weighingDerogationType', {
+          is: (val?: string) => val === MissionAction.WeighingDerogationType.ONBOARD_WEIGHING,
+          then: schema => schema.required(HIDDEN_ERROR),
+          otherwise: schema => schema.notRequired()
+        }),
+        weighingDerogationValid: string().when('weighingDerogationType', {
+          is: (val?: string) => val === MissionAction.WeighingDerogationType.WEIGHING_AFTER_TRANSPORT,
+          then: schema => schema.required(HIDDEN_ERROR),
+          otherwise: schema => schema.notRequired()
+        }),
+        goodsDestination: string().when('weighingDerogationType', {
+          is: (val?: string) => val === MissionAction.WeighingDerogationType.WEIGHING_AFTER_TRANSPORT,
+          then: schema => schema.required(HIDDEN_ERROR),
+          otherwise: schema => schema.notRequired()
+        })
       })
     : object({})
 }
@@ -54,8 +75,14 @@ function makeLandControlEIsrSpeciesSchema(isEISR: boolean) {
     ? object({
         underSizedSeparateRecording: string().required(HIDDEN_ERROR),
         speciesSizeControlled: string().required(HIDDEN_ERROR),
-        holdControlledAfterUnloading: string().required(HIDDEN_ERROR),
-        weighingOperationsMonitoredByInspectors: string().required(HIDDEN_ERROR)
+        speciesWeightControlled: string().required(HIDDEN_ERROR),
+        weightControlMethod: string().when('speciesWeightControlled', {
+          is: (val?: string) => val === MissionAction.ControlCheck.YES,
+          then: schema =>
+            schema.required(HIDDEN_ERROR).notOneOf([MissionAction.WeightControlMethod.NOT_APPLICABLE], HIDDEN_ERROR),
+          otherwise: schema => schema.notRequired()
+        }),
+        holdControlledAfterUnloading: string().required(HIDDEN_ERROR)
       })
     : object({})
 }

@@ -6,8 +6,8 @@ import type { SpeciesEISRApplicability } from './getSpeciesEISRApplicability'
 import type { ControlCheckRow } from '../ControlCheckTable'
 
 const BASE_SPECIES_CHECK_ROWS: ControlCheckRow[] = [
-  { isRequired: true, label: 'Poids des espèces vérifiés', name: 'speciesWeightControlled' },
-  { isRequired: true, label: 'Taille des espèces vérifiées', name: 'speciesSizeControlled' },
+  { isRequired: true, label: 'Poids des espèces vérifié', name: 'speciesWeightControlled' },
+  { isRequired: true, label: 'Taille des espèces vérifiée', name: 'speciesSizeControlled' },
   {
     isRequired: true,
     label: (
@@ -30,14 +30,9 @@ const LAND_CONTROL_EISR_CHECK_ROWS: ControlCheckRow[] = [
     ),
     name: 'unloadedSection'
   },
-  { isRequired: true, label: 'Poids des espèces vérifiés', name: 'speciesWeightControlled' },
-  { isRequired: true, label: 'Taille des espèces vérifiées', name: 'speciesSizeControlled' },
-  { isRequired: true, label: 'Cale contrôlée après déchargement', name: 'holdControlledAfterUnloading' },
-  {
-    isRequired: true,
-    label: 'Suivi des opérations de pesée par les inspecteurs',
-    name: 'weighingOperationsMonitoredByInspectors'
-  }
+  { isRequired: true, label: 'Taille des espèces vérifiée', name: 'speciesSizeControlled' },
+  { isRequired: true, label: 'Poids des espèces vérifié', name: 'speciesWeightControlled' },
+  { isRequired: true, label: 'Cale contrôlée après déchargement', name: 'holdControlledAfterUnloading' }
 ]
 
 // Rendered below the species table, only when at least one species is marked as not landed.

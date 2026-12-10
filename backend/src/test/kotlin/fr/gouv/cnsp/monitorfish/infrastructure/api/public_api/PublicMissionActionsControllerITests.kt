@@ -171,6 +171,29 @@ class PublicMissionActionsControllerITests {
     }
 
     @Test
+    fun `Should keep the v1 shape When the mission action has v2 weighing fields`() {
+        // Given
+        val missionAction = TestUtils.getDummyMissionAction(ZonedDateTime.parse("2022-05-05T03:04:05.000Z"))
+        givenSuspended { this.getMissionActions.execute(any()) }.willReturn(listOf(missionAction))
+        given(enrichPublicMissionAction.execute(any())).willAnswer { invocation ->
+            EnrichedMissionAction(missionAction = invocation.getArgument(0))
+        }
+
+        // When
+        api
+            .perform(get("/api/v1/mission_actions?missionId=123"))
+            // Then
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[0].weightControlMethod", equalTo("WEIGHING")))
+            // Derived from `weightControlMethod`
+            .andExpect(jsonPath("$[0].weighingOperationsMonitoredByInspectors", equalTo("YES")))
+            .andExpect(jsonPath("$[0].weighingDerogation").doesNotExist())
+            .andExpect(jsonPath("$[0].weighingDerogationType").doesNotExist())
+            .andExpect(jsonPath("$[0].weighingDerogationValid").doesNotExist())
+            .andExpect(jsonPath("$[0].goodsDestination").doesNotExist())
+    }
+
+    @Test
     fun `Should patch a mission action`() {
         // Given
         val dateTime = ZonedDateTime.parse("2022-05-05T03:04:05.000Z")

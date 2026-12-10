@@ -306,7 +306,11 @@ class MissionActionsControllerITests {
             .andExpect(jsonPath("$.weightControlMethod", equalTo("WEIGHING")))
             .andExpect(jsonPath("$.approvedWeighingOperatorInformation", equalTo("NOT_APPLICABLE")))
             .andExpect(jsonPath("$.holdControlledAfterUnloading", equalTo("YES")))
-            .andExpect(jsonPath("$.weighingOperationsMonitoredByInspectors", equalTo("NO")))
+            .andExpect(jsonPath("$.weighingDerogation", equalTo("YES")))
+            .andExpect(jsonPath("$.weighingDerogationType", equalTo("WEIGHING_AFTER_TRANSPORT")))
+            .andExpect(jsonPath("$.weighingDerogationValid", equalTo("NO")))
+            .andExpect(jsonPath("$.goodsDestination", equalTo("OTHER_MEMBER_STATE")))
+            .andExpect(jsonPath("$.weighingOperationsMonitoredByInspectors").doesNotExist())
             .andExpect(
                 jsonPath(
                     "$.infractions[0].comments",

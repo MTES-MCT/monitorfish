@@ -20,17 +20,22 @@ export type ControlCheckRow = Readonly<{
 }>
 
 type ControlCheckTableProps = Readonly<{
+  isHeaderHidden?: boolean
   rows: ControlCheckRow[]
 }>
-export function ControlCheckTable({ rows }: ControlCheckTableProps) {
+export function ControlCheckTable({ isHeaderHidden = false, rows }: ControlCheckTableProps) {
   const { setFieldValue, values } = useFormikContext<MissionActionFormValues>()
 
   return (
     <TableGrid>
-      <HeaderSpacer />
-      <ColumnHeader>Oui</ColumnHeader>
-      <ColumnHeader>Non</ColumnHeader>
-      <ColumnHeader>N/A</ColumnHeader>
+      {!isHeaderHidden && (
+        <>
+          <HeaderSpacer />
+          <ColumnHeader>Oui</ColumnHeader>
+          <ColumnHeader>Non</ColumnHeader>
+          <ColumnHeader>N/A</ColumnHeader>
+        </>
+      )}
       {rows.map(
         ({ disabled, hasBorderBottom, isNotApplicableDisabled, isRequired, isSectionHeader, label, name }, index) =>
           isSectionHeader ? (

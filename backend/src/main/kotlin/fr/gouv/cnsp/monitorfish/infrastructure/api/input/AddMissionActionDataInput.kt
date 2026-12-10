@@ -5,12 +5,14 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Completi
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.ControlCheck
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.FleetSegment
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.FlightGoal
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GoodsDestination
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Infraction
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.InfractionType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionAction
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionReporting
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionVesselGroup
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WeighingDerogationType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WeightControlMethod
 import java.time.ZonedDateTime
 
@@ -70,7 +72,10 @@ data class AddMissionActionDataInput(
     var weightControlMethod: WeightControlMethod? = null,
     var approvedWeighingOperatorInformation: ControlCheck? = null,
     var holdControlledAfterUnloading: ControlCheck? = null,
-    var weighingOperationsMonitoredByInspectors: ControlCheck? = null,
+    var weighingDerogation: ControlCheck? = null,
+    var weighingDerogationType: WeighingDerogationType? = null,
+    var weighingDerogationValid: ControlCheck? = null,
+    var goodsDestination: GoodsDestination? = null,
     var licencesAndLogbookObservations: String? = null,
     var infractions: List<MissionActionInfractionDataInput> = listOf(),
     var speciesObservations: String? = null,
@@ -141,7 +146,10 @@ data class AddMissionActionDataInput(
             weightControlMethod = weightControlMethod,
             approvedWeighingOperatorInformation = approvedWeighingOperatorInformation,
             holdControlledAfterUnloading = holdControlledAfterUnloading,
-            weighingOperationsMonitoredByInspectors = weighingOperationsMonitoredByInspectors,
+            weighingDerogation = weighingDerogation,
+            weighingDerogationType = weighingDerogationType,
+            weighingDerogationValid = weighingDerogationValid,
+            goodsDestination = goodsDestination,
             licencesAndLogbookObservations = licencesAndLogbookObservations,
             infractions = infractions.map { it.toInfraction() },
             speciesObservations = speciesObservations,

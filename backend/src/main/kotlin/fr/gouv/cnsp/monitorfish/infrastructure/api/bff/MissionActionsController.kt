@@ -7,12 +7,12 @@ import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.GetActi
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.GetVesselControls
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.IsPointInInnArea
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.UpdateMissionAction
-import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.MissionActionDataOutput
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v2.MissionActionDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.AddMissionActionDataInput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.ActivityReportsDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.ControlsSummaryDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.IsInInnAreaDataOutput
-import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.toMissionActionDataOutput
+import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.toMissionActionDataOutputV2
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -95,7 +95,7 @@ class MissionActionsController(
     fun createMissionAction(
         @RequestBody
         actionInput: AddMissionActionDataInput,
-    ): MissionActionDataOutput = addMissionAction.execute(actionInput.toMissionAction()).toMissionActionDataOutput()
+    ): MissionActionDataOutput = addMissionAction.execute(actionInput.toMissionAction()).toMissionActionDataOutputV2()
 
     @PutMapping(value = ["/{actionId}"], consumes = ["application/json"])
     @Operation(summary = "Update a mission action")
@@ -108,7 +108,7 @@ class MissionActionsController(
         actionInput: AddMissionActionDataInput,
     ): MissionActionDataOutput {
         val updatedMissionAction = updateMissionAction.execute(actionId, actionInput.toMissionAction())
-        return updatedMissionAction.toMissionActionDataOutput()
+        return updatedMissionAction.toMissionActionDataOutputV2()
     }
 
     @DeleteMapping(value = ["/{actionId}"])

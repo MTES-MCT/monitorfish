@@ -4,6 +4,7 @@ import { useFormikContext } from 'formik'
 import { useEffect } from 'react'
 
 import { ControlCheckTable } from './ControlCheckTable'
+import { WeighingDerogationField } from './WeighingDerogationField'
 import { useIsEISREnabled } from '../../hooks/useIsEISREnabled'
 import { FieldsetGroup } from '../../shared/FieldsetGroup'
 import { FieldsetGroupSeparator } from '../../shared/FieldsetGroupSeparator'
@@ -63,7 +64,7 @@ export function LicencesAndLogbookField() {
       ? [
           {
             isRequired: true,
-            label: 'Journal de pêche ouvert avant le contrôle',
+            label: 'Marée ouverte avant le contrôle dans le journal de pêche',
             name: 'logbookOpenedPriorToControl'
           }
         ]
@@ -86,27 +87,32 @@ export function LicencesAndLogbookField() {
             name: 'europeanFishingLicenceValid'
           },
           {
-            hasBorderBottom: true,
+            hasBorderBottom: !isLandControl,
             isRequired: true,
             label: 'Plan d’arrimage présent et conforme',
             name: 'stowagePlanPresent'
           },
-          {
-            // N/A is not a valid answer for this check: it can only be granted or not.
-            isNotApplicableDisabled: true,
-            isRequired: true,
-            label: 'Autorisation pour la pesée à bord',
-            name: 'onboardWeighingPermit'
-          },
-          ...(values.onboardWeighingPermit === MissionAction.ControlCheck.YES
-            ? [
+          // On land controls, the weighing is covered by the weighing derogation section.
+          ...(isLandControl
+            ? []
+            : [
                 {
+                  // N/A is not a valid answer for this check: it can only be granted or not.
+                  isNotApplicableDisabled: true,
                   isRequired: true,
-                  label: 'Certificat de pesée présent et systèmes de pesée à bord valides',
-                  name: 'weighingCertificateAndSystemsValid'
-                }
-              ]
-            : [])
+                  label: 'Autorisation pour la pesée à bord',
+                  name: 'onboardWeighingPermit'
+                },
+                ...(values.onboardWeighingPermit === MissionAction.ControlCheck.YES
+                  ? [
+                      {
+                        isRequired: true,
+                        label: 'Certificat de pesée présent et systèmes de pesée à bord valides',
+                        name: 'weighingCertificateAndSystemsValid'
+                      }
+                    ]
+                  : [])
+              ])
         ]
       : [])
   ]
@@ -114,6 +120,12 @@ export function LicencesAndLogbookField() {
   return (
     <FieldsetGroup isLight legend="Conformité du navire">
       <ControlCheckTable rows={rows} />
+      {isLandControl && isEISREnabled && (
+        <>
+          <FieldsetGroupSeparator marginBottom={4} />
+          <WeighingDerogationField />
+        </>
+      )}
       <FieldsetGroupSeparator marginBottom={12} />
       <FormikTextarea
         label="Observations (hors infractions) sur les obligations déclaratives / autorisations"

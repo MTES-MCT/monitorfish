@@ -61,13 +61,23 @@ context('Side Window > Mission Form > Land Control', () => {
     cy.fill('Bonne émission VMS', 'Oui')
     cy.fill('Bonne émission AIS', 'Non')
     cy.fill('Accès au port / autorisation de débarquement conformes', 'Non')
-    cy.fill('Journal de pêche ouvert avant le contrôle', 'Oui')
+    cy.fill('Marée ouverte avant le contrôle dans le journal de pêche', 'Oui')
     cy.fill('Déclarations journal de pêche conformes à l’activité du navire', 'N/A')
     cy.fill('Autorisations de pêche (AEP, ANP, licences locales) conformes à l’activité du navire ', 'Non')
     cy.fill('Licence de pêche européenne valide', 'Non')
     cy.fill('Plan d’arrimage présent et conforme', 'N/A')
-    // The N/A radio of the onboard weighing permit is disabled.
-    cy.fill('Autorisation pour la pesée à bord', 'Non')
+    // On land controls, the onboard weighing permit is replaced by the weighing derogation section.
+    cy.contains('Autorisation pour la pesée à bord').should('not.exist')
+    cy.contains('Type de dérogation').should('not.exist')
+    cy.fill('Navire dérogatoire à la pesée', 'Oui')
+    cy.fill('Type de dérogation', 'Dérogation à la pesée à bord')
+    cy.fill('Certificat de pesée présent et systèmes de pesée à bord valides', 'Non')
+    cy.contains('Dérogation valide').should('not.exist')
+    // Switching the derogation type clears and hides the onboard weighing fields.
+    cy.fill('Type de dérogation', 'Dérogation à la pesée après transport pour ce débarquement')
+    cy.contains('Certificat de pesée présent et systèmes de pesée à bord valides').should('not.exist')
+    cy.fill('Dérogation valide', 'Oui')
+    cy.fill('Destination de la marchandise', 'Autre état membre')
     cy.fill(
       'Observations (hors infractions) sur les obligations déclaratives / autorisations',
       'Une observation hors infraction sur les obligations déclaaratives.'
@@ -86,12 +96,13 @@ context('Side Window > Mission Form > Land Control', () => {
     // species is marked as not landed (see the HKE toggle below).
     cy.contains("Enregistrement séparé des poissons n'ayant pas la taille requise").should('not.exist')
     // Pour les espèces débarquées
-    cy.fill('Taille des espèces vérifiées', 'Oui')
-    cy.fill('Poids des espèces vérifiés', 'Oui')
-    cy.contains('Type de contrôle du poids').should('not.exist')
+    cy.fill('Taille des espèces vérifiée', 'Oui')
+    cy.contains('Moyen de contrôle du poids des espèces (par les inspecteurs)').should('not.exist')
+    cy.fill('Poids des espèces vérifié', 'Oui')
+    cy.fill('Moyen de contrôle du poids des espèces (par les inspecteurs)', 'Décompte des caisses')
     cy.contains("Informations sur l'opérateur de pesée agréé").should('not.exist')
+    cy.contains('Suivi des opérations de pesée par les inspecteurs').should('not.exist')
     cy.fill('Cale contrôlée après déchargement', 'Oui')
-    cy.fill('Suivi des opérations de pesée par les inspecteurs', 'Non')
     // Catch rows (HKE 0, NEP 1, BLI 2, COD 3) only render their *pickers* on row hover; non-hovered rows
     // show plain text there. Hover a row, then wait for its pickers to actually mount (`.Field-CheckPicker`
     // should('exist')) before filling: row activation is debounced (hover-intent delay), so without this
@@ -107,7 +118,7 @@ context('Side Window > Mission Form > Land Control', () => {
     cy.get('[id="speciesOnboard[0].controlledWeight"]').type('500', { force: true })
     cy.clickButton('Espèce débarquée')
     cy.get('[id="speciesOnboard[0].underSizedWeight"]').type('10', { force: true })
-    cy.fill('Présentation', ['WHL - Entier'])
+    cy.fill('Présentation', 'WHL - Entier')
     cy.fill('Zone de pêche', ['27.8.b'])
     cy.get('[data-cy="species-onboard-row-0"]').trigger('mouseout', { force: true })
 
@@ -234,6 +245,7 @@ context('Side Window > Mission Form > Land Control', () => {
               hasUncontrolledMesh: false
             }
           ],
+          goodsDestination: 'OTHER_MEMBER_STATE',
           hasSomeGearsSeized: true,
           hasSomeSpeciesSeized: true,
           holdControlledAfterUnloading: 'YES',
@@ -314,7 +326,6 @@ context('Side Window > Mission Form > Land Control', () => {
           longitude: null,
           missionId: 1,
           numberOfVesselsFlownOver: null,
-          onboardWeighingPermit: 'NO',
           otherComments: 'Une autre observation.',
           portEntranceAndLandingAuthorized: 'NO',
           portLocode: 'FRZEG',
@@ -365,8 +376,10 @@ context('Side Window > Mission Form > Land Control', () => {
           userTrigram: 'Marlin',
           vesselId: 1,
           vesselName: 'PHENOMENE',
-          weighingOperationsMonitoredByInspectors: 'NO',
-          weightControlMethod: 'NOT_APPLICABLE'
+          weighingDerogation: 'YES',
+          weighingDerogationType: 'WEIGHING_AFTER_TRANSPORT',
+          weighingDerogationValid: 'YES',
+          weightControlMethod: 'CRATE_COUNT'
         }
       },
       5

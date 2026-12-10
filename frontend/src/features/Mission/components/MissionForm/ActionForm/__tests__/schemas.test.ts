@@ -242,7 +242,6 @@ describe('ActionForm/schemas', () => {
     const eisrFields = {
       europeanFishingLicenceValid: MissionAction.ControlCheck.YES,
       logbookOpenedPriorToControl: MissionAction.ControlCheck.YES,
-      onboardWeighingPermit: MissionAction.ControlCheck.NO,
       stowagePlanPresent: MissionAction.ControlCheck.YES,
       underSizedSeparateRecording: MissionAction.ControlCheck.YES,
       underSizedSeparateStowage: MissionAction.ControlCheck.YES
@@ -250,16 +249,16 @@ describe('ActionForm/schemas', () => {
 
     // The land-specific obligation check, required only when e-ISR is enabled.
     const landEisrChecks = {
-      portEntranceAndLandingAuthorized: MissionAction.ControlCheck.YES
+      portEntranceAndLandingAuthorized: MissionAction.ControlCheck.YES,
+      weighingDerogation: MissionAction.ControlCheck.NO
     }
 
     // The land-specific species checks (two subsections), required only when e-ISR is enabled.
-    // speciesSizeControlled is already set in completionValuesWithoutEISR (speciesWeightControlled is
-    // hidden/forced to N/A on land controls, pending clarification of the topic).
+    // speciesSizeControlled and speciesWeightControlled are already set in completionValuesWithoutEISR.
     const landEisrSpeciesChecks = {
       holdControlledAfterUnloading: MissionAction.ControlCheck.YES,
       underSizedSeparateRecording: MissionAction.ControlCheck.YES,
-      weighingOperationsMonitoredByInspectors: MissionAction.ControlCheck.YES
+      weightControlMethod: MissionAction.WeightControlMethod.CRATE_COUNT
     }
 
     const gearOnboardWithEISR = [
@@ -311,6 +310,74 @@ describe('ActionForm/schemas', () => {
           gearOnboard: gearOnboardWithEISR
         })
       ).toBe(false)
+    })
+
+    const validLandEisrValues = {
+      ...completionValuesWithoutEISR,
+      ...eisrFields,
+      ...landEisrChecks,
+      ...landEisrSpeciesChecks,
+      gearOnboard: gearOnboardWithEISR
+    }
+
+    it('should not require the sea control onboard weighing permit When e-ISR is enabled', () => {
+      expect(validLandEisrValues).not.toHaveProperty('onboardWeighingPermit')
+      expect(getLandControlFormCompletionSchema(true).isValidSync(validLandEisrValues)).toBe(true)
+    })
+
+    it('should require the weight control method only When the species weight is controlled', () => {
+      const schema = getLandControlFormCompletionSchema(true)
+
+      expect(schema.isValidSync({ ...validLandEisrValues, weightControlMethod: undefined })).toBe(false)
+      expect(
+        schema.isValidSync({
+          ...validLandEisrValues,
+          weightControlMethod: MissionAction.WeightControlMethod.NOT_APPLICABLE
+        })
+      ).toBe(false)
+      expect(
+        schema.isValidSync({
+          ...validLandEisrValues,
+          speciesWeightControlled: MissionAction.ControlCheck.NO,
+          weightControlMethod: MissionAction.WeightControlMethod.NOT_APPLICABLE
+        })
+      ).toBe(true)
+    })
+
+    it('should require the weighing derogation fields of the selected derogation type', () => {
+      const schema = getLandControlFormCompletionSchema(true)
+      const withDerogation = { ...validLandEisrValues, weighingDerogation: MissionAction.ControlCheck.YES }
+
+      expect(schema.isValidSync({ ...validLandEisrValues, weighingDerogation: undefined })).toBe(false)
+      expect(schema.isValidSync(withDerogation)).toBe(false)
+      expect(
+        schema.isValidSync({
+          ...withDerogation,
+          weighingDerogationType: MissionAction.WeighingDerogationType.ONBOARD_WEIGHING
+        })
+      ).toBe(false)
+      expect(
+        schema.isValidSync({
+          ...withDerogation,
+          weighingCertificateAndSystemsValid: MissionAction.ControlCheck.YES,
+          weighingDerogationType: MissionAction.WeighingDerogationType.ONBOARD_WEIGHING
+        })
+      ).toBe(true)
+      expect(
+        schema.isValidSync({
+          ...withDerogation,
+          weighingDerogationType: MissionAction.WeighingDerogationType.WEIGHING_AFTER_TRANSPORT,
+          weighingDerogationValid: MissionAction.ControlCheck.NO
+        })
+      ).toBe(false)
+      expect(
+        schema.isValidSync({
+          ...withDerogation,
+          goodsDestination: MissionAction.GoodsDestination.OTHER_MEMBER_STATE,
+          weighingDerogationType: MissionAction.WeighingDerogationType.WEIGHING_AFTER_TRANSPORT,
+          weighingDerogationValid: MissionAction.ControlCheck.NO
+        })
+      ).toBe(true)
     })
 
     it('should pass validation When e-ISR is disabled even without the land-specific obligation checks', () => {

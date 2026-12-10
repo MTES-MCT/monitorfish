@@ -4,6 +4,7 @@ import com.neovisionaries.i18n.CountryCode
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Completion
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.ControlCheck
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GoodsDestination
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.InfractionType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionAction
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionReporting
@@ -11,6 +12,7 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionA
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionVesselGroup
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.SpeciesOnboardControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WeighingDerogationType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WeightControlMethod
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WireType
 import fr.gouv.cnsp.monitorfish.domain.entities.reporting.ReportingType
@@ -181,7 +183,10 @@ class JpaMissionActionRepositoryITests : AbstractDBTests() {
         assertThat(loaded.weightControlMethod).isEqualTo(WeightControlMethod.WEIGHING)
         assertThat(loaded.approvedWeighingOperatorInformation).isEqualTo(ControlCheck.NOT_APPLICABLE)
         assertThat(loaded.holdControlledAfterUnloading).isEqualTo(ControlCheck.YES)
-        assertThat(loaded.weighingOperationsMonitoredByInspectors).isEqualTo(ControlCheck.NO)
+        assertThat(loaded.weighingDerogation).isEqualTo(ControlCheck.YES)
+        assertThat(loaded.weighingDerogationType).isEqualTo(WeighingDerogationType.WEIGHING_AFTER_TRANSPORT)
+        assertThat(loaded.weighingDerogationValid).isEqualTo(ControlCheck.NO)
+        assertThat(loaded.goodsDestination).isEqualTo(GoodsDestination.OTHER_MEMBER_STATE)
     }
 
     @Test

@@ -14,6 +14,7 @@ const MISSING_FIELD_LABELS: Record<string, string> = {
   'gearOnboard[].declaredMesh': 'Maillage déclaré ou mesuré',
   'gearOnboard[].gearMarkingIsCompliant': "Marquage de l'engin conforme",
   'gearOnboard[].gearWasControlled': 'Engin contrôlé',
+  goodsDestination: 'Destination de la marchandise',
   holdControlledAfterUnloading: 'Cale contrôlée après déchargement',
   'infractions[].infractionType': 'Infraction en attente',
   isINNControl: 'Contrôle INN',
@@ -21,7 +22,7 @@ const MISSING_FIELD_LABELS: Record<string, string> = {
   latitude: 'Lieu du contrôle',
   licencesMatchActivity: 'Autorisations de pêche (AEP, ANP, licences locales) conformes à l’activité du navire',
   logbookMatchesActivity: 'Déclarations journal de pêche conformes à l’activité du navire',
-  logbookOpenedPriorToControl: 'Journal de pêche ouvert avant le contrôle',
+  logbookOpenedPriorToControl: 'Marée ouverte avant le contrôle dans le journal de pêche',
   longitude: 'Lieu du contrôle',
   onboardWeighingPermit: 'Autorisation pour la pesée à bord',
   portEntranceAndLandingAuthorized: 'Accès au port / autorisation de débarquement conformes',
@@ -29,15 +30,18 @@ const MISSING_FIELD_LABELS: Record<string, string> = {
   separateStowageOfPreservedSpecies: 'Arrimage séparé des espèces soumises à plan',
   'speciesOnboard[].faoZones': 'Zone de pêche des espèces',
   speciesQuantitySeized: 'Quantités saisies (kg)',
-  speciesSizeControlled: 'Taille des espèces vérifiées',
-  speciesWeightControlled: 'Poids des espèces vérifiés',
+  speciesSizeControlled: 'Taille des espèces vérifiée',
+  speciesWeightControlled: 'Poids des espèces vérifié',
   stowagePlanPresent: 'Plan d’arrimage présent et conforme',
   underSizedSeparateRecording: "Enregistrement séparé des poissons n'ayant pas la taille requise",
   underSizedSeparateStowage: "Arrimage séparé des poissons n'ayant pas la taille requise",
   userTrigram: 'Saisi par',
   vesselId: 'Navire',
   weighingCertificateAndSystemsValid: 'Certificat de pesée présent et systèmes de pesée à bord valides',
-  weighingOperationsMonitoredByInspectors: 'Suivi des opérations de pesée par les inspecteurs'
+  weighingDerogation: 'Navire dérogatoire à la pesée',
+  weighingDerogationType: 'Type de dérogation',
+  weighingDerogationValid: 'Dérogation valide',
+  weightControlMethod: 'Moyen de contrôle du poids des espèces'
 }
 
 const ROW_PATH_REGEXP = /^(\w+)\[(\d+)\]/

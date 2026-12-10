@@ -52,6 +52,9 @@ data class MissionActionDataOutput(
     val weightControlMethod: WeightControlMethod? = null,
     val approvedWeighingOperatorInformation: ControlCheck? = null,
     val holdControlledAfterUnloading: ControlCheck? = null,
+    @Deprecated(
+        "Removed in v2: derived from `weightControlMethod` (WEIGHING → YES, CRATE_COUNT or SAMPLING → NO)",
+    )
     val weighingOperationsMonitoredByInspectors: ControlCheck? = null,
     val licencesAndLogbookObservations: String? = null,
     val infractions: List<MissionActionInfractionDataOutput> = listOf(),

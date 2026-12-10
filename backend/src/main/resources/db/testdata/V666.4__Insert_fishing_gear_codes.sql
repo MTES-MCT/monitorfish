@@ -5,15 +5,15 @@ FOO	Pêche à pied	Pas d'engin
 FDV	Apnée	Pas d'engin
 NO	Pas d'engin	Pas d'engin
 LA	Filets tournants sans coulisse (lamparo)	Filets tournants
-PS	Sennes coulissantes	Sennes tournantes coulissantes
-PS2	Sennes coulissantes manœuvrées par deux navires	Sennes tournantes coulissantes
-PS1	Sennes coulissantes manœuvrées par un navire	Sennes tournantes coulissantes
-SV	Sennes de bateau	Sennes tournantes coulissantes
+PS	Sennes coulissantes	Filets tournants
+PS2	Sennes coulissantes manœuvrées par deux navires	Filets tournants
+PS1	Sennes coulissantes manœuvrées par un navire	Filets tournants
+SV	Sennes de bateau	Sennes traînantes
 SX	Sennes (non spécifiées)	Sennes traînantes
-SPR	Sennes manœuvrées par deux bateaux	Sennes tournantes coulissantes
+SPR	Sennes manœuvrées par deux bateaux	Sennes traînantes
 SSC	Sennes écossaises	Sennes traînantes
 SDN	Sennes danoises	Sennes traînantes
-SB	Sennes de plage	Sennes tournantes coulissantes
+SB	Sennes de plage	Filets tournants
 TMS	Chaluts pélagiques à crevettes	Chaluts
 TM	Chaluts pélagiques (non spécifiés)	Chaluts
 TMB	Gangui	Gangui
@@ -53,15 +53,15 @@ FSN	Filets à l'étalage (diables)	Pièges et casiers
 FPN	Filets pièges-fixes non couverts	Pièges et casiers
 FAR	Pièges aériens	Pièges et casiers
 FAG	"Balai, Fagot"	Pièges et casiers
-LL	Palangres (non spécifiées)	Pièges et casiers
+LL	Palangres (non spécifiées)	Palangres
 FIX	Pièges (non spécifiés)	Pièges et casiers
 FPO	Casiers (nasses)	Pièges et casiers
-LVS	Palangre verticale de fond	Lignes et hameçons
-LVD	Palangre verticale dérivante	Lignes et hameçons
+LVS	Palangre verticale de fond	Palangres
+LVD	Palangre verticale dérivante	Palangres
 LX	Hameçons et lignes	Lignes et hameçons
 LTL	Lignes de traîne	Lignes et hameçons
-LLD	Palangres dérivantes	Lignes et hameçons
-LLS	Palangres calées	Lignes et hameçons
+LLD	Palangres dérivantes	Palangres
+LLS	Palangres calées	Palangres
 LHM	Lignes à main et  à cannes (mécanisées)	Lignes et hameçons
 LHP	Lignes à main et  à cannes (manœuvrées à la main)	Lignes et hameçons
 FG	Autres engins retombants (non spécifiés)	Engins divers
@@ -82,5 +82,6 @@ NS	Non spécifié	Engin inconnu
 DRM	Dragues mécanisées	Dragues
 OTS	Inconnu FAO	Engin inconnu
 SUX	Filets tournants (non spécifié)	Filets tournants
+PSX	Navire auxiliaire à la campagne thon rouge	Engins divers
 FAD	Dispositif de concentration de poissons (DCP)	Engins divers
 \.

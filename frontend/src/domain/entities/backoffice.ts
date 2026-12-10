@@ -53,7 +53,6 @@ export const SORTED_CATEGORY_LIST = [
   'Chaluts',
   'Sennes traînantes',
   'Dragues',
-  'Sennes tournantes coulissantes',
   'Filets tournants',
   'Filets maillants et filets emmêlants',
   'Filets soulevés',

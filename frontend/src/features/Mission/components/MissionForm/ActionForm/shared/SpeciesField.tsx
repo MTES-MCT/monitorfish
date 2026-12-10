@@ -406,7 +406,8 @@ export function SpeciesField() {
                           onOpen={() => handlePickerOpen(index)}
                           options={PRESENTATION_OPTIONS}
                           popupWidth={220}
-                          renderValue={value => <SelectValue>{value}</SelectValue>}
+                          // Historic rows may hold several presentations: show them all, so picking one visibly replaces them.
+                          renderValue={() => <SelectValue>{specyOnboard.presentationCodes?.join(', ')}</SelectValue>}
                           searchable
                           value={specyOnboard.presentationCodes?.[0]}
                         />

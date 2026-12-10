@@ -17,7 +17,7 @@ export function TrapsFields({ gearOnboard, index }: TrapsFieldsProps) {
         name={`gearOnboard[${index}].declaredTraps`}
       />
       <FormikNumberInput
-        disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
+        disabled={!gearOnboard.gearWasControlled}
         isErrorMessageHidden
         isUndefinedWhenDisabled
         label="Nb de casiers contrôlés"

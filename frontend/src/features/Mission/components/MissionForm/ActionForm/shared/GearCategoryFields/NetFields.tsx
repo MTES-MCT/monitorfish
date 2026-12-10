@@ -25,7 +25,7 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           unit="mm"
         />
         <FormikNumberInput
-          disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
+          disabled={!gearOnboard.gearWasControlled}
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Maillage mesuré"
@@ -39,7 +39,7 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           unit="mm"
         />
         <FormikNumberInput
-          disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
+          disabled={!gearOnboard.gearWasControlled}
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Longueur mesurée"
@@ -57,7 +57,7 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           unit="mm"
         />
         <FormikNumberInput
-          disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
+          disabled={!gearOnboard.gearWasControlled}
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Hauteur de chute mes."

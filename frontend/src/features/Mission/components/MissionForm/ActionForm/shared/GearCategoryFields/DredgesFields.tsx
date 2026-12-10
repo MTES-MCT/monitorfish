@@ -17,7 +17,7 @@ export function DredgesFields({ gearOnboard, index }: DredgesFieldsProps) {
         name={`gearOnboard[${index}].declaredRingsDiameter`}
       />
       <FormikNumberInput
-        disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
+        disabled={!gearOnboard.gearWasControlled}
         isErrorMessageHidden
         isUndefinedWhenDisabled
         label="Diamètre anneaux mes."
@@ -29,7 +29,7 @@ export function DredgesFields({ gearOnboard, index }: DredgesFieldsProps) {
         name={`gearOnboard[${index}].declaredTeethSpacing`}
       />
       <FormikNumberInput
-        disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
+        disabled={!gearOnboard.gearWasControlled}
         isErrorMessageHidden
         isUndefinedWhenDisabled
         label="Écartement dents mes."

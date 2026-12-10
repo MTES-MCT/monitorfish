@@ -18,7 +18,7 @@ export function LinesFields({ gearOnboard, index }: LinesFieldsProps) {
         unit="mm"
       />
       <FormikNumberInput
-        disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
+        disabled={!gearOnboard.gearWasControlled}
         isErrorMessageHidden
         isUndefinedWhenDisabled
         label="Longueur mesurée"
@@ -26,7 +26,6 @@ export function LinesFields({ gearOnboard, index }: LinesFieldsProps) {
         unit="mm"
       />
       <FormikNumberInput
-        disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
         isErrorMessageHidden
         isUndefinedWhenDisabled
         label="Nombre d'hameçons"

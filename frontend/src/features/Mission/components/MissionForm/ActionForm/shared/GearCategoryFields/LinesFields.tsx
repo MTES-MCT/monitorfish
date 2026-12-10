@@ -1,37 +1,47 @@
 import { MissionAction } from '@features/Mission/missionAction.types'
-import { FormikNumberInput } from '@mtes-mct/monitor-ui'
+import { FieldError, FormikNumberInput } from '@mtes-mct/monitor-ui'
 import styled from 'styled-components'
 
 import { FieldGroup } from '../../../shared/FieldGroup'
 
+import type { PartialDeep } from 'type-fest'
+
 type LinesFieldsProps = Readonly<{
   gearOnboard: MissionAction.GearControl
   index: number
+  typedError: PartialDeep<MissionAction.GearControl>[] | undefined
 }>
-export function LinesFields({ gearOnboard, index }: LinesFieldsProps) {
+export function LinesFields({ gearOnboard, index, typedError }: LinesFieldsProps) {
   return (
-    <StyledFieldGroup isInline>
-      <FormikNumberInput
-        isErrorMessageHidden
-        label="Longueur déclarée"
-        name={`gearOnboard[${index}].declaredLength`}
-        unit="mm"
-      />
-      <FormikNumberInput
-        disabled={!gearOnboard.gearWasControlled}
-        isErrorMessageHidden
-        isUndefinedWhenDisabled
-        label="Longueur mesurée"
-        name={`gearOnboard[${index}].controlledLength`}
-        unit="mm"
-      />
-      <FormikNumberInput
-        isErrorMessageHidden
-        isUndefinedWhenDisabled
-        label="Nombre d'hameçons"
-        name={`gearOnboard[${index}].hooksCount`}
-      />
-    </StyledFieldGroup>
+    <>
+      <StyledFieldGroup isInline>
+        <FormikNumberInput
+          isErrorMessageHidden
+          label="Longueur déclarée"
+          name={`gearOnboard[${index}].declaredLength`}
+          unit="mm"
+        />
+        <FormikNumberInput
+          disabled={!gearOnboard.gearWasControlled}
+          isErrorMessageHidden
+          isUndefinedWhenDisabled
+          label="Longueur mesurée"
+          name={`gearOnboard[${index}].controlledLength`}
+          unit="mm"
+        />
+        <FormikNumberInput
+          isErrorMessageHidden
+          isUndefinedWhenDisabled
+          label="Nombre d'hameçons"
+          name={`gearOnboard[${index}].hooksCount`}
+        />
+      </StyledFieldGroup>
+      {typedError && typedError[index]?.declaredLength && <FieldError>{typedError[index]?.declaredLength}</FieldError>}
+      {typedError && typedError[index]?.controlledLength && (
+        <FieldError>{typedError[index]?.controlledLength}</FieldError>
+      )}
+      {typedError && typedError[index]?.hooksCount && <FieldError>{typedError[index]?.hooksCount}</FieldError>}
+    </>
   )
 }
 

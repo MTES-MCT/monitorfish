@@ -49,6 +49,10 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
       </StyledFieldGroup>
       {typedError && typedError[index]?.declaredMesh && <FieldError>{typedError[index]?.declaredMesh}</FieldError>}
       {typedError && typedError[index]?.controlledMesh && <FieldError>{typedError[index]?.controlledMesh}</FieldError>}
+      {typedError && typedError[index]?.declaredLength && <FieldError>{typedError[index]?.declaredLength}</FieldError>}
+      {typedError && typedError[index]?.controlledLength && (
+        <FieldError>{typedError[index]?.controlledLength}</FieldError>
+      )}
       <StyledFieldGroup isInline>
         <FormikNumberInput
           isErrorMessageHidden
@@ -65,6 +69,12 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           unit="mm"
         />
       </StyledFieldGroup>
+      {typedError && typedError[index]?.declaredDropHeight && (
+        <FieldError>{typedError[index]?.declaredDropHeight}</FieldError>
+      )}
+      {typedError && typedError[index]?.controlledDropHeight && (
+        <FieldError>{typedError[index]?.controlledDropHeight}</FieldError>
+      )}
     </FieldGroup>
   )
 }

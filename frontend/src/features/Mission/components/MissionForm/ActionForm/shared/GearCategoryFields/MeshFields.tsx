@@ -37,6 +37,12 @@ export function MeshFields({ gear, gearOnboard, index, label, nameSuffix = '', t
   const hasWireFields = isEISREnabled && WIRE_FIELDS_GEAR_CATEGORIES.has(gearCategory ?? '')
 
   const fieldName = (field: string) => `gearOnboard[${index}].${field}${nameSuffix}`
+  const gearError = (field: string): string | undefined => {
+    const error = (typedError?.[index] ?? {}) as Record<string, unknown>
+    const value = error[`${field}${nameSuffix}`]
+
+    return typeof value === 'string' ? value : undefined
+  }
 
   return (
     <FieldGroup>
@@ -74,12 +80,10 @@ export function MeshFields({ gear, gearOnboard, index, label, nameSuffix = '', t
           />
         </StyledFieldGroup>
       )}
-      {hasMeshFields && typedError && typedError[index]?.declaredMesh && (
-        <FieldError>{typedError[index]?.declaredMesh}</FieldError>
-      )}
-      {hasMeshFields && typedError && typedError[index]?.controlledMesh && (
-        <FieldError>{typedError[index]?.controlledMesh}</FieldError>
-      )}
+      {hasMeshFields && gearError('declaredMesh') && <FieldError>{gearError('declaredMesh')}</FieldError>}
+      {hasMeshFields && gearError('controlledMesh') && <FieldError>{gearError('controlledMesh')}</FieldError>}
+      {hasMeshFields && gearError('declaredMeshSMP') && <FieldError>{gearError('declaredMeshSMP')}</FieldError>}
+      {hasMeshFields && gearError('controlledMeshSMP') && <FieldError>{gearError('controlledMeshSMP')}</FieldError>}
 
       {hasWireFields && (
         <StyledFieldGroup isInline>
@@ -101,6 +105,10 @@ export function MeshFields({ gear, gearOnboard, index, label, nameSuffix = '', t
           />
         </StyledFieldGroup>
       )}
+      {hasWireFields && gearError('averageWireThickness') && (
+        <FieldError>{gearError('averageWireThickness')}</FieldError>
+      )}
+      {hasWireFields && gearError('wireType') && <FieldError>{gearError('wireType')}</FieldError>}
     </FieldGroup>
   )
 }

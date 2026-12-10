@@ -127,19 +127,46 @@ const actionDatetimeUtcValidator = string()
     }
   })
 
+const positiveNumber = (label: string) =>
+  number().typeError(`Le champ « ${label} » doit être un nombre.`).min(0, `Le champ « ${label} » doit être positif.`)
+
+const positiveInteger = (label: string) => positiveNumber(label).integer(`Le champ « ${label} » doit être un entier.`)
+
 export function makeGearOnboardSchema(isEISR: boolean) {
   return object({
     gearWasControlled: boolean().required(HIDDEN_ERROR),
-    declaredMesh: number().when(['gearCode', 'controlledMesh'], ([gearCode, controlledMesh], schema) => {
-      const { gears } = mainStore.getState().gear
-      const gear = gears.find(({ code }) => code === gearCode)
-      if (!gear?.isMeshRequiredForSegment || !hasGearMesh(gearCode, gear.category) || controlledMesh !== undefined) {
-        return schema.notRequired()
-      }
+    declaredMesh: positiveNumber('Maillage déclaré').when(
+      ['gearCode', 'controlledMesh'],
+      ([gearCode, controlledMesh], schema) => {
+        const { gears } = mainStore.getState().gear
+        const gear = gears.find(({ code }) => code === gearCode)
+        if (!gear?.isMeshRequiredForSegment || !hasGearMesh(gearCode, gear.category) || controlledMesh !== undefined) {
+          return schema.notRequired()
+        }
 
-      return schema.required('Au moins un maillage déclaré ou contrôlé est requis pour cet engin.')
-    }),
-    controlledMesh: number(),
+        return schema.required('Au moins un maillage déclaré ou contrôlé est requis pour cet engin.')
+      }
+    ),
+    controlledMesh: positiveNumber('Maillage mesuré'),
+    declaredMeshSMP: positiveNumber('Maillage déclaré PMC'),
+    controlledMeshSMP: positiveNumber('Maillage mesuré PMC'),
+    declaredLength: positiveNumber('Longueur déclarée'),
+    controlledLength: positiveNumber('Longueur mesurée'),
+    declaredDropHeight: positiveNumber('Hauteur de chute déclarée'),
+    controlledDropHeight: positiveNumber('Hauteur de chute mesurée'),
+    declaredRingsDiameter: positiveNumber('Diamètre des anneaux déclaré'),
+    controlledRingsDiameter: positiveNumber('Diamètre des anneaux mesuré'),
+    declaredTeethSpacing: positiveNumber('Écartement des dents déclaré'),
+    controlledTeethSpacing: positiveNumber('Écartement des dents mesuré'),
+    averageWireThickness: positiveNumber('Épaisseur moyenne de fil'),
+    declaredMeshStarboard: positiveNumber('Maillage déclaré tribord'),
+    controlledMeshStarboard: positiveNumber('Maillage mesuré tribord'),
+    declaredMeshSMPStarboard: positiveNumber('Maillage déclaré PMC tribord'),
+    controlledMeshSMPStarboard: positiveNumber('Maillage mesuré PMC tribord'),
+    averageWireThicknessStarboard: positiveNumber('Épaisseur moyenne de fil tribord'),
+    hooksCount: positiveInteger("Nombre d'hameçons"),
+    declaredTraps: positiveInteger('Nombre de casiers déclarés'),
+    controlledTraps: positiveInteger('Nombre de casiers contrôlés'),
     gearMarkingIsCompliant: isEISR ? string().required(HIDDEN_ERROR) : string().notRequired()
   })
 }

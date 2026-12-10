@@ -60,15 +60,15 @@ function renderGearFields(
   }
 
   if (LINES_GEAR_CATEGORIES.includes(gearCategory)) {
-    return <LinesFields gearOnboard={gearOnboard} index={index} />
+    return <LinesFields gearOnboard={gearOnboard} index={index} typedError={typedError} />
   }
 
   if (TRAPS_GEAR_CATEGORIES.includes(gearCategory)) {
-    return <TrapsFields gearOnboard={gearOnboard} index={index} />
+    return <TrapsFields gearOnboard={gearOnboard} index={index} typedError={typedError} />
   }
 
   if (DREDGES_GEAR_CATEGORIES.includes(gearCategory)) {
-    return <DredgesFields gearOnboard={gearOnboard} index={index} />
+    return <DredgesFields gearOnboard={gearOnboard} index={index} typedError={typedError} />
   }
 
   if (gearOnboard.gearCode === 'OTT') {

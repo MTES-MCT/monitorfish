@@ -64,6 +64,7 @@ export enum MapBox {
   REGULATIONS = 'REGULATIONS',
   REPORTINGS = 'REPORTINGS',
   REPORTING_FORM = 'REPORTING_FORM',
+  SEMAPHORES = 'SEMAPHORES',
   USER_FEEDBACK = 'USER_FEEDBACK',
   VESSEL_GROUPS = 'VESSEL_GROUPS',
   VESSEL_VISIBILITY = 'VESSEL_VISIBILITY'
@@ -109,6 +110,7 @@ export enum LayerType {
   REGULATORY = 'REGULATORY',
   REGULATORY_PREVIEW = 'REGULATORY_PREVIEW',
   REPORTING = 'REPORTING',
+  SEMAPHORE = 'SEMAPHORE',
   STATION = 'STATION',
   VESSEL = 'VESSEL',
   VESSEL_ALERT = 'VESSEL_ALERT',
@@ -174,6 +176,11 @@ export const LayerProperties: Record<MonitorFishMap.MonitorFishLayer, MonitorFis
     code: MonitorFishMap.MonitorFishLayer.DRAW,
     type: LayerType.DRAW,
     zIndex: 999
+  },
+  [MonitorFishMap.MonitorFishLayer.SEMAPHORE]: {
+    code: MonitorFishMap.MonitorFishLayer.SEMAPHORE,
+    type: LayerType.SEMAPHORE,
+    zIndex: 1001
   },
   [MonitorFishMap.MonitorFishLayer.STATION]: {
     code: MonitorFishMap.MonitorFishLayer.STATION,

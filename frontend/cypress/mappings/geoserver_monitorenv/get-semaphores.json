@@ -1,0 +1,207 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/api/v1/semaphores"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Header": "Accept, Accept-CH, Accept-Charset, Accept-Datetime, Accept-Encoding, Accept-Ext, Accept-Features, Accept-Language, Accept-Params, Accept-Ranges, Access-Control-Allow-Credentials, Access-Control-Allow-Headers, Access-Control-Allow-Methods, Access-Control-Allow-Origin, Access-Control-Expose-Headers, Access-Control-Max-Age, Access-Control-Request-Headers, Access-Control-Request-Method, Age, Allow, Alternates, Authentication-Info, Authorization, C-Ext, C-Man, C-Opt, C-PEP, C-PEP-Info, CONNECT, Cache-Control, Compliance, Connection, Content-Base, Content-Disposition, Content-Encoding, Content-ID, Content-Language, Content-Length, Content-Location, Content-MD5, Content-Range, Content-Script-Type, Content-Security-Policy, Content-Style-Type, Content-Transfer-Encoding, Content-Type, Content-Version, Cookie, Cost, DAV, DELETE, DNT, DPR, Date, Default-Style, Delta-Base, Depth, Derived-From, Destination, Differential-ID, Digest, ETag, Expect, Expires, Ext, From, GET, GetProfile, HEAD, HTTP-date, Host, IM, If, If-Match, If-Modified-Since, If-None-Match, If-Range, If-Unmodified-Since, Keep-Alive, Label, Last-Event-ID, Last-Modified, Link, Location, Lock-Token, MIME-Version, Man, Max-Forwards, Media-Range, Message-ID, Meter, Negotiate, Non-Compliance, OPTION, OPTIONS, OWS, Opt, Optional, Ordering-Type, Origin, Overwrite, P3P, PEP, PICS-Label, POST, PUT, Pep-Info, Permanent, Position, Pragma, ProfileObject, Protocol, Protocol-Query, Protocol-Request, Proxy-Authenticate, Proxy-Authentication-Info, Proxy-Authorization, Proxy-Features, Proxy-Instruction, Public, RWS, Range, Referer, Refresh, Resolution-Hint, Resolver-Location, Retry-After, Safe, Sec-Websocket-Extensions, Sec-Websocket-Key, Sec-Websocket-Origin, Sec-Websocket-Protocol, Sec-Websocket-Version, Security-Scheme, Server, Set-Cookie, Set-Cookie2, SetProfile, SoapAction, Status, Status-URI, Strict-Transport-Security, SubOK, Subst, Surrogate-Capability, Surrogate-Control, TCN, TE, TRACE, Timeout, Title, Trailer, Transfer-Encoding, UA-Color, UA-Media, UA-Pixels, UA-Resolution, UA-Windowpixels, URI, Upgrade, User-Agent, Variant-Vary, Vary, Version, Via, Viewport-Width, WWW-Authenticate, Want-Digest, Warning, Width, X-Content-Duration, X-Content-Security-Policy, X-Content-Type-Options, X-CustomHeader, X-DNSPrefetch-Control, X-Forwarded-For, X-Forwarded-Port, X-Forwarded-Proto, X-Frame-Options, X-Modified, X-OTHER, X-PING, X-PINGOTHER, X-Powered-By, X-Requested-With",
+      "Access-Control-Allow-Methods": "*"
+    },
+    "jsonBody": [
+      {
+        "id": 21,
+        "geom": {
+          "type": "Point",
+          "coordinates": [
+            -4.62861111,
+            48.28
+          ]
+        },
+        "name": "SEMAPHORE LE TOULINGUET",
+        "department": "29",
+        "facade": "NAMO",
+        "administration": null,
+        "unit": null,
+        "email": null,
+        "phoneNumber": null,
+        "base": null,
+        "url": "https://extranet.legicem.metier.developpement-durable.gouv.fr/fiches-d-appui-semaphores-atlantique-r2370.html"
+      },
+      {
+        "id": 22,
+        "geom": {
+          "type": "Point",
+          "coordinates": [
+            -3.47388889,
+            48.82972222
+          ]
+        },
+        "name": "SEMAPHORE PLOUMANAC'H",
+        "department": "22",
+        "facade": "NAMO",
+        "administration": "FOSIT",
+        "unit": "Sémaphore de Ploumanac’h",
+        "email": "ploumanach@example.fr",
+        "phoneNumber": "01 99 99 99 22",
+        "base": "Ploumana’ch",
+        "url": "https://extranet.legicem.metier.developpement-durable.gouv.fr/fiches-d-appui-semaphores-atlantique-r2370.html"
+      },
+      {
+        "id": 23,
+        "geom": {
+          "type": "Point",
+          "coordinates": [
+            -2.25527778,
+            48.64
+          ]
+        },
+        "name": "SEMAPHORE SAINT CAST",
+        "department": "22",
+        "facade": "NAMO",
+        "administration": "FOSIT",
+        "unit": "Sémaphore de Saint-Cast",
+        "email": "saint-cast@example.fr",
+        "phoneNumber": "01 99 99 99 23",
+        "base": "Saint-Cast-le-Guildo",
+        "url": "https://extranet.legicem.metier.developpement-durable.gouv.fr/fiches-d-appui-semaphores-atlantique-r2370.html"
+      },
+      {
+        "id": 24,
+        "geom": {
+          "type": "Point",
+          "coordinates": [
+            -4.77194444,
+            48.33027778
+          ]
+        },
+        "name": "SEMAPHORE SAINT MATHIEU",
+        "department": "29",
+        "facade": "NAMO",
+        "administration": "FOSIT",
+        "unit": "Sémaphore de Saint-Mathieu",
+        "email": "saint-mathieu@example.fr",
+        "phoneNumber": "01 99 99 99 24",
+        "base": "Plougonvelin",
+        "url": "https://extranet.legicem.metier.developpement-durable.gouv.fr/fiches-d-appui-semaphores-atlantique-r2370.html"
+      },
+      {
+        "id": 25,
+        "geom": {
+          "type": "Point",
+          "coordinates": [
+            -2.82777778,
+            48.65583333
+          ]
+        },
+        "name": "SEMAPHORE ST QUAY PORTRIEUX",
+        "department": "22",
+        "facade": "NAMO",
+        "administration": "FOSIT",
+        "unit": "Sémaphore de Saint-Quay",
+        "email": "saint-quay@example.fr",
+        "phoneNumber": "01 99 99 99 25",
+        "base": "Saint-Quay-Portieux",
+        "url": "https://extranet.legicem.metier.developpement-durable.gouv.fr/fiches-d-appui-semaphores-atlantique-r2370.html"
+      },
+      {
+        "id": 32,
+        "geom": {
+          "type": "Point",
+          "coordinates": [
+            2.34083333,
+            51.05666667
+          ]
+        },
+        "name": "SEMAPHORE DUNKERQUE",
+        "department": "59",
+        "facade": "MEMN",
+        "administration": "FOSIT",
+        "unit": "Sémaphore de Dunkerque",
+        "email": "dunkerque@example.fr",
+        "phoneNumber": "03 99 99 99 32",
+        "base": "Dunkerque",
+        "url": "https://extranet.legicem.metier.developpement-durable.gouv.fr/fiches-d-appui-semaphores-atlantique-r2370.html"
+      },
+      {
+        "id": 33,
+        "geom": {
+          "type": "Point",
+          "coordinates": [
+            1.59888889,
+            50.7325
+          ]
+        },
+        "name": "SEMAPHORE BOULOGNE",
+        "department": "62",
+        "facade": "MEMN",
+        "administration": "FOSIT",
+        "unit": "Sémaphore de Boulogne sur mer",
+        "email": "boulogne@example.fr",
+        "phoneNumber": "03 99 99 99 33",
+        "base": "Boulogne-sur-Mer",
+        "url": "https://extranet.legicem.metier.developpement-durable.gouv.fr/fiches-d-appui-semaphores-atlantique-r2370.html"
+      },
+      {
+        "id": 34,
+        "geom": {
+          "type": "Point",
+          "coordinates": [
+            1.45472222,
+            50.10527778
+          ]
+        },
+        "name": "SEMAPHORE AULT",
+        "department": "80",
+        "facade": "MEMN",
+        "administration": "FOSIT",
+        "unit": "Sémaphore d’Ault",
+        "email": "ault@example.fr",
+        "phoneNumber": "03 99 99 99 34",
+        "base": "Ault",
+        "url": "https://extranet.legicem.metier.developpement-durable.gouv.fr/fiches-d-appui-semaphores-atlantique-r2370.html"
+      },
+      {
+        "id": 35,
+        "geom": {
+          "type": "Point",
+          "coordinates": [
+            1.09055556,
+            49.93277778
+          ]
+        },
+        "name": "SEMAPHORE DIEPPE",
+        "department": "76",
+        "facade": "MEMN",
+        "administration": "FOSIT",
+        "unit": "Sémaphore de Dieppe",
+        "email": "dieppe@example.fr",
+        "phoneNumber": "02 99 99 99 35",
+        "base": "Dieppe",
+        "url": "https://extranet.legicem.metier.developpement-durable.gouv.fr/fiches-d-appui-semaphores-atlantique-r2370.html"
+      },
+      {
+        "id": 36,
+        "geom": {
+          "type": "Point",
+          "coordinates": [
+            0.37083333,
+            49.76777778
+          ]
+        },
+        "name": "SEMAPHORE FECAMP",
+        "department": "76",
+        "facade": "MEMN",
+        "administration": "FOSIT",
+        "unit": "Sémaphore de Fécamp",
+        "email": "fecamp@example.fr",
+        "phoneNumber": "02 99 99 99 36",
+        "base": "Fécamp",
+        "url": "https://extranet.legicem.metier.developpement-durable.gouv.fr/fiches-d-appui-semaphores-atlantique-r2370.html"
+      }
+    ]
+  }
+}

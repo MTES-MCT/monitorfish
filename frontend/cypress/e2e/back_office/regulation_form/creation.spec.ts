@@ -170,12 +170,12 @@ context('BackOffice > Regulation Form > Creation', () => {
     // when
     cy.get('[data-cy="authorized-all-passive-gears-option"] > div > label').scrollIntoView().click()
     // then
-    cy.get('[data-cy="regulatory-gear-line"]').should('have.length', 9)
-    cy.get('[data-cy="mesh-label"]').should('have.length', 4)
+    cy.get('[data-cy="regulatory-gear-line"]').should('have.length', 6)
+    cy.get('[data-cy="mesh-label"]').should('have.length', 3)
     // when
-    cy.get('[data-cy="close-tag-Sennes tournantes coulissantes"]').scrollIntoView().click()
+    cy.get('[data-cy="close-tag-Filets tournants"]').scrollIntoView().click()
     // then
-    cy.get('[data-cy="tag-Sennes tournantes coulissantes"]').should('not.exist')
+    cy.get('[data-cy="tag-Filets tournants"]').should('not.exist')
     cy.get('[data-cy="authorized-all-passive-gears-option"]').should('not.have.class', 'rs-checkbox-checked')
   })
 

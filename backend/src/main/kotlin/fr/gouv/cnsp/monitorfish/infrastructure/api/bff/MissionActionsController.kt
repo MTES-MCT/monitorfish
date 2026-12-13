@@ -9,6 +9,7 @@ import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.IsPoint
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.UpdateMissionAction
 import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.MissionActionDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.AddMissionActionDataInput
+import fr.gouv.cnsp.monitorfish.infrastructure.api.input.MissionActionInputMapper
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.ActivityReportsDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.ControlsSummaryDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.IsInInnAreaDataOutput
@@ -44,6 +45,7 @@ class MissionActionsController(
     private val deleteMissionAction: DeleteMissionAction,
     private val getActivityReports: GetActivityReports,
     private val isPointInInnArea: IsPointInInnArea,
+    private val missionActionInputMapper: MissionActionInputMapper,
 ) {
     @GetMapping("/controls")
     @Operation(summary = "Get vessel's controls")
@@ -95,7 +97,8 @@ class MissionActionsController(
     fun createMissionAction(
         @RequestBody
         actionInput: AddMissionActionDataInput,
-    ): MissionActionDataOutput = addMissionAction.execute(actionInput.toMissionAction()).toMissionActionDataOutput()
+    ): MissionActionDataOutput =
+        addMissionAction.execute(missionActionInputMapper.toMissionAction(actionInput)).toMissionActionDataOutput()
 
     @PutMapping(value = ["/{actionId}"], consumes = ["application/json"])
     @Operation(summary = "Update a mission action")
@@ -107,7 +110,8 @@ class MissionActionsController(
         @RequestBody
         actionInput: AddMissionActionDataInput,
     ): MissionActionDataOutput {
-        val updatedMissionAction = updateMissionAction.execute(actionId, actionInput.toMissionAction())
+        val updatedMissionAction =
+            updateMissionAction.execute(actionId, missionActionInputMapper.toMissionAction(actionInput))
         return updatedMissionAction.toMissionActionDataOutput()
     }
 

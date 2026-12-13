@@ -5,10 +5,14 @@ import com.nhaarman.mockitokotlin2.any
 import fr.gouv.cnsp.monitorfish.config.MapperConfiguration
 import fr.gouv.cnsp.monitorfish.config.SentryConfig
 import fr.gouv.cnsp.monitorfish.domain.entities.fleet_segment.FleetSegment
+import fr.gouv.cnsp.monitorfish.domain.entities.gear.Gear
+import fr.gouv.cnsp.monitorfish.domain.entities.gear.GearControlType
+import fr.gouv.cnsp.monitorfish.domain.repositories.GearRepository
 import fr.gouv.cnsp.monitorfish.domain.use_cases.fleet_segment.ComputeFleetSegmentsFromControl
 import fr.gouv.cnsp.monitorfish.domain.use_cases.fleet_segment.GetAllFleetSegmentsByYear
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.ComputeFleetSegmentsDataInput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.GearControlDataInput
+import fr.gouv.cnsp.monitorfish.infrastructure.api.input.MissionActionInputMapper
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.SpeciesOnboardControlDataInput
 import org.hamcrest.Matchers.equalTo
 import org.junit.jupiter.api.Test
@@ -27,6 +31,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
 @Import(
     MapperConfiguration::class,
+    MissionActionInputMapper::class,
     SentryConfig::class,
 )
 @AutoConfigureMockMvc(addFilters = false)
@@ -40,6 +45,9 @@ class FleetSegmentControllerITests {
 
     @MockitoBean
     private lateinit var computeFleetSegmentsFromControl: ComputeFleetSegmentsFromControl
+
+    @MockitoBean
+    private lateinit var gearRepository: GearRepository
 
     @Autowired
     private lateinit var objectMapper: ObjectMapper
@@ -100,6 +108,14 @@ class FleetSegmentControllerITests {
                 ),
             ),
         )
+        given(this.gearRepository.findByCode("OTB")).willReturn(
+            Gear(
+                code = "OTB",
+                name = "Chaluts de fond à panneaux",
+                category = "Chaluts",
+                controlType = GearControlType.TRAWL,
+            ),
+        )
 
         // When
         api
@@ -116,9 +132,6 @@ class FleetSegmentControllerITests {
                                         GearControlDataInput(
                                             gearCode = "OTB",
                                             gearName = null,
-                                            declaredMesh = null,
-                                            controlledMesh = null,
-                                            hasUncontrolledMesh = null,
                                             gearWasControlled = null,
                                             comments = null,
                                         ),

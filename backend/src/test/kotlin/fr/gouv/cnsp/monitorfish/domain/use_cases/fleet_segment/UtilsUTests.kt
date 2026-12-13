@@ -4,7 +4,9 @@ import fr.gouv.cnsp.monitorfish.domain.entities.fao_area.FaoArea
 import fr.gouv.cnsp.monitorfish.domain.entities.fleet_segment.ScipSpeciesType
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookFishingCatch
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.NetData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.SpeciesOnboardControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlData
 import fr.gouv.cnsp.monitorfish.domain.entities.species.Species
 import fr.gouv.cnsp.monitorfish.domain.use_cases.fleet_segment.dtos.SpeciesCatchForSegmentCalculation
 import org.assertj.core.api.Assertions.assertThat
@@ -98,11 +100,11 @@ class UtilsUTests {
                 },
                 GearControl().also {
                     it.gearCode = "OTB"
-                    it.declaredMesh = 80.0
+                    it.control = TrawlData(declaredMesh = 80.0)
                 },
                 GearControl().also {
                     it.gearCode = "OTM"
-                    it.controlledMesh = 80.0
+                    it.control = TrawlData(controlledMesh = 80.0)
                 },
             )
         val species =
@@ -583,7 +585,7 @@ class UtilsUTests {
             listOf(
                 GearControl().also {
                     it.gearCode = "GES"
-                    it.declaredMesh = 20.0
+                    it.control = NetData(declaredMesh = 20.0)
                 },
             )
         val expectedResults =

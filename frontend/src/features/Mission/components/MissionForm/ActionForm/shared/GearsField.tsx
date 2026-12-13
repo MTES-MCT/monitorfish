@@ -1,13 +1,8 @@
 import { useGetGearsQuery } from '@api/gear'
 import { BOOLEAN_AS_OPTIONS } from '@constants/index'
 import {
-  DREDGES_GEAR_CATEGORIES,
-  GEAR_CATEGORIES_WITHOUT_MESH,
   GEAR_MARKING_NOT_APPLICABLE_CATEGORIES,
-  HIDDEN_ERROR,
-  LINES_GEAR_CATEGORIES,
-  NET_GEAR_CATEGORIES,
-  TRAPS_GEAR_CATEGORIES
+  HIDDEN_ERROR
 } from '@features/Mission/components/MissionForm/constants'
 import { useIsEISREnabled } from '@features/Mission/components/MissionForm/hooks/useIsEISREnabled'
 import { MissionAction } from '@features/Mission/missionAction.types'
@@ -21,6 +16,7 @@ import {
   SingleTag,
   usePrevious
 } from '@mtes-mct/monitor-ui'
+import { GearControlType } from 'domain/types/GearControlType'
 import { useField, useFormikContext } from 'formik'
 import { isEqual } from 'lodash-es'
 import { remove as ramdaRemove, update as ramdaUpdate } from 'ramda'
@@ -36,6 +32,7 @@ import { useGetMissionActionFormikUsecases } from '../../hooks/useGetMissionActi
 import { FieldGroup } from '../../shared/FieldGroup'
 import { FieldsetGroup, FieldsetGroupSpinner } from '../../shared/FieldsetGroup'
 import { FieldsetGroupSeparator } from '../../shared/FieldsetGroupSeparator'
+import { makeEmptyGearControlData } from '../../utils'
 
 import type { MissionActionFormValues } from '../../types'
 import type { Option } from '@mtes-mct/monitor-ui'
@@ -51,47 +48,50 @@ const CONTROL_CHECK_OPTIONS = [
 function renderGearFields(
   gear: Gear | undefined,
   gearOnboard: MissionAction.GearControl,
-  gearCategory: string,
   index: number,
   typedError: PartialDeep<MissionAction.GearControl>[] | undefined
 ) {
-  if (NET_GEAR_CATEGORIES.includes(gearCategory)) {
-    return <NetFields gear={gear} gearOnboard={gearOnboard} index={index} typedError={typedError} />
-  }
+  switch (gearOnboard.controlType) {
+    case GearControlType.NET:
+      return <NetFields gear={gear} gearOnboard={gearOnboard} index={index} typedError={typedError} />
 
-  if (LINES_GEAR_CATEGORIES.includes(gearCategory)) {
-    return <LinesFields gearOnboard={gearOnboard} index={index} typedError={typedError} />
-  }
+    case GearControlType.LINE:
+      return <LinesFields gearOnboard={gearOnboard} index={index} typedError={typedError} />
 
-  if (TRAPS_GEAR_CATEGORIES.includes(gearCategory)) {
-    return <TrapsFields gearOnboard={gearOnboard} index={index} typedError={typedError} />
-  }
+    case GearControlType.TRAP:
+      return <TrapsFields gearOnboard={gearOnboard} index={index} typedError={typedError} />
 
-  if (DREDGES_GEAR_CATEGORIES.includes(gearCategory)) {
-    return <DredgesFields gearOnboard={gearOnboard} index={index} typedError={typedError} />
-  }
+    case GearControlType.DREDGE:
+      return <DredgesFields gearOnboard={gearOnboard} index={index} typedError={typedError} />
 
-  if (gearOnboard.gearCode === 'OTT') {
-    return (
-      <>
-        <MeshFields gear={gear} gearOnboard={gearOnboard} index={index} label="Chalut bâbord" typedError={typedError} />
-        <MeshFields
-          gear={gear}
-          gearOnboard={gearOnboard}
-          index={index}
-          label="Chalut tribord"
-          nameSuffix="Starboard"
-          typedError={typedError}
-        />
-      </>
-    )
-  }
+    case GearControlType.OTT:
+      return (
+        <>
+          <MeshFields
+            basePath="control.port"
+            gear={gear}
+            gearOnboard={gearOnboard}
+            index={index}
+            label="Chalut bâbord"
+            typedError={typedError}
+          />
+          <MeshFields
+            basePath="control.starboard"
+            gear={gear}
+            gearOnboard={gearOnboard}
+            index={index}
+            label="Chalut tribord"
+            typedError={typedError}
+          />
+        </>
+      )
 
-  if (!GEAR_CATEGORIES_WITHOUT_MESH.includes(gearCategory)) {
-    return <MeshFields gear={gear} gearOnboard={gearOnboard} index={index} typedError={typedError} />
-  }
+    case GearControlType.TRAWL:
+      return <MeshFields gear={gear} gearOnboard={gearOnboard} index={index} typedError={typedError} />
 
-  return null
+    default:
+      return null
+  }
 }
 
 export function GearsField() {
@@ -144,43 +144,20 @@ export function GearsField() {
       return
     }
 
-    const nextGears: MissionAction.GearControl[] = [
-      ...(input.value ?? []),
-      {
-        averageWireThickness: undefined,
-        averageWireThicknessStarboard: undefined,
-        comments: undefined,
-        controlledDropHeight: undefined,
-        controlledLength: undefined,
-        controlledMesh: undefined,
-        controlledMeshSMP: undefined,
-        controlledMeshSMPStarboard: undefined,
-        controlledMeshStarboard: undefined,
-        controlledRingsDiameter: undefined,
-        controlledTeethSpacing: undefined,
-        controlledTraps: undefined,
-        declaredDropHeight: undefined,
-        declaredLength: undefined,
-        declaredMesh: undefined,
-        declaredMeshSMP: undefined,
-        declaredMeshSMPStarboard: undefined,
-        declaredMeshStarboard: undefined,
-        declaredRingsDiameter: undefined,
-        declaredTeethSpacing: undefined,
-        declaredTraps: undefined,
-        gearCode: newGear.code,
-        gearInWater: undefined,
-        gearMarkingIsCompliant: GEAR_MARKING_NOT_APPLICABLE_CATEGORIES.includes(newGear.category)
-          ? MissionAction.ControlCheck.NOT_APPLICABLE
-          : undefined,
-        gearName: newGear.name,
-        gearWasControlled: undefined,
-        hasUncontrolledMesh: false,
-        hooksCount: undefined,
-        wireType: undefined,
-        wireTypeStarboard: undefined
-      }
-    ]
+    const nextGear = {
+      comments: undefined,
+      control: makeEmptyGearControlData(newGear.controlType),
+      controlType: newGear.controlType,
+      gearCode: newGear.code,
+      gearInWater: undefined,
+      gearMarkingIsCompliant: GEAR_MARKING_NOT_APPLICABLE_CATEGORIES.includes(newGear.category)
+        ? MissionAction.ControlCheck.NOT_APPLICABLE
+        : undefined,
+      gearName: newGear.name,
+      gearWasControlled: undefined
+    } as MissionAction.GearControl
+
+    const nextGears: MissionAction.GearControl[] = [...(input.value ?? []), nextGear]
 
     updateSegments({
       ...values,
@@ -275,7 +252,7 @@ export function GearsField() {
                     />
                   )}
 
-                  {renderGearFields(gear, gearOnboard, gearCategory, index, typedError)}
+                  {renderGearFields(gear, gearOnboard, index, typedError)}
 
                   <FormikTextarea
                     label={`${gearOnboard.gearCode} : autres mesures et dispositifs`}

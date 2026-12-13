@@ -1,0 +1,14 @@
+scope,value,control_type
+code,OTT,OTT
+code,FCN,NET
+code,MDR,NET
+category,Filets tournants,NET
+category,Filets maillants et filets emmêlants,NET
+category,Filets soulevés,NET
+category,Gangui,NET
+category,Lignes et hameçons,LINE
+category,Palangres,LINE
+category,Pièges et casiers,TRAP
+category,Dragues,DREDGE
+category,Chaluts,TRAWL
+category,Sennes traînantes,TRAWL

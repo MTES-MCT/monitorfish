@@ -1,5 +1,7 @@
 package fr.gouv.cnsp.monitorfish.config
 
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlData
 import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.PatchableMissionActionDataInput
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -44,5 +46,37 @@ class MapperConfigurationUTests {
         assertThat(input.isLocked).isEqualTo(Optional.of(true))
         assertThat(input.lastLockDatetimeUtc).isEqualTo(Optional.empty<ZonedDateTime>())
         assertThat(input.observationsByUnit).isNull()
+    }
+
+    @Test
+    fun `objectMapper Should serialize the gear controlType discriminator next to the control field`() {
+        // Given
+        val gearControl =
+            GearControl().also {
+                it.gearCode = "OTB"
+                it.control = TrawlData(declaredMesh = 80.0, controlledMesh = 82.0)
+            }
+
+        // When
+        val json = mapper.writeValueAsString(gearControl)
+
+        // Then
+        assertThat(json).contains("\"controlType\":\"TRAWL\"")
+        assertThat(json).contains("\"declaredMesh\":80.0")
+    }
+
+    @Test
+    fun `objectMapper Should deserialize the gear control field from its controlType discriminator`() {
+        // Given
+        val json = """{"gearCode":"OTB","controlType":"TRAWL","control":{"declaredMesh":80.0,"controlledMesh":82.0}}"""
+
+        // When
+        val gearControl = mapper.readValue(json, GearControl::class.java)
+
+        // Then
+        assertThat(gearControl.control).isInstanceOf(TrawlData::class.java)
+        val trawl = gearControl.control as TrawlData
+        assertThat(trawl.declaredMesh).isEqualTo(80.0)
+        assertThat(trawl.controlledMesh).isEqualTo(82.0)
     }
 }

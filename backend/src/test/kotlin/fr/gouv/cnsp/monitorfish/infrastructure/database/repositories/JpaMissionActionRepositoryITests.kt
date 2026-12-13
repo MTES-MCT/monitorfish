@@ -11,6 +11,7 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionA
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionVesselGroup
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.SpeciesOnboardControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WeightControlMethod
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WireType
 import fr.gouv.cnsp.monitorfish.domain.entities.reporting.ReportingType
@@ -129,13 +130,13 @@ class JpaMissionActionRepositoryITests : AbstractDBTests() {
         assertThat(firstControl.otherComments).isEqualTo("Commentaires post contrôle")
         assertThat(firstControl.gearOnboard).hasSize(2)
         assertThat(firstControl.gearOnboard.first().gearCode).isEqualTo("OTB")
-        assertThat(firstControl.gearOnboard.first().declaredMesh).isEqualTo(60.0)
-        assertThat(firstControl.gearOnboard.first().controlledMesh).isNull()
-        assertThat(firstControl.gearOnboard.first().hasUncontrolledMesh).isTrue
         assertThat(firstControl.gearOnboard.first().gearWasControlled).isFalse
         assertThat(firstControl.gearOnboard.first().gearMarkingIsCompliant).isEqualTo(ControlCheck.YES)
-        assertThat(firstControl.gearOnboard.first().averageWireThickness).isNull()
-        assertThat(firstControl.gearOnboard.first().wireType).isNull()
+        val firstGearControl = firstControl.gearOnboard.first().control as TrawlData
+        assertThat(firstGearControl.declaredMesh).isEqualTo(60.0)
+        assertThat(firstGearControl.controlledMesh).isNull()
+        assertThat(firstGearControl.averageWireThickness).isNull()
+        assertThat(firstGearControl.wireType).isNull()
         assertThat(firstControl.speciesOnboard).hasSize(2)
         assertThat(firstControl.speciesOnboard.first().speciesCode).isEqualTo("MNZ")
         assertThat(firstControl.speciesOnboard.first().declaredWeight).isEqualTo(302.5)
@@ -191,13 +192,11 @@ class JpaMissionActionRepositoryITests : AbstractDBTests() {
         val dateTime = ZonedDateTime.now(ZoneId.of("UTC"))
         val gearControl =
             GearControl().also {
-                it.gearCode = "LLS"
-                it.gearName = "Palangres calées"
+                it.gearCode = "OTB"
+                it.gearName = "Chaluts de fond à panneaux"
                 it.gearWasControlled = true
-                it.hasUncontrolledMesh = false
                 it.gearMarkingIsCompliant = ControlCheck.YES
-                it.averageWireThickness = 1.5
-                it.wireType = WireType.SINGLE
+                it.control = TrawlData(averageWireThickness = 1.5, wireType = WireType.SINGLE)
             }
         val newMission = getDummyMissionAction(dateTime).copy(gearOnboard = listOf(gearControl))
 
@@ -208,10 +207,11 @@ class JpaMissionActionRepositoryITests : AbstractDBTests() {
         // Then
         assertThat(loaded.gearOnboard).hasSize(1)
         val loadedGear = loaded.gearOnboard.first()
-        assertThat(loadedGear.gearCode).isEqualTo("LLS")
+        assertThat(loadedGear.gearCode).isEqualTo("OTB")
         assertThat(loadedGear.gearMarkingIsCompliant).isEqualTo(ControlCheck.YES)
-        assertThat(loadedGear.averageWireThickness).isEqualTo(1.5)
-        assertThat(loadedGear.wireType).isEqualTo(WireType.SINGLE)
+        val loadedControl = loadedGear.control as TrawlData
+        assertThat(loadedControl.averageWireThickness).isEqualTo(1.5)
+        assertThat(loadedControl.wireType).isEqualTo(WireType.SINGLE)
     }
 
     @Test

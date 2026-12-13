@@ -144,24 +144,6 @@ export const HIDDEN_ERROR = 'HIDDEN_ERROR'
 export const GEAR_MARKING_NOT_APPLICABLE_CATEGORIES = ['Lignes et hameçons', 'Engins de récolte', 'Engins divers']
 
 /**
- * Gear categories without any mesh: the "Maillage déclaré" and "Maillage mesuré" fields are hidden for them.
- *
- * "Dragues" are deliberately kept out of this list: their mesh fields are used to record the ring or blade measurement.
- */
-export const GEAR_CATEGORIES_WITHOUT_MESH = [
-  'Engins de pêche récréative',
-  'Engins de récolte',
-  'Engins divers',
-  'Lignes et hameçons',
-  'Palangres',
-  "Pas d'engin",
-  'Pièges et casiers'
-]
-
-/** Gears having a mesh although their category is listed in `GEAR_CATEGORIES_WITHOUT_MESH`. */
-export const GEAR_CODES_WITH_MESH = ['FCN', 'MDR']
-
-/**
  * Gear categories for which the "Last haul effectué" check does not apply:
  * the field is hidden (and therefore not required) for these gears, and when there is no gear at all.
  */
@@ -176,11 +158,3 @@ export const GEAR_CATEGORIES_WITHOUT_LAST_HAUL = [
   'Engin inconnu',
   "Pas d'engin"
 ]
-
-export const NET_GEAR_CATEGORIES = ['Filets tournants', 'Filets maillants et filets emmêlants', 'Filets soulevés']
-
-export const LINES_GEAR_CATEGORIES = ['Lignes et hameçons', 'Palangres']
-
-export const TRAPS_GEAR_CATEGORIES = ['Pièges et casiers']
-
-export const DREDGES_GEAR_CATEGORIES = ['Dragues']

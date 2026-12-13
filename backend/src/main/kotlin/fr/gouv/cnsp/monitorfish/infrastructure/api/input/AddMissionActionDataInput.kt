@@ -5,6 +5,7 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Completi
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.ControlCheck
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.FleetSegment
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.FlightGoal
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Infraction
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.InfractionType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionAction
@@ -106,7 +107,7 @@ data class AddMissionActionDataInput(
     val isUnitBoarded: Boolean? = null,
     val isEISR: Boolean? = null,
 ) {
-    fun toMissionAction() =
+    fun toMissionAction(toGearControl: (GearControlDataInput) -> GearControl) =
         MissionAction(
             vesselId = vesselId,
             vesselName = vesselName,
@@ -156,7 +157,7 @@ data class AddMissionActionDataInput(
             portLocode = portLocode,
             seizureAndDiversionComments = seizureAndDiversionComments,
             otherComments = otherComments,
-            gearOnboard = gearOnboard.map { it.toGearControl() },
+            gearOnboard = gearOnboard.map(toGearControl),
             speciesOnboard = speciesOnboard.map { it.toSpeciesOnboardControl() },
             discardedSpecies = discardedSpecies.map { it.toDiscardedSpeciesControl() },
             vesselGroups = vesselGroups,

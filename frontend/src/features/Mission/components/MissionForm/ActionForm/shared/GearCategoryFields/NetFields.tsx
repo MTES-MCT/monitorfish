@@ -3,6 +3,7 @@ import { FieldError, FormikNumberInput } from '@mtes-mct/monitor-ui'
 import styled from 'styled-components'
 
 import { FieldGroup } from '../../../shared/FieldGroup'
+import { getGearControlError } from '../../../utils'
 
 import type { Gear } from 'domain/types/Gear'
 import type { PartialDeep } from 'type-fest'
@@ -21,7 +22,7 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           isErrorMessageHidden
           isRequired={!!gear?.isMeshRequiredForSegment}
           label="Maillage déclaré"
-          name={`gearOnboard[${index}].declaredMesh`}
+          name={`gearOnboard[${index}].control.declaredMesh`}
           unit="mm"
         />
         <FormikNumberInput
@@ -29,13 +30,13 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Maillage mesuré"
-          name={`gearOnboard[${index}].controlledMesh`}
+          name={`gearOnboard[${index}].control.controlledMesh`}
           unit="mm"
         />
         <FormikNumberInput
           isErrorMessageHidden
           label="Longueur déclarée"
-          name={`gearOnboard[${index}].declaredLength`}
+          name={`gearOnboard[${index}].control.declaredLength`}
           unit="mm"
         />
         <FormikNumberInput
@@ -43,21 +44,27 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Longueur mesurée"
-          name={`gearOnboard[${index}].controlledLength`}
+          name={`gearOnboard[${index}].control.controlledLength`}
           unit="mm"
         />
       </StyledFieldGroup>
-      {typedError && typedError[index]?.declaredMesh && <FieldError>{typedError[index]?.declaredMesh}</FieldError>}
-      {typedError && typedError[index]?.controlledMesh && <FieldError>{typedError[index]?.controlledMesh}</FieldError>}
-      {typedError && typedError[index]?.declaredLength && <FieldError>{typedError[index]?.declaredLength}</FieldError>}
-      {typedError && typedError[index]?.controlledLength && (
-        <FieldError>{typedError[index]?.controlledLength}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredMesh') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredMesh')}</FieldError>
+      )}
+      {getGearControlError(typedError, index, 'control.controlledMesh') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledMesh')}</FieldError>
+      )}
+      {getGearControlError(typedError, index, 'control.declaredLength') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredLength')}</FieldError>
+      )}
+      {getGearControlError(typedError, index, 'control.controlledLength') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledLength')}</FieldError>
       )}
       <StyledFieldGroup isInline>
         <FormikNumberInput
           isErrorMessageHidden
           label="Hauteur de chute decl."
-          name={`gearOnboard[${index}].declaredDropHeight`}
+          name={`gearOnboard[${index}].control.declaredDropHeight`}
           unit="mm"
         />
         <FormikNumberInput
@@ -65,15 +72,15 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Hauteur de chute mes."
-          name={`gearOnboard[${index}].controlledDropHeight`}
+          name={`gearOnboard[${index}].control.controlledDropHeight`}
           unit="mm"
         />
       </StyledFieldGroup>
-      {typedError && typedError[index]?.declaredDropHeight && (
-        <FieldError>{typedError[index]?.declaredDropHeight}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredDropHeight') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredDropHeight')}</FieldError>
       )}
-      {typedError && typedError[index]?.controlledDropHeight && (
-        <FieldError>{typedError[index]?.controlledDropHeight}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledDropHeight') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledDropHeight')}</FieldError>
       )}
     </FieldGroup>
   )

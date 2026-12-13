@@ -80,19 +80,23 @@
                     {
                         "gearCode": "OTB",
                         "gearName": "Chaluts de fond à panneaux",
-                        "declaredMesh": 60.0,
-                        "controlledMesh": null,
-                        "hasUncontrolledMesh": true,
                         "gearWasControlled": false,
-                        "gearMarkingIsCompliant": "YES"
+                        "gearMarkingIsCompliant": "YES",
+                        "controlType": "TRAWL",
+                        "control": {
+                            "declaredMesh": 60.0,
+                            "controlledMesh": null
+                        }
                     },
                     {
                         "gearCode": "OTM",
                         "gearName": "Chaluts pélagiques à panneaux",
-                        "declaredMesh": 60.0,
-                        "controlledMesh": 52.8,
-                        "hasUncontrolledMesh": false,
-                        "gearWasControlled": true
+                        "gearWasControlled": true,
+                        "controlType": "TRAWL",
+                        "control": {
+                            "declaredMesh": 60.0,
+                            "controlledMesh": 52.8
+                        }
                     }
                 ],
                 "infractions:jsonb": [
@@ -305,10 +309,12 @@
                     {
                         "gearCode": "OTB",
                         "gearName": "Chaluts de fond à panneaux",
-                        "declaredMesh": 60.0,
-                        "controlledMesh": 58.9,
-                        "hasUncontrolledMesh": false,
-                        "gearWasControlled": true
+                        "gearWasControlled": true,
+                        "controlType": "TRAWL",
+                        "control": {
+                            "declaredMesh": 60.0,
+                            "controlledMesh": 58.9
+                        }
                     }
                 ],
                 "infractions:jsonb": [],

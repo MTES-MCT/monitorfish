@@ -5,7 +5,7 @@ import { useFormikContext } from 'formik'
 import styled from 'styled-components'
 
 import { FieldGroup } from '../../../shared/FieldGroup'
-import { hasGearMesh } from '../../../utils'
+import { getGearControlError } from '../../../utils'
 
 import type { MissionActionFormValues } from '../../../types'
 import type { Gear } from 'domain/types/Gear'
@@ -16,74 +16,64 @@ const WIRE_TYPE_OPTIONS = [
   { label: 'Multiple', value: MissionAction.WireType.MANY }
 ]
 
-const WIRE_FIELDS_GEAR_CATEGORIES = new Set(['Chaluts', 'Sennes traînantes'])
-
 type MeshFieldsProps = Readonly<{
+  /** Path of the `control` object holding these fields (e.g. "control.port" / "control.starboard"). */
+  basePath?: string
   gear: Gear | undefined
   gearOnboard: MissionAction.GearControl
   index: number
   /** Optional side label (e.g. "Bâbord" / "Tribord") rendered above the fields. */
   label?: string
-  /** Optional suffix appended to each field name for the extra side (e.g. "Starboard"). */
-  nameSuffix?: string
   typedError: PartialDeep<MissionAction.GearControl>[] | undefined
 }>
-export function MeshFields({ gear, gearOnboard, index, label, nameSuffix = '', typedError }: MeshFieldsProps) {
+export function MeshFields({ basePath = 'control', gear, gearOnboard, index, label, typedError }: MeshFieldsProps) {
   const { values } = useFormikContext<MissionActionFormValues>()
   const isEISREnabled = useIsEISREnabled(values.actionDatetimeUtc, values.isEISR)
 
-  const gearCategory = gear?.category
-  const hasMeshFields = hasGearMesh(gearOnboard.gearCode, gearCategory)
-  const hasWireFields = isEISREnabled && WIRE_FIELDS_GEAR_CATEGORIES.has(gearCategory ?? '')
+  const hasWireFields = isEISREnabled
 
-  const fieldName = (field: string) => `gearOnboard[${index}].${field}${nameSuffix}`
-  const gearError = (field: string): string | undefined => {
-    const error = (typedError?.[index] ?? {}) as Record<string, unknown>
-    const value = error[`${field}${nameSuffix}`]
-
-    return typeof value === 'string' ? value : undefined
-  }
+  const fieldName = (field: string) => `gearOnboard[${index}].${basePath}.${field}`
+  const gearError = (field: string): string | undefined =>
+    getGearControlError(typedError, index, `${basePath}.${field}`)
 
   return (
     <FieldGroup>
       {label && <Label>{label}</Label>}
-      {hasMeshFields && (
-        <StyledFieldGroup isInline>
-          <FormikNumberInput
-            isErrorMessageHidden
-            isRequired={!!gear?.isMeshRequiredForSegment}
-            label="Maillage déclaré"
-            name={fieldName('declaredMesh')}
-            unit="mm"
-          />
-          <FormikNumberInput
-            disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
-            isErrorMessageHidden
-            isUndefinedWhenDisabled
-            label="Maillage mesuré"
-            name={fieldName('controlledMesh')}
-            unit="mm"
-          />
-          <FormikNumberInput
-            isErrorMessageHidden
-            label="Maillage déclaré PMC"
-            name={fieldName('declaredMeshSMP')}
-            unit="mm"
-          />
-          <FormikNumberInput
-            disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
-            isErrorMessageHidden
-            isUndefinedWhenDisabled
-            label="Maillage mesuré PMC"
-            name={fieldName('controlledMeshSMP')}
-            unit="mm"
-          />
-        </StyledFieldGroup>
-      )}
-      {hasMeshFields && gearError('declaredMesh') && <FieldError>{gearError('declaredMesh')}</FieldError>}
-      {hasMeshFields && gearError('controlledMesh') && <FieldError>{gearError('controlledMesh')}</FieldError>}
-      {hasMeshFields && gearError('declaredMeshSMP') && <FieldError>{gearError('declaredMeshSMP')}</FieldError>}
-      {hasMeshFields && gearError('controlledMeshSMP') && <FieldError>{gearError('controlledMeshSMP')}</FieldError>}
+      <StyledFieldGroup isInline>
+        <FormikNumberInput
+          isErrorMessageHidden
+          isRequired={!!gear?.isMeshRequiredForSegment}
+          label="Maillage déclaré"
+          name={fieldName('declaredMesh')}
+          unit="mm"
+        />
+        <FormikNumberInput
+          disabled={!gearOnboard.gearWasControlled}
+          isErrorMessageHidden
+          isUndefinedWhenDisabled
+          label="Maillage mesuré"
+          name={fieldName('controlledMesh')}
+          unit="mm"
+        />
+        <FormikNumberInput
+          isErrorMessageHidden
+          label="Maillage déclaré PMC"
+          name={fieldName('declaredMeshSMP')}
+          unit="mm"
+        />
+        <FormikNumberInput
+          disabled={!gearOnboard.gearWasControlled}
+          isErrorMessageHidden
+          isUndefinedWhenDisabled
+          label="Maillage mesuré PMC"
+          name={fieldName('controlledMeshSMP')}
+          unit="mm"
+        />
+      </StyledFieldGroup>
+      {gearError('declaredMesh') && <FieldError>{gearError('declaredMesh')}</FieldError>}
+      {gearError('controlledMesh') && <FieldError>{gearError('controlledMesh')}</FieldError>}
+      {gearError('declaredMeshSMP') && <FieldError>{gearError('declaredMeshSMP')}</FieldError>}
+      {gearError('controlledMeshSMP') && <FieldError>{gearError('controlledMeshSMP')}</FieldError>}
 
       {hasWireFields && (
         <StyledFieldGroup isInline>

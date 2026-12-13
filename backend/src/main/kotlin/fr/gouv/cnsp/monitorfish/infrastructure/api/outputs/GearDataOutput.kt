@@ -1,6 +1,7 @@
 package fr.gouv.cnsp.monitorfish.infrastructure.api.outputs
 
 import fr.gouv.cnsp.monitorfish.domain.entities.gear.Gear
+import fr.gouv.cnsp.monitorfish.domain.entities.gear.GearControlType
 
 data class GearDataOutput(
     val code: String,
@@ -8,6 +9,7 @@ data class GearDataOutput(
     val category: String? = null,
     val groupId: Int? = null,
     val isMeshRequiredForSegment: Boolean,
+    val controlType: GearControlType,
 ) {
     companion object {
         fun fromGear(gear: Gear): GearDataOutput =
@@ -17,6 +19,7 @@ data class GearDataOutput(
                 category = gear.category,
                 groupId = gear.groupId,
                 isMeshRequiredForSegment = gear.isMeshRequiredForSegment ?: false,
+                controlType = gear.controlType ?: GearControlType.GENERIC,
             )
     }
 }

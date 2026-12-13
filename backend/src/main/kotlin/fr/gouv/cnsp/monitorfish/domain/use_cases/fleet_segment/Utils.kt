@@ -3,7 +3,10 @@ package fr.gouv.cnsp.monitorfish.domain.use_cases.fleet_segment
 import fr.gouv.cnsp.monitorfish.domain.entities.fao_area.FaoArea
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookFishingCatch
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.NetData
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.OttData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.SpeciesOnboardControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlData
 import fr.gouv.cnsp.monitorfish.domain.entities.species.Species
 import fr.gouv.cnsp.monitorfish.domain.use_cases.fleet_segment.dtos.SpeciesCatchForSegmentCalculation
 
@@ -55,6 +58,14 @@ fun FaoArea.hasFaoCodeIncludedIn(faoCode: String?): Boolean {
     return this.faoCode.startsWith(faoCode)
 }
 
+private fun GearControl.mesh(): Double? =
+    when (val control = control) {
+        is TrawlData -> control.controlledMesh ?: control.declaredMesh
+        is NetData -> control.controlledMesh ?: control.declaredMesh
+        is OttData -> control.port.controlledMesh ?: control.port.declaredMesh
+        else -> null
+    }
+
 fun getSpeciesCatchesForSegmentCalculation(
     faoAreas: List<String>,
     gears: List<GearControl>,
@@ -65,7 +76,7 @@ fun getSpeciesCatchesForSegmentCalculation(
         // If there is no species, we return all gears
         if (species.isEmpty()) {
             return@flatMap gears.map { gear ->
-                val mesh = gear.controlledMesh ?: gear.declaredMesh
+                val mesh = gear.mesh()
 
                 return@map SpeciesCatchForSegmentCalculation(
                     mesh = mesh,
@@ -81,7 +92,7 @@ fun getSpeciesCatchesForSegmentCalculation(
         return@flatMap gears.flatMap { gear ->
             species.map { specy ->
                 val scipSpeciesType = allSpecies.find { it.code == specy.speciesCode }?.scipSpeciesType
-                val mesh = gear.controlledMesh ?: gear.declaredMesh
+                val mesh = gear.mesh()
                 val weight = specy.controlledWeight ?: specy.declaredWeight ?: 0.0
 
                 return@map SpeciesCatchForSegmentCalculation(

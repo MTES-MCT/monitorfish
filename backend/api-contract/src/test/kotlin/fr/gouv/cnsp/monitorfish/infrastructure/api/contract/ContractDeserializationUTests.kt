@@ -32,7 +32,7 @@ class ContractDeserializationUTests {
           "actionDatetimeUtc": "2026-06-10T08:42:00Z",
           "emitsVms": "YES",
           "infractions": [{ "infractionType": "WITH_RECORD", "natinf": 27689, "threat": "Obligations déclaratives" }],
-          "gearOnboard": [{ "gearCode": "OTB", "hasUncontrolledMesh": false, "wireType": "SINGLE" }],
+          "gearOnboard": [{ "gearCode": "OTB", "controlType": "TRAWL", "control": { "wireType": "SINGLE" } }],
           "speciesOnboard": [{ "speciesCode": "SOL", "isNotLanded": true }],
           "discardedSpecies": [{ "speciesCode": "HKE", "discardReason": "DIM", "discardReasonName": "de minimis" }],
           "segments": [{ "segment": "NWW01", "segmentName": "Chalutiers" }],
@@ -69,7 +69,7 @@ class ContractDeserializationUTests {
             assertThat(actionDatetimeUtc.toInstant()).isEqualTo(ZonedDateTime.parse("2026-06-10T08:42:00Z").toInstant())
             assertThat(emitsVms).isEqualTo(ControlCheck.YES)
             assertThat(infractions.single().natinf).isEqualTo(27689)
-            assertThat(gearOnboard.single().wireType).isEqualTo(WireType.SINGLE)
+            assertThat((gearOnboard.single().control as TrawlData).wireType).isEqualTo(WireType.SINGLE)
             assertThat(speciesOnboard.single().isNotLanded).isTrue()
             assertThat(discardedSpecies.single().discardReason).isEqualTo(DiscardReason.DIM)
             assertThat(segments.single().segment).isEqualTo("NWW01")

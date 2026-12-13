@@ -4,10 +4,18 @@ SELECT
     :year AS year,
     fao_area,
     gear->>'gearCode' gear,
-    COALESCE(
-        (gear->>'controlledMesh')::DOUBLE PRECISION,
-        (gear->>'declaredMesh')::DOUBLE PRECISION
-     ) mesh,
+    CASE
+        WHEN gear->>'controlType' = 'OTT' THEN
+            COALESCE(
+                (gear->'control'->'port'->>'controlledMesh')::DOUBLE PRECISION,
+                (gear->'control'->'port'->>'declaredMesh')::DOUBLE PRECISION
+            )
+        ELSE
+            COALESCE(
+                (gear->'control'->>'controlledMesh')::DOUBLE PRECISION,
+                (gear->'control'->>'declaredMesh')::DOUBLE PRECISION
+            )
+    END mesh,
     spe->>'speciesCode' species,
     species.scip_species_type,
     COALESCE(

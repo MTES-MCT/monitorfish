@@ -1,5 +1,6 @@
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { expect } from '@jest/globals'
+import { GearControlType } from 'domain/types/GearControlType'
 
 import {
   // eslint-disable-next-line import/first
@@ -129,23 +130,47 @@ describe('ActionForm/schemas', () => {
 
   describe('makeGearOnboardSchema', () => {
     it('should fail validation with a message When no mesh is filled for a gear requiring a mesh for its segment', () => {
-      expect(() => makeGearOnboardSchema(false).validateSync({ gearCode: 'OTT', gearWasControlled: true })).toThrow(
-        'Au moins un maillage déclaré ou contrôlé est requis pour cet engin.'
-      )
+      expect(() =>
+        makeGearOnboardSchema(false).validateSync({
+          control: { port: {}, starboard: {} },
+          controlType: GearControlType.OTT,
+          gearCode: 'OTT',
+          gearWasControlled: true
+        })
+      ).toThrow('Au moins un maillage déclaré ou contrôlé est requis pour cet engin.')
     })
 
     it('should pass validation When only the controlled mesh is filled for a gear requiring a mesh for its segment', () => {
       expect(
-        makeGearOnboardSchema(false).isValidSync({ controlledMesh: 80, gearCode: 'OTT', gearWasControlled: true })
+        makeGearOnboardSchema(false).isValidSync({
+          control: { port: { controlledMesh: 80 }, starboard: {} },
+          controlType: GearControlType.OTT,
+          gearCode: 'OTT',
+          gearWasControlled: true
+        })
       ).toBe(true)
     })
 
     it('should pass validation When no mesh is filled for a gear not requiring a mesh for its segment', () => {
-      expect(makeGearOnboardSchema(false).isValidSync({ gearCode: 'OTB', gearWasControlled: true })).toBe(true)
+      expect(
+        makeGearOnboardSchema(false).isValidSync({
+          control: {},
+          controlType: GearControlType.TRAWL,
+          gearCode: 'OTB',
+          gearWasControlled: true
+        })
+      ).toBe(true)
     })
 
     it('should pass validation When no mesh is filled for a gear without mesh', () => {
-      expect(makeGearOnboardSchema(false).isValidSync({ gearCode: 'LLS', gearWasControlled: true })).toBe(true)
+      expect(
+        makeGearOnboardSchema(false).isValidSync({
+          control: {},
+          controlType: GearControlType.LINE,
+          gearCode: 'LLS',
+          gearWasControlled: true
+        })
+      ).toBe(true)
     })
   })
 
@@ -155,7 +180,14 @@ describe('ActionForm/schemas', () => {
       completedBy: 'DEF',
       emitsAis: MissionAction.ControlCheck.YES,
       emitsVms: MissionAction.ControlCheck.YES,
-      gearOnboard: [{ declaredMesh: 70, gearCode: 'OTB', gearWasControlled: true }],
+      gearOnboard: [
+        {
+          control: { declaredMesh: 70 },
+          controlType: GearControlType.TRAWL,
+          gearCode: 'OTB',
+          gearWasControlled: true
+        }
+      ],
       isINNControl: false,
       isLastHaul: false,
       latitude: 48.4,
@@ -194,7 +226,8 @@ describe('ActionForm/schemas', () => {
           ...eisrFields,
           gearOnboard: [
             {
-              declaredMesh: 70,
+              control: { declaredMesh: 70 },
+              controlType: GearControlType.TRAWL,
               gearCode: 'OTB',
               gearMarkingIsCompliant: MissionAction.ControlCheck.YES,
               gearWasControlled: true
@@ -225,7 +258,14 @@ describe('ActionForm/schemas', () => {
       completedBy: 'DEF',
       emitsAis: MissionAction.ControlCheck.NOT_APPLICABLE,
       emitsVms: MissionAction.ControlCheck.NOT_APPLICABLE,
-      gearOnboard: [{ declaredMesh: 70, gearCode: 'OTB', gearWasControlled: true }],
+      gearOnboard: [
+        {
+          control: { declaredMesh: 70 },
+          controlType: GearControlType.TRAWL,
+          gearCode: 'OTB',
+          gearWasControlled: true
+        }
+      ],
       isINNControl: false,
       isLastHaul: false,
       licencesMatchActivity: MissionAction.ControlCheck.YES,
@@ -264,7 +304,8 @@ describe('ActionForm/schemas', () => {
 
     const gearOnboardWithEISR = [
       {
-        declaredMesh: 70,
+        control: { declaredMesh: 70 },
+        controlType: GearControlType.TRAWL,
         gearCode: 'OTB',
         gearMarkingIsCompliant: MissionAction.ControlCheck.YES,
         gearWasControlled: true

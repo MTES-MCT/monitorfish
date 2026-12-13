@@ -11,6 +11,8 @@ import com.nhaarman.mockitokotlin2.verify
 import fr.gouv.cnsp.monitorfish.config.MapperConfiguration
 import fr.gouv.cnsp.monitorfish.config.SentryConfig
 import fr.gouv.cnsp.monitorfish.domain.entities.control_unit.LegacyControlUnit
+import fr.gouv.cnsp.monitorfish.domain.entities.gear.Gear
+import fr.gouv.cnsp.monitorfish.domain.entities.gear.GearControlType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Completion
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.ControlsSummary
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DiscardReason
@@ -30,6 +32,7 @@ import fr.gouv.cnsp.monitorfish.domain.entities.rapportnav.InquiryService
 import fr.gouv.cnsp.monitorfish.domain.entities.reporting.ReportingType
 import fr.gouv.cnsp.monitorfish.domain.entities.vessel.Vessel
 import fr.gouv.cnsp.monitorfish.domain.entities.vessel_group.GroupType
+import fr.gouv.cnsp.monitorfish.domain.repositories.GearRepository
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.AddMissionAction
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.DeleteMissionAction
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.GetActivityReports
@@ -43,6 +46,7 @@ import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.dtos.Ac
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.AddMissionActionDataInput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.GearControlDataInput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.MissionActionInfractionDataInput
+import fr.gouv.cnsp.monitorfish.infrastructure.api.input.MissionActionInputMapper
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.NatinfDataInput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.SpeciesOnboardControlDataInput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.ThreatCharacterizationDataInput
@@ -72,6 +76,7 @@ import java.util.UUID
 
 @Import(
     MapperConfiguration::class,
+    MissionActionInputMapper::class,
     SentryConfig::class,
 )
 @AutoConfigureMockMvc(addFilters = false)
@@ -100,6 +105,9 @@ class MissionActionsControllerITests {
 
     @MockitoBean
     private lateinit var isPointInInnArea: IsPointInInnArea
+
+    @MockitoBean
+    private lateinit var gearRepository: GearRepository
 
     @Autowired
     private lateinit var objectMapper: ObjectMapper
@@ -509,14 +517,19 @@ class MissionActionsControllerITests {
         val dateTime = ZonedDateTime.parse("2022-05-05T03:04:05.000Z")
         val newMission = TestUtils.getDummyMissionAction(dateTime).copy(flagState = CountryCode.UNDEFINED)
         given(updateMissionAction.execute(any(), any())).willReturn(newMission)
+        given(gearRepository.findByCode("OTB")).willReturn(
+            Gear(
+                code = "OTB",
+                name = "Chaluts de fond à panneaux",
+                category = "Chaluts",
+                controlType = GearControlType.TRAWL,
+            ),
+        )
 
         val gearControl =
             GearControlDataInput(
                 gearCode = "OTB",
                 gearName = null,
-                declaredMesh = 60.0,
-                controlledMesh = null,
-                hasUncontrolledMesh = true,
                 gearWasControlled = false,
                 comments = null,
             )

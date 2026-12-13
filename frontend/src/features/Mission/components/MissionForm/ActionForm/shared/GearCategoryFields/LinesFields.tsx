@@ -3,6 +3,7 @@ import { FieldError, FormikNumberInput } from '@mtes-mct/monitor-ui'
 import styled from 'styled-components'
 
 import { FieldGroup } from '../../../shared/FieldGroup'
+import { getGearControlError } from '../../../utils'
 
 import type { PartialDeep } from 'type-fest'
 
@@ -18,7 +19,7 @@ export function LinesFields({ gearOnboard, index, typedError }: LinesFieldsProps
         <FormikNumberInput
           isErrorMessageHidden
           label="Longueur déclarée"
-          name={`gearOnboard[${index}].declaredLength`}
+          name={`gearOnboard[${index}].control.declaredLength`}
           unit="mm"
         />
         <FormikNumberInput
@@ -26,21 +27,25 @@ export function LinesFields({ gearOnboard, index, typedError }: LinesFieldsProps
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Longueur mesurée"
-          name={`gearOnboard[${index}].controlledLength`}
+          name={`gearOnboard[${index}].control.controlledLength`}
           unit="mm"
         />
         <FormikNumberInput
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Nombre d'hameçons"
-          name={`gearOnboard[${index}].hooksCount`}
+          name={`gearOnboard[${index}].control.hooksCount`}
         />
       </StyledFieldGroup>
-      {typedError && typedError[index]?.declaredLength && <FieldError>{typedError[index]?.declaredLength}</FieldError>}
-      {typedError && typedError[index]?.controlledLength && (
-        <FieldError>{typedError[index]?.controlledLength}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredLength') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredLength')}</FieldError>
       )}
-      {typedError && typedError[index]?.hooksCount && <FieldError>{typedError[index]?.hooksCount}</FieldError>}
+      {getGearControlError(typedError, index, 'control.controlledLength') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledLength')}</FieldError>
+      )}
+      {getGearControlError(typedError, index, 'control.hooksCount') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.hooksCount')}</FieldError>
+      )}
     </>
   )
 }

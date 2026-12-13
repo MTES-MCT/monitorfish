@@ -1,38 +1,21 @@
 package fr.gouv.cnsp.monitorfish.infrastructure.api.contract
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.fasterxml.jackson.annotation.JsonTypeInfo
 
 data class GearControlDataOutput(
     val gearCode: String? = null,
     val gearName: String? = null,
-    val declaredMesh: Double? = null,
-    val controlledMesh: Double? = null,
-    val hasUncontrolledMesh: Boolean = false,
     val gearWasControlled: Boolean? = null,
     val gearMarkingIsCompliant: ControlCheck? = null,
-    val averageWireThickness: Double? = null,
-    val wireType: WireType? = null,
     val comments: String? = null,
     val gearInWater: Boolean? = null,
-    val declaredMeshSMP: Double? = null,
-    val controlledMeshSMP: Double? = null,
-    val declaredLength: Double? = null,
-    val controlledLength: Double? = null,
-    val declaredDropHeight: Double? = null,
-    val controlledDropHeight: Double? = null,
-    val hooksCount: Int? = null,
-    val declaredTraps: Int? = null,
-    val controlledTraps: Int? = null,
-    val declaredRingsDiameter: Double? = null,
-    val controlledRingsDiameter: Double? = null,
-    val declaredTeethSpacing: Double? = null,
-    val controlledTeethSpacing: Double? = null,
-    val declaredMeshStarboard: Double? = null,
-    val controlledMeshStarboard: Double? = null,
-    val declaredMeshSMPStarboard: Double? = null,
-    val controlledMeshSMPStarboard: Double? = null,
-    val averageWireThicknessStarboard: Double? = null,
-    val wireTypeStarboard: WireType? = null,
+    @field:JsonTypeInfo(
+        use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.EXTERNAL_PROPERTY,
+        property = "controlType",
+    )
+    val control: GearControlData? = null,
 )
 
 data class SpeciesOnboardControlDataOutput(

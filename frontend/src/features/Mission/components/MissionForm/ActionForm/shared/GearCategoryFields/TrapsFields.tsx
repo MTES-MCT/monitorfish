@@ -3,6 +3,7 @@ import { FieldError, FormikNumberInput } from '@mtes-mct/monitor-ui'
 import styled from 'styled-components'
 
 import { FieldGroup } from '../../../shared/FieldGroup'
+import { getGearControlError } from '../../../utils'
 
 import type { PartialDeep } from 'type-fest'
 
@@ -18,19 +19,21 @@ export function TrapsFields({ gearOnboard, index, typedError }: TrapsFieldsProps
         <FormikNumberInput
           isErrorMessageHidden
           label="Nb de casiers déclarés"
-          name={`gearOnboard[${index}].declaredTraps`}
+          name={`gearOnboard[${index}].control.declaredTraps`}
         />
         <FormikNumberInput
           disabled={!gearOnboard.gearWasControlled}
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Nb de casiers contrôlés"
-          name={`gearOnboard[${index}].controlledTraps`}
+          name={`gearOnboard[${index}].control.controlledTraps`}
         />
       </StyledFieldGroup>
-      {typedError && typedError[index]?.declaredTraps && <FieldError>{typedError[index]?.declaredTraps}</FieldError>}
-      {typedError && typedError[index]?.controlledTraps && (
-        <FieldError>{typedError[index]?.controlledTraps}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredTraps') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredTraps')}</FieldError>
+      )}
+      {getGearControlError(typedError, index, 'control.controlledTraps') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledTraps')}</FieldError>
       )}
     </>
   )

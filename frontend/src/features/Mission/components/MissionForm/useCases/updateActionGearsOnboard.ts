@@ -1,5 +1,5 @@
 import { GEAR_MARKING_NOT_APPLICABLE_CATEGORIES } from '@features/Mission/components/MissionForm/constants'
-import { hasGearMesh } from '@features/Mission/components/MissionForm/utils'
+import { makeEmptyGearControlData } from '@features/Mission/components/MissionForm/utils'
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { riskFactorApi } from '@features/RiskFactor/apis'
 import { FrontendError } from '@libs/FrontendError'
@@ -43,40 +43,20 @@ export const updateActionGearsOnboard =
 
         return { ...gearByCode, declaredMesh: gear.mesh }
       })
-      .map(gear => ({
-        averageWireThickness: undefined,
-        averageWireThicknessStarboard: undefined,
-        comments: undefined,
-        controlledDropHeight: undefined,
-        controlledLength: undefined,
-        controlledMesh: undefined,
-        controlledMeshSMP: undefined,
-        controlledMeshSMPStarboard: undefined,
-        controlledMeshStarboard: undefined,
-        controlledRingsDiameter: undefined,
-        controlledTeethSpacing: undefined,
-        controlledTraps: undefined,
-        declaredDropHeight: undefined,
-        declaredLength: undefined,
-        declaredMesh: hasGearMesh(gear.code, gear.category) ? gear.declaredMesh : undefined,
-        declaredMeshSMP: undefined,
-        declaredMeshSMPStarboard: undefined,
-        declaredMeshStarboard: undefined,
-        declaredRingsDiameter: undefined,
-        declaredTeethSpacing: undefined,
-        declaredTraps: undefined,
-        gearCode: gear.code,
-        gearInWater: undefined,
-        gearMarkingIsCompliant: GEAR_MARKING_NOT_APPLICABLE_CATEGORIES.includes(gear.category)
-          ? MissionAction.ControlCheck.NOT_APPLICABLE
-          : undefined,
-        gearName: gear.name,
-        gearWasControlled: undefined,
-        hasUncontrolledMesh: false,
-        hooksCount: undefined,
-        wireType: undefined,
-        wireTypeStarboard: undefined
-      }))
+      .map(gear => {
+        return {
+          comments: undefined,
+          control: makeEmptyGearControlData(gear.controlType, gear.declaredMesh),
+          controlType: gear.controlType,
+          gearCode: gear.code,
+          gearInWater: undefined,
+          gearMarkingIsCompliant: GEAR_MARKING_NOT_APPLICABLE_CATEGORIES.includes(gear.category)
+            ? MissionAction.ControlCheck.NOT_APPLICABLE
+            : undefined,
+          gearName: gear.name,
+          gearWasControlled: undefined
+        } as MissionAction.GearControl
+      })
 
     setFieldValue('gearOnboard', nextGears)
 

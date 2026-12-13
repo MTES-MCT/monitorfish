@@ -1,4 +1,5 @@
 import { MissionAction } from '@features/Mission/missionAction.types'
+import { GearControlType } from 'domain/types/GearControlType'
 
 import MissionActionType = MissionAction.MissionActionType
 import CompletionStatus = MissionAction.CompletionStatus
@@ -25,36 +26,21 @@ export const dummyAction = {
   gangwayPresentAndCompliant: undefined,
   gearOnboard: [
     {
-      averageWireThickness: undefined,
-      averageWireThicknessStarboard: undefined,
       comments: undefined,
-      controlledDropHeight: undefined,
-      controlledLength: undefined,
-      controlledMesh: undefined,
-      controlledMeshSMP: undefined,
-      controlledMeshSMPStarboard: undefined,
-      controlledMeshStarboard: undefined,
-      controlledRingsDiameter: undefined,
-      controlledTeethSpacing: undefined,
-      controlledTraps: undefined,
-      declaredDropHeight: undefined,
-      declaredLength: undefined,
-      declaredMesh: 70.0,
-      declaredMeshSMP: undefined,
-      declaredMeshSMPStarboard: undefined,
-      declaredMeshStarboard: undefined,
-      declaredRingsDiameter: undefined,
-      declaredTeethSpacing: undefined,
-      declaredTraps: undefined,
+      control: {
+        averageWireThickness: undefined,
+        controlledMesh: undefined,
+        controlledMeshSMP: undefined,
+        declaredMesh: 70.0,
+        declaredMeshSMP: undefined,
+        wireType: undefined
+      },
+      controlType: GearControlType.TRAWL as const,
       gearCode: 'OTB',
       gearInWater: undefined,
       gearMarkingIsCompliant: undefined,
       gearName: 'Chaluts de fond à panneaux',
-      gearWasControlled: undefined,
-      hasUncontrolledMesh: false,
-      hooksCount: undefined,
-      wireType: undefined,
-      wireTypeStarboard: undefined
+      gearWasControlled: undefined
     }
   ],
   hasSomeGearsSeized: false,

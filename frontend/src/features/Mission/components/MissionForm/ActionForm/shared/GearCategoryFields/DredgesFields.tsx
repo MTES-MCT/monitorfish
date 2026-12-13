@@ -3,6 +3,7 @@ import { FieldError, FormikNumberInput } from '@mtes-mct/monitor-ui'
 import styled from 'styled-components'
 
 import { FieldGroup } from '../../../shared/FieldGroup'
+import { getGearControlError } from '../../../utils'
 
 import type { PartialDeep } from 'type-fest'
 
@@ -16,41 +17,42 @@ export function DredgesFields({ gearOnboard, index, typedError }: DredgesFieldsP
     <>
       <StyledFieldGroup isInline>
         <FormikNumberInput
+          // isRequired={!!gear?.isMeshRequiredForSegment} TODO: check if this should be set, also check where the previous mesh fieds map
           isErrorMessageHidden
           label="Diamètre anneaux decl."
-          name={`gearOnboard[${index}].declaredRingsDiameter`}
+          name={`gearOnboard[${index}].control.declaredRingsDiameter`}
         />
         <FormikNumberInput
           disabled={!gearOnboard.gearWasControlled}
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Diamètre anneaux mes."
-          name={`gearOnboard[${index}].controlledRingsDiameter`}
+          name={`gearOnboard[${index}].control.controlledRingsDiameter`}
         />
         <FormikNumberInput
           isErrorMessageHidden
           label="Écartement dents decl."
-          name={`gearOnboard[${index}].declaredTeethSpacing`}
+          name={`gearOnboard[${index}].control.declaredTeethSpacing`}
         />
         <FormikNumberInput
           disabled={!gearOnboard.gearWasControlled}
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Écartement dents mes."
-          name={`gearOnboard[${index}].controlledTeethSpacing`}
+          name={`gearOnboard[${index}].control.controlledTeethSpacing`}
         />
       </StyledFieldGroup>
-      {typedError && typedError[index]?.declaredRingsDiameter && (
-        <FieldError>{typedError[index]?.declaredRingsDiameter}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredRingsDiameter') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredRingsDiameter')}</FieldError>
       )}
-      {typedError && typedError[index]?.controlledRingsDiameter && (
-        <FieldError>{typedError[index]?.controlledRingsDiameter}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledRingsDiameter') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledRingsDiameter')}</FieldError>
       )}
-      {typedError && typedError[index]?.declaredTeethSpacing && (
-        <FieldError>{typedError[index]?.declaredTeethSpacing}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredTeethSpacing') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredTeethSpacing')}</FieldError>
       )}
-      {typedError && typedError[index]?.controlledTeethSpacing && (
-        <FieldError>{typedError[index]?.controlledTeethSpacing}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledTeethSpacing') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledTeethSpacing')}</FieldError>
       )}
     </>
   )

@@ -44,6 +44,7 @@ object CacheName {
     const val PNO_TYPES = "pno_types"
     const val PORT = "port"
     const val PORTS = "ports"
+    const val SEMAPHORES = "semaphores"
     const val RISK_FACTOR_BY_CFR = "risk_factor_by_cfr"
     const val RISK_FACTOR_BY_VESSEL_ID = "risk_factor_by_vessel_id"
     const val RISK_FACTORS = "risk_factors"

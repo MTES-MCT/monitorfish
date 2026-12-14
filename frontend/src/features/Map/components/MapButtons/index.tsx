@@ -6,6 +6,7 @@ import { RightMenuOnHoverArea } from '@features/Map/components/MapButtons/shared
 import { NewFeatures } from '@features/NewFeatures/components/NewFeatures'
 import { PositionReplayMapButton } from '@features/PositionReplay/components/PositionReplayMapButton'
 import { ReportingMapButton } from '@features/Reporting/components/ReportingMapButton'
+import { SemaphoreMapButton } from '@features/Semaphores/components/SemaphoreMapButton'
 import { UserFeedbackMapButton } from '@features/UserFeedback/components/UserFeedbackMapButton'
 import { AISVesselsButton } from '@features/Vessel/components/AISVesselsButton'
 import { VesselListMapButton } from '@features/Vessel/components/VesselListMapButton'
@@ -43,6 +44,9 @@ export function MapButtons() {
   )
   const isControlUnitListMapButtonDisplayed = useMainAppSelector(
     state => state.displayedComponent.isControlUnitListMapButtonDisplayed
+  )
+  const isSemaphoreMapButtonDisplayed = useMainAppSelector(
+    state => state.displayedComponent.isSemaphoreMapButtonDisplayed
   )
   const isBeaconMalfunctionsMapButtonDisplayed = useMainAppSelector(
     state => state.displayedComponent.isBeaconMalfunctionsMapButtonDisplayed
@@ -171,6 +175,11 @@ export function MapButtons() {
           {isSuperUser && isControlUnitListMapButtonDisplayed && (
             <MenuItem>
               <ControlUnitListMapButton />
+            </MenuItem>
+          )}
+          {isSuperUser && isSemaphoreMapButtonDisplayed && (
+            <MenuItem>
+              <SemaphoreMapButton />
             </MenuItem>
           )}
           {isSuperUser && isReportingMapButtonDisplayed && (

@@ -24,6 +24,9 @@ export type DisplayedComponentState = {
   isReportingListFormDisplayed: boolean
   isReportingMapButtonDisplayed: boolean
   isReportingMapFormDisplayed: boolean
+  isSemaphoreLayerDisplayed: boolean
+  isSemaphoreMapButtonDisplayed: boolean
+  isSemaphoreResearchHistoryDisplayed: boolean
   isStationLayerDisplayed: boolean
   isUserFeedbackMapButtonDisplayed: boolean
   isVesselFiltersMapButtonDisplayed: boolean
@@ -55,6 +58,9 @@ const INITIAL_STATE: DisplayedComponentState = {
   isReportingListFormDisplayed: false,
   isReportingMapButtonDisplayed: true,
   isReportingMapFormDisplayed: false,
+  isSemaphoreLayerDisplayed: false,
+  isSemaphoreMapButtonDisplayed: true,
+  isSemaphoreResearchHistoryDisplayed: false,
   isStationLayerDisplayed: false,
   isUserFeedbackMapButtonDisplayed: true,
   isVesselFiltersMapButtonDisplayed: true,

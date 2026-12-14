@@ -92,7 +92,7 @@ export function NewFeatures() {
 
 const StyledMapToolBox = styled(MapToolBox)`
   top: 0;
-  margin-top: -120px;
+  margin-top: -191px;
 `
 
 const StyledContainer = styled(MapMenuDialog.Container)`

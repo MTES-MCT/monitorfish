@@ -2,6 +2,7 @@ package fr.gouv.cnsp.monitorfish.infrastructure.database.repositories
 
 import com.neovisionaries.i18n.CountryCode
 import fr.gouv.cnsp.monitorfish.config.MapperConfiguration
+import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookCatchType
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookMessagePurpose
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookOperationType
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.messages.Acknowledgment
@@ -93,6 +94,33 @@ class JpaLogbookReportRepositoryITests : AbstractDBTests() {
     fun `findAllTrips Should retrieve all trips When the CFR is given`() {
         val trips = jpaLogbookReportRepository.findAllTrips("FAK000999999")
         assertThat(trips.size).isEqualTo(4)
+    }
+
+    @Test
+    @Transactional
+    fun `findAllMessagesByTripNumberBetweenOperationDates Should deserialize the catchType of FAR catches`() {
+        // When
+        val messages =
+            jpaLogbookReportRepository.findAllMessagesByTripNumberBetweenOperationDates(
+                "ABC000042310",
+                ZonedDateTime.now().minusDays(3),
+                ZonedDateTime.now(),
+                "20261210",
+            )
+
+        // Then
+        val far = messages.single { it.messageType == "FAR" }.message as FAR
+        val catches = far.hauls.single().catches
+        assertThat(catches).hasSize(6)
+        // `catchType` omitted: assumed to be ONBOARD
+        val omittedCatchType = catches.single { it.species == "ANF" }
+        assertThat(omittedCatchType.catchType).isNull()
+        assertThat(omittedCatchType.isOnboard).isTrue()
+        assertThat(catches.single { it.species == "RJU" }.catchType).isEqualTo(LogbookCatchType.ONBOARD)
+        assertThat(catches.single { it.species == "HOM" }.catchType).isEqualTo(LogbookCatchType.DISCARDED)
+        assertThat(catches.single { it.species == "SCL" }.catchType).isEqualTo(LogbookCatchType.DEMINIMIS)
+        assertThat(catches.single { it.species == "SOL" }.catchType).isEqualTo(LogbookCatchType.RELEASED)
+        assertThat(catches.filter { it.isOnboard }.map { it.species }).containsExactlyInAnyOrder("ANF", "RJU", "SYC")
     }
 
     @Test

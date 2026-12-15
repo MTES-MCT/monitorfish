@@ -6,6 +6,7 @@ copying them.
 | Endpoint                            | Type                                                                  |
 |-------------------------------------|-----------------------------------------------------------------------|
 | `GET /api/v1/mission_actions`       | `List<PublicMissionActionDataOutput>` (or `List<MissionActionDataOutput>`) |
+| `GET /api/v1/mission_actions/find?missionIds=` | `List<PublicMissionActionDataOutput>`                     |
 | `PATCH /api/v1/mission_actions/{id}` | body `PatchableMissionActionDataInput`, response `PublicMissionActionDataOutput` |
 | `GET /api/v2/mission_actions`       | `List<v2.PublicMissionActionDataOutput>` (or `List<v2.MissionActionDataOutput>`) |
 | `PATCH /api/v2/mission_actions/{id}` | body `PatchableMissionActionDataInput`, response `v2.PublicMissionActionDataOutput` |

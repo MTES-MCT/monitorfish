@@ -495,5 +495,5 @@ export function SpeciesField() {
 }
 
 const WeightControlMethodSelect = styled(FormikSelect)`
-  margin: 12px 0 0 8px;
+  margin-top: 12px;
 `

@@ -171,6 +171,43 @@ class PublicMissionActionsControllerITests {
     }
 
     @Test
+    fun `Should get mission actions of several missions`() {
+        // Given
+        val missionAction = { missionId: Int ->
+            MissionAction(
+                id = missionId * 10,
+                vesselId = 1,
+                missionId = missionId,
+                actionType = MissionActionType.SEA_CONTROL,
+                actionDatetimeUtc = ZonedDateTime.parse("2020-10-06T16:25Z"),
+                isDeleted = false,
+                hasSomeGearsSeized = false,
+                hasSomeSpeciesSeized = false,
+                isFromPoseidon = false,
+                flagState = CountryCode.FR,
+                userTrigram = "LTH",
+                completion = Completion.TO_COMPLETE,
+            )
+        }
+        given(getMissionActions.executeForMissions(listOf(123, 456)))
+            .willReturn(listOf(missionAction(123), missionAction(456)))
+        given(enrichPublicMissionAction.execute(any())).willAnswer { invocation ->
+            EnrichedMissionAction(missionAction = invocation.getArgument(0))
+        }
+
+        // When
+        api
+            .perform(get("/api/v1/mission_actions/find?missionIds=123,456"))
+            // Then
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.length()", equalTo(2)))
+            .andExpect(jsonPath("$[0].missionId", equalTo(123)))
+            .andExpect(jsonPath("$[1].missionId", equalTo(456)))
+
+        Mockito.verify(getMissionActions).executeForMissions(listOf(123, 456))
+    }
+
+    @Test
     fun `Should keep the v1 shape When the mission action has v2 weighing fields`() {
         // Given
         val missionAction = TestUtils.getDummyMissionAction(ZonedDateTime.parse("2022-05-05T03:04:05.000Z"))

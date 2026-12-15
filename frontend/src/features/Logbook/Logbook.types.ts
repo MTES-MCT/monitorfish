@@ -127,6 +127,8 @@ export namespace Logbook {
   }
 
   export type Catch = {
+    /** Only declared in FAR catches. When `undefined`, the catch is assumed to be `ONBOARD`. */
+    catchType?: CatchType | undefined
     conversionFactor: number | undefined
     economicZone: string | undefined
     effortZone: string | undefined
@@ -344,6 +346,22 @@ export namespace Logbook {
 
   // ---------------------------------------------------------------------------
   // Constants
+
+  /* eslint-disable typescript-sort-keys/string-enum */
+  export enum CatchType {
+    ONBOARD = 'ONBOARD',
+    ALLOCATED_TO_QUOTA = 'ALLOCATED_TO_QUOTA',
+    SAMPLE = 'SAMPLE',
+    KEPT_IN_NET = 'KEPT_IN_NET',
+    TAKEN_ONBOARD = 'TAKEN_ONBOARD',
+    RELEASED = 'RELEASED',
+    DISCARDED = 'DISCARDED',
+    DEMINIMIS = 'DEMINIMIS',
+    UNLOADED = 'UNLOADED',
+    LOADED = 'LOADED',
+    BY_CATCH = 'BY_CATCH'
+  }
+  /* eslint-enable typescript-sort-keys/string-enum */
 
   export enum HealthState {
     DEA,

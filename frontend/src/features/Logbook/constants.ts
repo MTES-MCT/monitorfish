@@ -284,3 +284,18 @@ export const LogbookSoftwareLabel: Record<LogbookSoftware, string> = {
   [LogbookSoftware.VIS]: 'Messages issus de VisioCaptures',
   [LogbookSoftware.NONE]: 'Inconnu'
 }
+
+/** Display order and label of each FAR catch type. */
+export const CATCH_TYPE_LABELS: Record<Logbook.CatchType, string> = {
+  [Logbook.CatchType.ONBOARD]: 'Captures à bord',
+  [Logbook.CatchType.ALLOCATED_TO_QUOTA]: 'Captures imputées sur quota',
+  [Logbook.CatchType.SAMPLE]: 'Échantillons',
+  [Logbook.CatchType.KEPT_IN_NET]: 'Captures conservées dans le filet',
+  [Logbook.CatchType.TAKEN_ONBOARD]: 'Captures prises à bord',
+  [Logbook.CatchType.RELEASED]: 'Captures relâchées',
+  [Logbook.CatchType.DISCARDED]: 'Rejets (DIS)',
+  [Logbook.CatchType.DEMINIMIS]: 'Rejets de minimis (DIM)',
+  [Logbook.CatchType.UNLOADED]: 'Captures déchargées',
+  [Logbook.CatchType.LOADED]: 'Captures chargées',
+  [Logbook.CatchType.BY_CATCH]: 'Captures accessoires'
+}

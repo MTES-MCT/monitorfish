@@ -1,6 +1,7 @@
 package fr.gouv.cnsp.monitorfish.domain.use_cases.vessel
 
 import fr.gouv.cnsp.monitorfish.config.UseCase
+import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookCatchType
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.messages.DIS
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.messages.FAR
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DiscardReason
@@ -30,12 +31,17 @@ class GetSpeciesControlPrefillFromLogbook(
         )
 
         // From FAR messages: one catch entry per (species, presentation), as the control is done per presentation.
+        val farCatches =
+            messages
+                .filter { it.messageType == "FAR" }
+                .mapNotNull { it.message as? FAR }
+                .flatMap { it.hauls }
+                .flatMap { it.catches }
+
         val farBySpeciesAndPresentation = mutableMapOf<Pair<String, String?>, FarData>()
-        messages
-            .filter { it.messageType == "FAR" }
-            .mapNotNull { it.message as? FAR }
-            .flatMap { it.hauls }
-            .flatMap { it.catches }
+        // Only the catches kept onboard are declared catches: discards declared in a FAR are handled below.
+        farCatches
+            .filter { it.isOnboard }
             .forEach { catch ->
                 val species = catch.species ?: return@forEach
                 val data =
@@ -59,13 +65,26 @@ class GetSpeciesControlPrefillFromLogbook(
         )
 
         val disBySpeciesAndReason = mutableMapOf<Pair<String, DiscardReason>, DisData>()
-        messages
-            .filter { it.messageType == "DIS" }
-            .mapNotNull { it.message as? DIS }
-            .flatMap { it.catches }
-            .forEach { catch ->
+        // Discards are declared either in DIS messages or in FAR messages (catches of type DISCARDED or DEMINIMIS).
+        val disCatches =
+            messages
+                .filter { it.messageType == "DIS" }
+                .mapNotNull { it.message as? DIS }
+                .flatMap { it.catches }
+                .map { catch ->
+                    catch to if (catch.presentation == "DIM") DiscardReason.DIM else DiscardReason.DIS
+                }
+        val farDiscardCatches =
+            farCatches.mapNotNull { catch ->
+                when (catch.catchType) {
+                    LogbookCatchType.DISCARDED -> catch to DiscardReason.DIS
+                    LogbookCatchType.DEMINIMIS -> catch to DiscardReason.DIM
+                    else -> null
+                }
+            }
+        (disCatches + farDiscardCatches)
+            .forEach { (catch, discardReason) ->
                 val species = catch.species ?: return@forEach
-                val discardReason = if (catch.presentation == "DIM") DiscardReason.DIM else DiscardReason.DIS
                 val data = disBySpeciesAndReason.getOrPut(species to discardReason) { DisData(0.0, mutableSetOf()) }
                 data.rejectedWeight += catch.weight ?: 0.0
                 catch.faoZone?.let { data.faoZones.add(it) }

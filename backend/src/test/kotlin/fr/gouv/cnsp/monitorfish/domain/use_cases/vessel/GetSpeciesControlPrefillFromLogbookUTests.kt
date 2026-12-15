@@ -2,6 +2,7 @@ package fr.gouv.cnsp.monitorfish.domain.use_cases.vessel
 
 import com.nhaarman.mockitokotlin2.any
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.Haul
+import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookCatchType
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookFishingCatch
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookMessage
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookOperationType
@@ -98,6 +99,38 @@ class GetSpeciesControlPrefillFromLogbookUTests {
         assertThat(species.declaredWeight).isEqualTo(500.0)
         assertThat(species.rejectedWeight).isNull()
         assertThat(species.discardReason).isNull()
+    }
+
+    @Test
+    fun `execute Should only count onboard FAR catches as declared and use discarded ones as discards`() {
+        given(logbookReportRepository.findAllTrips(any())).willReturn(listOf(trip))
+        val onboardCatch = LogbookFishingCatch(species = "HKE", weight = 100.0)
+        val explicitOnboardCatch =
+            LogbookFishingCatch(species = "HKE", weight = 50.0, catchType = LogbookCatchType.ONBOARD)
+        val discardedCatch =
+            LogbookFishingCatch(species = "HOM", weight = 175.0, catchType = LogbookCatchType.DISCARDED)
+        val deMinimisCatch = LogbookFishingCatch(species = "SCL", weight = 35.0, catchType = LogbookCatchType.DEMINIMIS)
+        val releasedCatch = LogbookFishingCatch(species = "RJU", weight = 10.0, catchType = LogbookCatchType.RELEASED)
+        given(getLogbookMessages.execute(any(), any(), any(), any()))
+            .willReturn(
+                listOf(
+                    makeFarMessage(
+                        listOf(onboardCatch, explicitOnboardCatch, discardedCatch, deMinimisCatch, releasedCatch),
+                    ),
+                ),
+            )
+
+        val result = GetSpeciesControlPrefillFromLogbook(logbookReportRepository, getLogbookMessages).execute(cfr)
+
+        assertThat(result).hasSize(3)
+        assertThat(result.single { it.speciesCode == "HKE" }.declaredWeight).isEqualTo(150.0)
+        val hom = result.single { it.speciesCode == "HOM" }
+        assertThat(hom.rejectedWeight).isEqualTo(175.0)
+        assertThat(hom.discardReason).isEqualTo(DiscardReason.DIS)
+        assertThat(hom.declaredWeight).isNull()
+        val scl = result.single { it.speciesCode == "SCL" }
+        assertThat(scl.rejectedWeight).isEqualTo(35.0)
+        assertThat(scl.discardReason).isEqualTo(DiscardReason.DIM)
     }
 
     @Test

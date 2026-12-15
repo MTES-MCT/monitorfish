@@ -13,7 +13,7 @@ export type LogbookTripSummary = {
   }
   dis: {
     areAllMessagesNotAcknowledged: boolean
-    logs: Logbook.DisMessage[]
+    logs: Array<Logbook.DisMessage | Logbook.FarMessage>
     speciesToWeight: SpeciesToSpeciesInsight | undefined
     totalWeight: number
   }

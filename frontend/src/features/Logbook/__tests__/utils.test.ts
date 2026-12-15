@@ -7,7 +7,9 @@ import {
   getCPSNumberOfDistinctSpecies,
   getDEPMessage,
   getDISMessages,
+  getDISSpeciesInsightRecord,
   getFARMessages,
+  getFARMessagesWithDiscards,
   getFARSpeciesInsightRecord,
   getLANMessage,
   getPNOMessage,
@@ -15,7 +17,8 @@ import {
   getTotalDISWeight,
   getTotalFARWeight,
   getTotalLANWeight,
-  getTotalPNOWeight
+  getTotalPNOWeight,
+  groupCatchesByCatchType
 } from '../utils'
 import {
   correctedLANMessage,
@@ -107,6 +110,50 @@ describe('Logbook/utils.ts', () => {
 
     // Then
     expect(weight).toEqual(0)
+  })
+
+  it('FAR discarded catches Should be counted as discards and not as catches', () => {
+    // Given a FAR with an onboard catch (explicit and implicit) and a discarded catch
+    const farMessage = {
+      acknowledgment: { isSuccess: true },
+      isCorrectedByNewerMessage: false,
+      isDeleted: false,
+      message: {
+        hauls: [
+          {
+            catches: [
+              { catchType: 'ONBOARD', species: 'HOM', weight: 100 },
+              { species: 'HOM', weight: 50 },
+              { catchType: 'DISCARDED', species: 'SCL', weight: 35 },
+              { catchType: 'RELEASED', species: 'RJU', weight: 10 }
+            ]
+          }
+        ]
+      },
+      messageType: 'FAR'
+    } as unknown as Logbook.FarMessage
+
+    // Then
+    expect(getTotalFARWeight([farMessage])).toEqual(150)
+    expect(getTotalDISWeight([], [farMessage])).toEqual(35)
+    expect(Object.keys(getFARSpeciesInsightRecord([farMessage], 150) ?? {})).toEqual(['HOM'])
+    expect(Object.keys(getDISSpeciesInsightRecord([], 35, [farMessage]) ?? {})).toEqual(['SCL'])
+    expect(getFARMessagesWithDiscards([farMessage])).toHaveLength(1)
+  })
+
+  it('groupCatchesByCatchType Should group catches with ONBOARD first and assume ONBOARD when omitted', () => {
+    const catches = [
+      { catchType: 'DISCARDED', species: 'HOM' },
+      { species: 'SCL' },
+      { catchType: 'ONBOARD', species: 'RJU' }
+    ] as Logbook.Catch[]
+
+    const groups = groupCatchesByCatchType(catches)
+
+    expect(groups.map(([catchType, group]) => [catchType, group.map(c => c.species)])).toEqual([
+      ['ONBOARD', ['SCL', 'RJU']],
+      ['DISCARDED', ['HOM']]
+    ])
   })
 
   it('getTotalDEPWeight Should get the total weight of DEP message', () => {

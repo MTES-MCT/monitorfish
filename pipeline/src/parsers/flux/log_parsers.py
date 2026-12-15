@@ -54,6 +54,20 @@ def parse_dep(dep):
     return value
 
 
+def parse_far_catch(spe):
+    """
+    Parses a catch of a FISHING_OPERATION. In addition to the catch data, the
+    `catchType` (FA_CATCH_TYPE: ONBOARD, DISCARDED, KEPT_IN_NET...) is kept, as a
+    FISHING_OPERATION can declare discards as catches of type DISCARDED, in addition to
+    (or instead of) a dedicated DISCARD activity.
+    """
+    catch_type = get_text(spe, "ram:TypeCode")
+    return {
+        **parse_spe(spe),
+        "catchType": catch_type.strip() if catch_type else None,
+    }
+
+
 def parse_far(far):
     value = {"farDatetimeUtc": get_text(far, ".//ram:OccurrenceDateTime/udt:DateTime")}
 
@@ -81,7 +95,7 @@ def parse_far(far):
         zone_data = complete_ras(zone_data)
 
     if "SpecifiedFACatch" in children:
-        catches = [parse_spe(spe) for spe in children["SpecifiedFACatch"]]
+        catches = [parse_far_catch(spe) for spe in children["SpecifiedFACatch"]]
         if hasRelatedFLUXLocation:
             catches = [dict(item, **zone_data) for item in catches]
         value["catches"] = catches

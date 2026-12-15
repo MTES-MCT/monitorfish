@@ -1,4 +1,5 @@
 import { useMapLayer } from '@features/Map/hooks/useMapLayer'
+import { useKeepReplayedVesselInView } from '@features/PositionReplay/hooks/useKeepReplayedVesselInView'
 import {
   SELECTED_VESSEL_VECTOR_LAYER,
   SELECTED_VESSEL_VECTOR_SOURCE
@@ -25,6 +26,7 @@ function VesselSelectedLayerUnmemoized() {
   }, [isLight])
 
   useMapLayer(SELECTED_VESSEL_VECTOR_LAYER)
+  useKeepReplayedVesselInView()
 
   useEffect(() => {
     SELECTED_VESSEL_VECTOR_SOURCE.clear(true)

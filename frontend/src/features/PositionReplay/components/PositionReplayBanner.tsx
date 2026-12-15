@@ -15,7 +15,7 @@ import { useMainAppSelector } from '@hooks/useMainAppSelector'
 import { Accent, Button, customDayjs, DatePicker, Icon, Size } from '@mtes-mct/monitor-ui'
 import styled from 'styled-components'
 
-import { ReplayedPositionsErrorBanner, ReplayedPositionsLoading } from './ReplayedPositionsStatus'
+import { ReplayedPositionsErrorBanner } from './ReplayedPositionsStatus'
 
 import type { DateTimeStep } from '@features/PositionReplay/replayedDateTime'
 import type { KeyboardEvent } from 'react'
@@ -70,9 +70,8 @@ export function PositionReplayBanner() {
       {/* A click anywhere in the banner focuses it, so that its keyboard shortcuts apply */}
       <Wrapper $top={topOffset} data-cy="position-replay-banner" onKeyDown={stepWithKeyboard} tabIndex={-1}>
         <Texts>
-          <Title>Vous êtes en mode rejeu des positions de navires.</Title>
+          <Title>Vous êtes en mode rejeu des positions de navires. Les heures sont en UTC.</Title>
           <Note>NB : il n’y a pas de positions AIS de plus d’un mois dans MonitorFish.</Note>
-          <ReplayedPositionsLoading />
         </Texts>
         <Fields>
           {DATE_TIME_STEPS.map((dateTimeStep, index) => (

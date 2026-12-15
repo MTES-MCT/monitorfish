@@ -3,7 +3,6 @@ import { MapToolButton } from '@features/Map/components/MapButtons/shared/MapToo
 import { MapBox } from '@features/Map/constants'
 import { selectIsMissionsLayerDisplayed } from '@features/Mission/selectors'
 import { addMission } from '@features/Mission/useCases/addMission'
-import { DISABLED_DURING_POSITION_REPLAY_MESSAGE } from '@features/PositionReplay/constants'
 import { selectIsPositionReplayActive } from '@features/PositionReplay/selectors'
 import { SideWindowMenuKey, SideWindowStatus } from '@features/SideWindow/constants'
 import { sideWindowActions } from '@features/SideWindow/slice'
@@ -61,7 +60,6 @@ export function MissionsMapMenu() {
         isActive={leftMapBoxOpened === MapBox.MISSIONS}
         isShrinkable={false}
         onClick={toggleMissionsMenu}
-        style={{ color: THEME.color.gainsboro }}
         title="Missions et contrôles"
       />
       {isRendered && (
@@ -77,7 +75,7 @@ export function MissionsMapMenu() {
                 onClick={toggleMissionsLayer}
                 title={
                   isPositionReplayActive
-                    ? `${missionsLayerVisibilityTitle} (${DISABLED_DURING_POSITION_REPLAY_MESSAGE.toLowerCase()})`
+                    ? "En mode rejeu, l'affichage des missions n'est pas possible."
                     : missionsLayerVisibilityTitle
                 }
               />

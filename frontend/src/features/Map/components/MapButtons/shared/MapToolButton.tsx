@@ -68,6 +68,7 @@ const StyledButton = styled(IconButton)<{
       ? `
       background: ${p.theme.color.blueGray};
       border-color: ${p.theme.color.blueGray};
+      color: ${p.theme.color.white};
     `
       : ''
 

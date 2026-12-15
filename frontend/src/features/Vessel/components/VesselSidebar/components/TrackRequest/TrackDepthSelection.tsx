@@ -12,6 +12,7 @@ type SelectableVesselTrackDepth = Exclude<VesselTrackDepth, VesselTrackDepth.CUS
 type DateRangeRadioProps = {
   className?: string | undefined
   defaultValue?: VesselTrackDepth
+  disabled?: boolean
   isTrackDepthAvailable?: (trackDepth: VesselTrackDepth) => boolean
   label: string
   name: string
@@ -20,6 +21,7 @@ type DateRangeRadioProps = {
 export function TrackDepthSelection({
   className,
   defaultValue,
+  disabled = false,
   isTrackDepthAvailable = () => true,
   label,
   name,
@@ -31,6 +33,7 @@ export function TrackDepthSelection({
   return (
     <ColumnsBox ref={ref} className={className}>
       <StyledSelect
+        disabled={disabled}
         isCleanable={false}
         isErrorMessageHidden
         label={label}

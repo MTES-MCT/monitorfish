@@ -2,7 +2,6 @@ import { AlertAndReportingTab } from '@features/Alert/components/SideWindowAlert
 import { setSelectedTab } from '@features/Alert/components/SideWindowAlerts/slice'
 import { MapToolBox } from '@features/Map/components/MapButtons/shared/MapToolBox'
 import { MapBox } from '@features/Map/constants'
-import { DISABLED_DURING_POSITION_REPLAY_MESSAGE } from '@features/PositionReplay/constants'
 import { DataKind, selectIsDataAvailable } from '@features/PositionReplay/replayableData'
 import { ReportingZoneFilter } from '@features/Reporting/components/ReportingMapMenuDialog/ReportingZoneFilter'
 import {
@@ -94,7 +93,7 @@ export function ReportingMapMenuDialog() {
             onClick={toggleReportingLayer}
             title={
               !areReportingsAvailable
-                ? `${reportingLayerVisibilityTitle} (${DISABLED_DURING_POSITION_REPLAY_MESSAGE.toLowerCase()})`
+                ? "En mode rejeu, l'affichage des signalements n'est pas possible."
                 : reportingLayerVisibilityTitle
             }
           />

@@ -1,13 +1,14 @@
 import styled from 'styled-components'
 
 type UnavailableDuringPositionReplayProps = Readonly<{
+  className?: string | undefined
   message: string
   title: string
 }>
 
-export function UnavailableDuringPositionReplay({ message, title }: UnavailableDuringPositionReplayProps) {
+export function UnavailableDuringPositionReplay({ className, message, title }: UnavailableDuringPositionReplayProps) {
   return (
-    <Wrapper data-cy="unavailable-during-position-replay">
+    <Wrapper className={className} data-cy="unavailable-during-position-replay">
       <Title>{title}</Title>
       <Message>{message}</Message>
     </Wrapper>

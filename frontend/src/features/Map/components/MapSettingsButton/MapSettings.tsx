@@ -1,8 +1,12 @@
 import { MapToolBox } from '@features/Map/components/MapButtons/shared/MapToolBox'
 import { VESSEL_LABEL_OPTIONS } from '@features/Map/components/MapSettingsButton/constants'
 import { selectAreVesselsEstimatedPositionsDisplayed, selectIsRiskFactorDisplayed } from '@features/Map/selectors'
-import { DISABLED_DURING_POSITION_REPLAY_MESSAGE } from '@features/PositionReplay/constants'
+import {
+  DISABLED_DURING_POSITION_REPLAY_MESSAGE,
+  REPLAYED_TRACK_DEPTH_IN_HOURS
+} from '@features/PositionReplay/constants'
 import { DataKind, selectIsDataAvailable } from '@features/PositionReplay/replayableData'
+import { selectIsPositionReplayActive } from '@features/PositionReplay/selectors'
 import { TrackDepthSelection } from '@features/Vessel/components/VesselSidebar/components/TrackRequest/TrackDepthSelection'
 import { displayVesselsEstimatedPositions } from '@features/Vessel/useCases/displayVesselEstimatedPositions'
 import { useMainAppDispatch } from '@hooks/useMainAppDispatch'
@@ -28,6 +32,7 @@ export function MapSettings({ isOpened, onClose }) {
   const vesselLabel = useMainAppSelector(state => state.map.vesselLabel)
   const riskFactorShowedOnMap = useMainAppSelector(selectIsRiskFactorDisplayed)
   const vesselLabelsShowedOnMap = useMainAppSelector(state => state.map.vesselLabelsShowedOnMap)
+  const isPositionReplayActive = useMainAppSelector(selectIsPositionReplayActive)
   const isRiskFactorAvailable = useMainAppSelector(state => selectIsDataAvailable(state, DataKind.RISK_FACTOR))
   const areEstimatedPositionsAvailable = useMainAppSelector(state =>
     selectIsDataAvailable(state, DataKind.ESTIMATED_POSITIONS)
@@ -52,11 +57,16 @@ export function MapSettings({ isOpened, onClose }) {
         />
         <StyledTrackDepthSelection
           defaultValue={defaultVesselTrackDepth}
+          disabled={isPositionReplayActive}
           label="Période d'affichage par défaut des pistes (VMS et AIS)"
           name="global-track-depth"
           onChange={nextValue => dispatch(updateDefaultVesselTrackDepth(nextValue))}
         />
-        <Hint>Si le navire n'a pas de message DEP, la longueur par défaut de sa piste sera de 12 heures.</Hint>
+        <Hint>
+          {isPositionReplayActive
+            ? `En mode rejeu, la piste affichée par défaut couvre les ${REPLAYED_TRACK_DEPTH_IN_HOURS} heures précédant la date rejouée.`
+            : "Si le navire n'a pas de message DEP, la longueur par défaut de sa piste sera de 12 heures."}
+        </Hint>
       </StyledMapMenuDialogBody>
       <MapPropertyTrigger
         booleanProperty={vesselLabelsShowedOnMap}

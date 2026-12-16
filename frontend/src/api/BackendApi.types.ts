@@ -60,6 +60,9 @@ export namespace BackendApi {
     /** Thrown when a past date is expected but a future one is given. */
     FUTURE_DATE_TIME = 'FUTURE_DATE_TIME',
 
+    /** Thrown when a mission action cannot be modified because the control unit has locked it. */
+    MISSION_ACTION_LOCKED = 'MISSION_ACTION_LOCKED',
+
     /** Thrown when entity is not found, but it may happen */
     NOT_FOUND_BUT_OK = 'NOT_FOUND_BUT_OK',
 

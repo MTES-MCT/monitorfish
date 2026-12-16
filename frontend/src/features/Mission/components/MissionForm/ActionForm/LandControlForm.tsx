@@ -1,16 +1,14 @@
-import { DatePickerField } from '@features/Mission/components/MissionForm/ActionForm/shared/DatePickerField'
 import { FormikINNRadio } from '@features/Mission/components/MissionForm/ActionForm/shared/FormikINNRadio'
-import { FormikSpeciesQuantitySeized } from '@features/Mission/components/MissionForm/ActionForm/shared/FormikSpeciesQuantitySeized'
 import { StampEISRModeEffect } from '@features/Mission/components/MissionForm/ActionForm/shared/StampEISRModeEffect'
 import { UpdateMissionActionCompletionEffect } from '@features/Mission/components/MissionForm/ActionForm/shared/UpdateMissionActionCompletionEffect'
 import { useIsEISREnabled } from '@features/Mission/components/MissionForm/hooks/useIsEISREnabled'
 import { useIsMissionEnded } from '@features/Mission/components/MissionForm/hooks/useIsMissionEnded'
-import { FormikCheckbox, FormikEffect, FormikTextarea, Icon } from '@mtes-mct/monitor-ui'
+import { FormikEffect, Icon } from '@mtes-mct/monitor-ui'
 import { Formik } from 'formik'
 import { noop } from 'lodash-es'
-import styled from 'styled-components'
 
 import { getLandControlFormCompletionSchema, LandControlFormLiveSchema } from './schemas'
+import { ActionDateField } from './shared/ActionDateField'
 import { ActionFormHeader } from './shared/ActionFormHeader'
 import { ControlQualityField } from './shared/ControlQualityField'
 import { FormikAuthor } from './shared/FormikAuthor'
@@ -20,11 +18,13 @@ import { FormikPortSelect } from './shared/FormikPortSelect'
 import { FormikRevalidationEffect } from './shared/FormikRevalidationEffect'
 import { GearsField } from './shared/GearsField'
 import { LicencesAndLogbookField } from './shared/LicencesAndLogbookField'
+import { LockedFormikGuard } from './shared/LockedFormikGuard'
+import { OtherCommentsField } from './shared/OtherCommentsField'
+import { SeizureField } from './shared/SeizureField'
 import { SpeciesField } from './shared/SpeciesField'
 import { VesselField } from './shared/VesselField'
 import { VesselFleetSegmentsField } from './shared/VesselFleetSegmentsField'
 import { getVesselName, validateBeforeOnChange } from './utils'
-import { FieldsetGroup } from '../shared/FieldsetGroup'
 import { FormBody } from '../shared/FormBody'
 
 import type { MissionActionFormValues } from '../types'
@@ -44,7 +44,7 @@ export function LandControlForm({ initialValues, onChange }: LandControlFormProp
   return (
     <Formik initialValues={initialValues} onSubmit={noop} validationSchema={validationSchema}>
       {({ validateForm, values }) => (
-        <>
+        <LockedFormikGuard>
           <FormikEffect onChange={validateBeforeOnChange(initialValues, validateForm, onChange)} />
           <FormikRevalidationEffect />
           <StampEISRModeEffect />
@@ -58,7 +58,7 @@ export function LandControlForm({ initialValues, onChange }: LandControlFormProp
           <FormBody>
             <VesselField />
 
-            <DatePickerField />
+            <ActionDateField />
 
             <FormikPortSelect />
 
@@ -68,18 +68,11 @@ export function LandControlForm({ initialValues, onChange }: LandControlFormProp
 
             <SpeciesField />
 
-            <SeizureFieldsetGroup isLight legend="Appréhensions">
-              <FormikCheckbox label="Appréhension d’engin(s)" name="hasSomeGearsSeized" />
-              <FormikCheckbox label="Appréhension d’espèce(s)" name="hasSomeSpeciesSeized" />
-              <FormikSpeciesQuantitySeized />
-              <FormikCheckbox label="Appréhension du navire" name="seizureAndDiversion" />
-            </SeizureFieldsetGroup>
+            <SeizureField legend="Appréhensions" vesselSeizureLabel="Appréhension du navire" />
 
             <FormikMultiInfractionPicker addButtonLabel="Ajouter une infraction" label="Infractions" />
 
-            <FieldsetGroup isLight legend="Autres observations">
-              <FormikTextarea isLabelHidden label="Autres observations" name="otherComments" rows={2} />
-            </FieldsetGroup>
+            <OtherCommentsField />
 
             <hr />
 
@@ -93,16 +86,8 @@ export function LandControlForm({ initialValues, onChange }: LandControlFormProp
 
             <FormikAuthor />
           </FormBody>
-        </>
+        </LockedFormikGuard>
       )}
     </Formik>
   )
 }
-
-const SeizureFieldsetGroup = styled(FieldsetGroup)`
-  > div {
-    > .Field-Checkbox:not(:first-child) {
-      margin-top: 16px;
-    }
-  }
-`

@@ -86,7 +86,7 @@ export function getDuplicatedMissionActionFormValues(
   actionFormValues: MissionActionFormValues
 ): MissionActionFormValues {
   return {
-    ...omit(actionFormValues, ['id']),
+    ...omit(actionFormValues, ['id', 'isLocked', 'lastLockDatetimeUtc']),
     draftKey: generateMissionActionDraftKey()
   }
 }

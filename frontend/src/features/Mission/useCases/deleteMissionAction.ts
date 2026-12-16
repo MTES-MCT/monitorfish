@@ -6,6 +6,9 @@ import { validateMissionForms } from '@features/Mission/components/MissionForm/u
 import { EnvMissionAction } from '@features/Mission/envMissionAction.types'
 import { missionActionApi } from '@features/Mission/missionActionApi'
 import { monitorfishMissionApi } from '@features/Mission/monitorfishMissionApi'
+import { getMissionActionErrorMessage } from '@features/Mission/useCases/getMissionActionErrorMessage'
+import { addSideWindowErrorBanner } from '@features/SideWindow/useCases/addSideWindowErrorBanner'
+import { logSoftError } from '@utils/logSoftError'
 
 import { MissionAction } from '../missionAction.types'
 
@@ -36,7 +39,20 @@ export const deleteMissionAction =
       return nextActionsFormValues
     }
 
-    await dispatch(missionActionApi.endpoints.deleteMissionAction.initiate(deletedAction.id)).unwrap()
+    try {
+      await dispatch(missionActionApi.endpoints.deleteMissionAction.initiate(deletedAction.id)).unwrap()
+    } catch (err) {
+      logSoftError({
+        callback: () =>
+          dispatch(
+            addSideWindowErrorBanner(getMissionActionErrorMessage(err, "Nous n'avons pas pu supprimer l'action."))
+          ),
+        message: '`deleteMissionAction()` failed.',
+        originalError: err
+      })
+
+      return actionsFormValues
+    }
     initIsDraftDirty()
 
     const nextControlActionsWithGeometry = nextActionsFormValues

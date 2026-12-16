@@ -179,3 +179,6 @@ export const GEAR_CATEGORIES_WITHOUT_LAST_HAUL = [
   'Engin inconnu',
   "Pas d'engin"
 ]
+
+export const MISSION_WITH_LOCKED_ACTION_MESSAGE =
+  'La mission ne peut pas être supprimée, car elle comporte au moins un contrôle clôturé par l’unité.'

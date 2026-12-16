@@ -1,4 +1,5 @@
 import { useIsMissionEnded } from '@features/Mission/components/MissionForm/hooks/useIsMissionEnded'
+import { LockedIcon } from '@features/Mission/components/MissionForm/shared/LockedIcon'
 import { getMissionActionMissingFields } from '@features/Mission/components/MissionForm/utils/getMissionActionMissingFields'
 import { useMainAppDispatch } from '@hooks/useMainAppDispatch'
 import { Icon, THEME } from '@mtes-mct/monitor-ui'
@@ -13,6 +14,14 @@ export function CompletionStatusIcon({ missionAction }: MissingFieldsText) {
   const dispatch = useMainAppDispatch()
   const missingFields = getMissionActionMissingFields(missionAction, dispatch)
   const isMissionEnded = useIsMissionEnded()
+
+  if (missionAction.isLocked) {
+    return (
+      <Wrapper data-cy="action-locked">
+        <LockedIcon />
+      </Wrapper>
+    )
+  }
 
   if (missingFields.length === 0) {
     return (

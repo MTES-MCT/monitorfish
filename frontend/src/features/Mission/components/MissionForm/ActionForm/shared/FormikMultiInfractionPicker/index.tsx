@@ -1,4 +1,5 @@
 import { FrontendErrorBoundary } from '@components/FrontendErrorBoundary'
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { FrontendError } from '@libs/FrontendError'
 import { Accent, Button, Icon } from '@mtes-mct/monitor-ui'
 import { useFormikContext } from 'formik'
@@ -18,6 +19,7 @@ type FormikMultiInfractionPickerProps = Readonly<{
   label: string
 }>
 export function FormikMultiInfractionPicker({ addButtonLabel, label }: FormikMultiInfractionPickerProps) {
+  const isLocked = useIsActionLocked()
   const { errors, setFieldValue, values } = useFormikContext<MissionActionFormValues>()
 
   const [editedInfractionIndex, setEditedInfractionIndex] = useState<number | undefined>(undefined)
@@ -129,6 +131,7 @@ export function FormikMultiInfractionPicker({ addButtonLabel, label }: FormikMul
                         hasError={infractionsErrorsIds.includes(index)}
                         hasMultipleInfraction={infractions.length > 1}
                         index={index}
+                        isReadOnly={isLocked}
                         onDelete={remove}
                         onEdit={onEdit}
                       />
@@ -147,7 +150,7 @@ export function FormikMultiInfractionPicker({ addButtonLabel, label }: FormikMul
             })}
           </StyledRow>
         )}
-        {!isNewInfractionFormOpen && (
+        {!isLocked && !isNewInfractionFormOpen && (
           <>
             {infractions.length > 0 && <StyledFieldsetGroupSeparator />}
             <AddInfractionButton accent={Accent.SECONDARY} Icon={Icon.Plus} onClick={openNewInfractionForm}>

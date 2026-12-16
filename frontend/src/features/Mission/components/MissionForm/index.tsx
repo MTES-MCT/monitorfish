@@ -12,6 +12,7 @@ import {
   useUpdateMissionActionMutation
 } from '@features/Mission/missionActionApi'
 import { deleteMission } from '@features/Mission/useCases/deleteMission'
+import { hasLockedAction } from '@features/Mission/useCases/hasLockedAction'
 import { getMissionStatus } from '@features/Mission/utils'
 import { SideWindowMenuKey } from '@features/SideWindow/constants'
 import { addSideWindowBanner } from '@features/SideWindow/useCases/addSideWindowBanner'
@@ -35,6 +36,7 @@ import { AutoSaveTag } from './shared/AutoSaveTag'
 import { DeletionConfirmationDialog } from './shared/DeletionConfirmationDialog'
 import { DraftCancellationConfirmationDialog } from './shared/DraftCancellationConfirmationDialog'
 import { ExternalActionsDialog } from './shared/ExternalActionsDialog'
+import { MissionDeletionBlockedDialog } from './shared/MissionDeletionBlockedDialog'
 import { MissionStatusTag } from './shared/MissionStatusTag'
 import { missionFormActions } from './slice'
 import {
@@ -96,6 +98,7 @@ export function MissionForm() {
   const isSaving = useIsMissionSaving()
 
   const [isDeletionConfirmationDialogOpen, setIsDeletionConfirmationDialogOpen] = useState(false)
+  const [isMissionDeletionBlockedDialogOpen, setIsMissionDeletionBlockedDialogOpen] = useState(false)
   const [isExternalActionsDialogOpen, setIsExternalActionsDialogOpen] = useState(false)
   const [actionsSources, setActionsSources] = useState<Mission.MissionSource[]>([])
 
@@ -149,6 +152,12 @@ export function MissionForm() {
     }
 
     try {
+      if (await dispatch(hasLockedAction(missionId))) {
+        setIsMissionDeletionBlockedDialogOpen(true)
+
+        return
+      }
+
       const response = dispatch(monitorenvMissionApi.endpoints.canDeleteMission.initiate(missionId))
       const canDeleteMissionResponse = await response.unwrap()
       if (canDeleteMissionResponse.canDelete) {
@@ -320,6 +329,9 @@ export function MissionForm() {
       )}
       {isExternalActionsDialogOpen && (
         <ExternalActionsDialog onClose={() => setIsExternalActionsDialogOpen(false)} sources={actionsSources} />
+      )}
+      {isMissionDeletionBlockedDialogOpen && (
+        <MissionDeletionBlockedDialog onClose={() => setIsMissionDeletionBlockedDialogOpen(false)} />
       )}
       {hasEngagedControlUnit && <DisabledMissionBackground />}
     </>

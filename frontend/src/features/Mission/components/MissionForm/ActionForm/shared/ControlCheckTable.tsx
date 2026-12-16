@@ -1,4 +1,5 @@
 import { CONTROL_CHECK_AS_OPTIONS } from '@features/Mission/components/MissionForm/ActionForm/shared/constants'
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { Radio } from '@mtes-mct/monitor-ui'
 import { useFormikContext } from 'formik'
@@ -24,6 +25,7 @@ type ControlCheckTableProps = Readonly<{
   rows: ControlCheckRow[]
 }>
 export function ControlCheckTable({ isHeaderHidden = false, rows }: ControlCheckTableProps) {
+  const isLocked = useIsActionLocked()
   const { setFieldValue, values } = useFormikContext<MissionActionFormValues>()
 
   return (
@@ -58,6 +60,7 @@ export function ControlCheckTable({ isHeaderHidden = false, rows }: ControlCheck
                     labelPosition="left"
                     name={name}
                     onChange={() => setFieldValue(name, opt.value)}
+                    readOnly={isLocked}
                   >
                     {opt.label}
                   </Radio>

@@ -23,6 +23,7 @@ class UpdateMissionAction(
         val previousMissionAction = missionActionsRepository.findById(actionId)
 
         logger.info("Updating mission action $actionId")
+        previousMissionAction.verifyIsNotLocked()
         action.verify()
 
         // We store the `storedValue` of the enum and not the enum uppercase value

@@ -5,6 +5,8 @@ import fr.gouv.cnsp.monitorfish.config.Patchable
 import fr.gouv.cnsp.monitorfish.domain.EU_COUNTRY_CODES
 import fr.gouv.cnsp.monitorfish.domain.FRENCH_COUNTRY_CODES
 import fr.gouv.cnsp.monitorfish.domain.entities.control_unit.LegacyControlUnit
+import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendUsageErrorCode
+import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendUsageException
 import java.time.ZonedDateTime
 
 data class MissionAction(
@@ -122,6 +124,15 @@ data class MissionAction(
                 MissionActionType.LAND_CONTROL -> checkControlPort()
                 else -> {}
             }
+        }
+    }
+
+    fun verifyIsNotLocked() {
+        if (isLocked == true) {
+            throw BackendUsageException(
+                BackendUsageErrorCode.MISSION_ACTION_LOCKED,
+                "Mission action $id cannot be modified: it is locked by the control unit.",
+            )
         }
     }
 

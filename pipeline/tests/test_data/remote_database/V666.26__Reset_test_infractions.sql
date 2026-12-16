@@ -154,7 +154,14 @@ INSERT INTO infractions (
     (     30047, 'Reg test',   'Cat test', 'Infraction test'),
     (     30013, 'Reg test',   'Cat test', 'Infraction test'),
     (     27516, 'Reg test',   'Cat test', 'Infraction test'),
-    (     33916, 'Reg test',   'Cat test', 'Infraction test');
+    (     33916, 'Reg test',   'Cat test', 'Infraction test'),
+    (      5416, 'Reg test',   'Cat test', 'Infraction test'),
+    (      5418, 'Reg test',   'Cat test', 'Infraction test'),
+    (      4778, 'Reg test',   'Cat test', 'Infraction test'),
+    (      6159, 'Reg test',   'Cat test', 'Infraction test'),
+    (     40284, 'Reg test',   'Cat test', 'Infraction test'),
+    (     40291, 'Reg test',   'Cat test', 'Infraction test'),
+    (     40292, 'Reg test',   'Cat test', 'Infraction test');
 
 INSERT INTO public.threats (
      id,                                    name) VALUES

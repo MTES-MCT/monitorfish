@@ -55,6 +55,12 @@ def parse_dep(dep):
 
 
 def parse_far_catch(spe):
+    """
+    Parses a catch of a FISHING_OPERATION. In addition to the catch data, the
+    `catchType` (FA_CATCH_TYPE: ONBOARD, DISCARDED, KEPT_IN_NET...) is kept, as a
+    FISHING_OPERATION can declare discards as catches of type DISCARDED, in addition to
+    (or instead of) a dedicated DISCARD activity.
+    """
     catch_type = get_text(spe, "ram:TypeCode")
     return {
         **parse_spe(spe),

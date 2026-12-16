@@ -26,7 +26,6 @@ export function VesselGroupMapButton() {
         iconSize={25}
         isActive={rightMapBoxOpened === MapBox.VESSEL_GROUPS}
         onClick={toggleVesselGroupsMenu}
-        style={{ color: THEME.color.gainsboro }}
         title="Groupes de navires"
       />
       <VesselGroupMenuDialog />

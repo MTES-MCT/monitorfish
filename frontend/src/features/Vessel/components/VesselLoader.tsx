@@ -1,9 +1,11 @@
 import { addMainWindowBanner } from '@features/MainWindow/useCases/addMainWindowBanner'
+import { selectAreReplayedPositionsLoading } from '@features/PositionReplay/replayedPositionsQueries'
 import { useDisplayedVessels } from '@features/Vessel/hooks/useDisplayedVessels'
+import { VesselFeature } from '@features/Vessel/types/vessel'
 import { saveActiveVesselsAndDisplayLastPositions } from '@features/Vessel/useCases/saveActiveVesselsAndDisplayLastPositions'
 import { useMainAppDispatch } from '@hooks/useMainAppDispatch'
 import { useMainAppSelector } from '@hooks/useMainAppSelector'
-import { FulfillingBouncingCircleLoader, Level } from '@mtes-mct/monitor-ui'
+import { FulfillingBouncingCircleLoader, Level, THEME } from '@mtes-mct/monitor-ui'
 import { useEffect, useState } from 'react'
 import styled from 'styled-components'
 
@@ -14,6 +16,9 @@ export function VesselLoader() {
   const dispatch = useMainAppDispatch()
 
   const loadingPositions = useMainAppSelector(state => state.vessel.loadingPositions)
+  const areReplayedPositionsLoading = useMainAppSelector(selectAreReplayedPositionsLoading)
+  const selectedBaseLayer = useMainAppSelector(state => state.map.selectedBaseLayer)
+  const updateLoaderColor = VesselFeature.iconIsLight(selectedBaseLayer) ? THEME.color.white : THEME.color.charcoal
   const { data: vessels, error, isError, isFetching } = useDisplayedVessels()
 
   const [isAppLoaded, setIsAppLoaded] = useState(false)
@@ -53,21 +58,28 @@ export function VesselLoader() {
           <BigVessel />
         </FirstLoadWrapper>
       )}
-      {(isFetching || loadingPositions) && isAppLoaded && (
+      {(isFetching || !!loadingPositions || areReplayedPositionsLoading) && isAppLoaded && (
         <UpdateWrapper>
-          <FulfillingBouncingCircleLoader className="update-vessels" size={30} />
-          <VesselIcon />
+          <FulfillingBouncingCircleLoader className="update-vessels" color={updateLoaderColor} size={30} />
+          <VesselIcon $color={updateLoaderColor} />
         </UpdateWrapper>
       )}
     </>
   )
 }
 
-const VesselIcon = styled(VesselSVG)`
+const VesselIcon = styled(VesselSVG)<{
+  $color: string
+}>`
   position: absolute;
   top: 2px;
   left: 8px;
   width: 16px;
+
+  path {
+    fill: ${p => p.$color};
+    stroke: ${p => p.$color};
+  }
 `
 
 const BigVessel = styled(VesselSVG)`
@@ -83,6 +95,8 @@ const UpdateWrapper = styled(MapComponent)`
   width: 30px;
   align-self: center;
   flex-shrink: 0;
+  /* 16px with the gap of the top bar */
+  margin-right: 13px;
 `
 
 const FirstLoadWrapper = styled(MapComponent)`

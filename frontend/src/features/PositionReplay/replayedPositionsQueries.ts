@@ -1,7 +1,9 @@
 import { selectPositionsDateTime } from '@features/PositionReplay/selectors'
 import { selectAreAISVesselsFetched } from '@features/Vessel/hooks/useDisplayedAISVessels'
+import { VesselFeature } from '@features/Vessel/types/vessel'
 import { vesselApi } from '@features/Vessel/vesselApi'
 import { customDayjs } from '@mtes-mct/monitor-ui'
+import { createSelector } from '@reduxjs/toolkit'
 
 import type { MainRootState } from '@store'
 
@@ -19,6 +21,30 @@ function selectReplayedQueries(state: MainRootState) {
 
   return { ais, dateTime, vms }
 }
+
+/** `undefined` until the vessels of the replayed date are fetched. */
+const selectFetchedReplayedVessels = (state: MainRootState) => {
+  const vms = selectReplayedQueries(state)?.vms
+
+  return vms?.isSuccess ? vms.data : undefined
+}
+
+/**
+ * The vessel track is not a criterion: it goes further back in time than the replayed positions,
+ * so it may be displayed without any vessel at its end.
+ */
+export const selectIsSelectedVesselWithoutReplayedPosition = createSelector(
+  [selectFetchedReplayedVessels, (state: MainRootState) => state.vessel.selectedVesselIdentity],
+  (replayedVessels, selectedVesselIdentity): boolean => {
+    if (!replayedVessels || !selectedVesselIdentity) {
+      return false
+    }
+
+    const selectedVesselFeatureId = VesselFeature.getVesselFeatureId(selectedVesselIdentity)
+
+    return !replayedVessels.some(vessel => vessel.vesselFeatureId === selectedVesselFeatureId)
+  }
+)
 
 export const selectAreReplayedPositionsLoading = (state: MainRootState): boolean => {
   const queries = selectReplayedQueries(state)

@@ -56,7 +56,7 @@ function VesselsTracksLayer() {
 
   useEffect(() => {
     function showSelectedVesselTrack() {
-      if (selectedVessel && selectedVesselPositions?.length) {
+      if (selectedVessel && selectedVesselPositions) {
         const features = VESSEL_TRACK_VECTOR_SOURCE.getFeatures()
         const vesselCompositeIdentifier = getVesselCompositeIdentifier(selectedVessel)
         removeVesselTrackFeatures(features, VESSEL_TRACK_VECTOR_SOURCE, vesselCompositeIdentifier)
@@ -81,6 +81,10 @@ function VesselsTracksLayer() {
             animateToVesselCoordinates(lastPositionCoordinates as [number, number], vesselSidebarIsOpen)
             dispatch(resetAnimateToCoordinates())
           }
+        } else {
+          // Otherwise, the map would move once another track is displayed
+          dispatch(resetAnimateToExtent())
+          dispatch(resetAnimateToCoordinates())
         }
       }
     }

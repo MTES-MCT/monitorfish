@@ -39,7 +39,7 @@ export function LiveVesselConfirmationDialog() {
           Rester en mode rejeu
         </Button>
         <Button onClick={() => dispatch(quitPositionReplayAndShowVessel(vesselIdentity))}>
-          Quitter le rejeu et afficher le navire en direct
+          Quitter le rejeu et afficher le navire en temps réel
         </Button>
       </Dialog.Action>
     </Dialog>

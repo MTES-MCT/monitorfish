@@ -1,5 +1,4 @@
 import {
-  selectAreReplayedPositionsLoading,
   selectHaveReplayedPositionsFailed,
   selectReplayedPositionsErrorMessage
 } from '@features/PositionReplay/replayedPositionsQueries'
@@ -13,12 +12,6 @@ type ReplayedPositionsErrorBannerProps = Readonly<{
   dateTime: string
   top: number
 }>
-export function ReplayedPositionsLoading() {
-  const areLoading = useMainAppSelector(selectAreReplayedPositionsLoading)
-
-  return areLoading ? <Loading>Chargement des positions…</Loading> : null
-}
-
 export function ReplayedPositionsErrorBanner({ dateTime, top }: ReplayedPositionsErrorBannerProps) {
   const dispatch = useMainAppDispatch()
   const errorMessage = useMainAppSelector(selectReplayedPositionsErrorMessage)
@@ -43,11 +36,6 @@ export function ReplayedPositionsErrorBanner({ dateTime, top }: ReplayedPosition
     </Banner>
   )
 }
-
-const Loading = styled.p`
-  color: ${p => p.theme.color.gunMetal};
-  font-size: 11px;
-`
 
 const Message = styled.span`
   align-items: center;

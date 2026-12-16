@@ -1,4 +1,5 @@
 import { selectDisplayedHealthcheckTextWarning } from '@features/Healthcheck/selectors'
+import { NoReplayedPositionBanner } from '@features/PositionReplay/components/NoReplayedPositionBanner'
 import { DataKind, selectIsDataAvailable } from '@features/PositionReplay/replayableData'
 import { VesselSidebarTab } from '@features/Vessel/types/vessel'
 import { useMainAppDispatch } from '@hooks/useMainAppDispatch'
@@ -54,6 +55,7 @@ export function Body() {
       {isSuperUser && selectedVessel && areBeaconMalfunctionsAvailable && (
         <BeaconMalfunctionWarning selectedVessel={selectedVessel} />
       )}
+      <NoReplayedPositionBanner />
       <Wrapper $hasHealthcheckTextWarning={!!healthcheckTextWarning.length}>
         {selectedVesselSidebarTab === VesselSidebarTab.SUMMARY && <VesselSummary />}
         {selectedVesselSidebarTab === VesselSidebarTab.IDENTITY && <VesselIdentity />}

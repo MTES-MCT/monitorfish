@@ -12,6 +12,7 @@ import { SelectedVesselGroups } from '@features/VesselGroup/components/SelectedV
 import { useMainAppDispatch } from '@hooks/useMainAppDispatch'
 import { useMainAppSelector } from '@hooks/useMainAppSelector'
 import { FingerprintLoader, getCoordinates, THEME } from '@mtes-mct/monitor-ui'
+import { isNumeric } from '@utils/isNumeric'
 import { useEffect, useMemo } from 'react'
 import styled from 'styled-components'
 import * as timeago from 'timeago.js'
@@ -54,7 +55,7 @@ export function VesselSummary() {
   )
 
   const coordinates =
-    !Number.isNaN(lastPosition.latitude) && !Number.isNaN(lastPosition.longitude)
+    isNumeric(lastPosition.latitude) && isNumeric(lastPosition.longitude)
       ? getCoordinates([lastPosition.longitude, lastPosition.latitude], WSG84_PROJECTION, coordinatesFormat)
       : undefined
 
@@ -78,12 +79,10 @@ export function VesselSummary() {
         </LatLon>
         <Course>
           <FieldName>Route</FieldName>
-          <FieldValue>
-            {!Number.isNaN(lastPosition.course) ? <>{lastPosition.course}°</> : <NoValue>-</NoValue>}
-          </FieldValue>
+          <FieldValue>{isNumeric(lastPosition.course) ? <>{lastPosition.course}°</> : <NoValue>-</NoValue>}</FieldValue>
           <FieldName>Vitesse</FieldName>
           <FieldValue>
-            {!Number.isNaN(lastPosition.speed) ? <>{lastPosition.speed} Nds</> : <NoValue>-</NoValue>}
+            {isNumeric(lastPosition.speed) ? <>{lastPosition.speed} Nds</> : <NoValue>-</NoValue>}
           </FieldValue>
         </Course>
         <Position>

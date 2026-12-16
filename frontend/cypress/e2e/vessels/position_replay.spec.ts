@@ -81,7 +81,7 @@ context('Position replay', () => {
       const aigleCalmeFeature = features.find(feature => feature.getId() === AIGLE_CALME)
       expect(aigleCalmeFeature?.get('isFiltered')).to.equal(1)
     })
-    cy.getDataCy('position-replay-banner').contains('Vous êtes en mode rejeu des positions de navires.')
+    cy.getDataCy('position-replay-banner').contains('Les heures sont en UTC.')
     cy.get('[title="Avancer de 1j"]').should('not.be.disabled')
 
     /**
@@ -116,6 +116,9 @@ context('Position replay', () => {
     cy.contains('1 signal toutes les 60 minutes').should('be.visible')
     cy.contains("En mode rejeu, la note de risque n'est pas calculée.").should('be.visible')
     cy.contains('En mode rejeu, les groupes du navire ne sont pas affichés.').should('be.visible')
+    cy.getDataCy('no-replayed-position-banner').should('not.exist')
+    cy.getDataCy('vessel-menu-fishing').click()
+    cy.contains('En mode rejeu, les segments de flotte ne sont pas calculés.').should('be.visible')
 
     /**
      * The current positions Should be displayed again when quitting
@@ -132,6 +135,49 @@ context('Position replay', () => {
     cy.getFeaturesFromLayer('VESSELS_POINTS').should(features => {
       const featureIds = features.map(feature => feature.getId())
       expect(featureIds).not.to.include(AIGLE_CALME)
+    })
+  })
+
+  it('A closable banner Should be displayed in the sidebar When the vessel has no position at the replayed date', () => {
+    const replayedAt = customDayjs().utc().subtract(5, 'day').startOf('minute')
+    cy.intercept('GET', '/bff/v1/vessels/replay*').as('getReplayedVessels')
+    cy.visit(`/?replay=${replayedAt.toISOString()}#@-503013.39,6029552.02,9.00`)
+    cy.wait('@getReplayedVessels')
+
+    // When
+    openVesselBySearch('AIGLE CRYPT')
+
+    // Then its track is displayed, as it goes further back in time than the replayed positions
+    cy.getDataCy('no-replayed-position-banner')
+      .should('be.visible')
+      .contains(
+        `Aucune position VMS/AIS pour ce navire le ${replayedAt.format('DD/MM/YYYY')} à ${replayedAt.format('HH[h]mm')} UTC.`
+      )
+    cy.getFeaturesFromLayer('VESSEL_TRACK').should(features => {
+      expect(features.length).to.be.greaterThan(0)
+    })
+
+    // When
+    cy.getDataCy('no-replayed-position-banner').parents('.Component-Banner').find('.banner-button button').click()
+
+    // Then
+    cy.getDataCy('no-replayed-position-banner').should('not.exist')
+
+    // When a date without any position in its 12 hours track is replayed
+    cy.clickButton('Reculer de 1j')
+
+    // Then
+    cy.getDataCy('no-replayed-position-banner').should('be.visible')
+    cy.getFeaturesFromLayer('VESSEL_TRACK').should(features => {
+      expect(features.length).to.equal(0)
+    })
+
+    // When the previous date is replayed from the cache
+    cy.clickButton('Avancer de 1j')
+
+    // Then
+    cy.getFeaturesFromLayer('VESSEL_TRACK').should(features => {
+      expect(features.length).to.be.greaterThan(0)
     })
   })
 
@@ -197,6 +243,8 @@ context('Position replay', () => {
     // Then
     cy.contains(DISABLED_TITLE, 'Afficher la note de risque des navires').should('be.visible')
     cy.contains(DISABLED_TITLE, 'Afficher les positions estimées des navires').should('be.visible')
+    cy.contains('la piste affichée par défaut couvre les 12 heures').should('be.visible')
+    cy.get('.Field-Select .rs-picker-disabled').should('exist')
     // A display preference, not a data: it is still available
     cy.contains('les navires non sélectionnés').parent().parent().should('not.have.attr', 'title')
 
@@ -207,7 +255,7 @@ context('Position replay', () => {
     cy.contains(DISABLED_TITLE, 'les navires hors des groupes affichés').should('be.visible')
 
     cy.clickButton('Missions et contrôles')
-    cy.get('[title="Afficher les missions (indisponible en mode rejeu des positions)"]').should('be.disabled')
+    cy.get(`[title="En mode rejeu, l'affichage des missions n'est pas possible."]`).should('be.disabled')
 
     // When
     cy.clickButton('Quitter le mode rejeu')
@@ -230,7 +278,7 @@ context('Position replay', () => {
 
     // Then
     cy.contains('Pas de signalement en mode rejeu').should('be.visible')
-    cy.get('[title="Afficher les signalements (indisponible en mode rejeu des positions)"]').should('be.disabled')
+    cy.get(`[title="En mode rejeu, l'affichage des signalements n'est pas possible."]`).should('be.disabled')
     cy.get('[title="Définir une zone de filtre sur la carte (indisponible en mode rejeu des positions)"]').should(
       'be.disabled'
     )

@@ -1,7 +1,6 @@
 package fr.gouv.cnsp.monitorfish.domain.use_cases.vessel
 
 import fr.gouv.cnsp.monitorfish.config.UseCase
-import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookCatchType
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.messages.DIS
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.messages.FAR
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DiscardReason
@@ -39,7 +38,6 @@ class GetSpeciesControlPrefillFromLogbook(
                 .flatMap { it.catches }
 
         val farBySpeciesAndPresentation = mutableMapOf<Pair<String, String?>, FarData>()
-        // Only the catches kept onboard are declared catches: discards declared in a FAR are handled below.
         farCatches
             .filter { it.isOnboard }
             .forEach { catch ->
@@ -57,15 +55,14 @@ class GetSpeciesControlPrefillFromLogbook(
                 }
             }
 
-        // From DIS messages: one discard entry per (species, DiscardReason), where DiscardReason is DIM when the
-        // catch presentation is "DIM", otherwise DIS.
+        // From DIS and FAR messages: one discard entry per (species, DiscardReason). In DIS messages, DiscardReason is
+        // DIM when the catch presentation is "DIM", otherwise DIS.
         data class DisData(
             var rejectedWeight: Double,
             val faoZones: MutableSet<String>,
         )
 
         val disBySpeciesAndReason = mutableMapOf<Pair<String, DiscardReason>, DisData>()
-        // Discards are declared either in DIS messages or in FAR messages (catches of type DISCARDED or DEMINIMIS).
         val disCatches =
             messages
                 .filter { it.messageType == "DIS" }
@@ -76,11 +73,7 @@ class GetSpeciesControlPrefillFromLogbook(
                 }
         val farDiscardCatches =
             farCatches.mapNotNull { catch ->
-                when (catch.catchType) {
-                    LogbookCatchType.DISCARDED -> catch to DiscardReason.DIS
-                    LogbookCatchType.DEMINIMIS -> catch to DiscardReason.DIM
-                    else -> null
-                }
+                catch.catchType?.discardReason?.let { discardReason -> catch to discardReason }
             }
         (disCatches + farDiscardCatches)
             .forEach { (catch, discardReason) ->
@@ -90,7 +83,6 @@ class GetSpeciesControlPrefillFromLogbook(
                 catch.faoZone?.let { data.faoZones.add(it) }
             }
 
-        // Catch entries from FAR
         val catches =
             farBySpeciesAndPresentation.map { (key, farData) ->
                 val (species, presentation) = key
@@ -101,7 +93,6 @@ class GetSpeciesControlPrefillFromLogbook(
                 }
             }
 
-        // Discard entries from DIS.
         val discards =
             disBySpeciesAndReason.map { (key, disData) ->
                 val (species, reason) = key

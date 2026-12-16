@@ -1,19 +1,18 @@
 package fr.gouv.cnsp.monitorfish.domain.entities.logbook
 
-/**
- * Type of a catch declared in a FAR (`FA_CATCH_TYPE`).
- *
- * When the `catchType` attribute is omitted in a catch, it is assumed to be `ONBOARD`.
- */
-enum class LogbookCatchType {
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DiscardReason
+
+enum class LogbookCatchType(
+    val discardReason: DiscardReason? = null,
+) {
     ONBOARD,
     ALLOCATED_TO_QUOTA,
     SAMPLE,
     KEPT_IN_NET,
     TAKEN_ONBOARD,
     RELEASED,
-    DISCARDED,
-    DEMINIMIS,
+    DISCARDED(DiscardReason.DIS),
+    DEMINIMIS(DiscardReason.DIM),
     UNLOADED,
     LOADED,
     BY_CATCH,

@@ -10,12 +10,10 @@ import { CatchMessageZone } from '../common/CatchMessageZone'
 import { SpecyCatch } from '../common/SpecyCatch'
 
 export function Haul({ hasManyHauls, haul, haulNumber }) {
-  // Catches are displayed in a separated group of rows for each `catchType`
   const catchGroups = (haul?.catches ? groupCatchesByCatchType(haul.catches) : []).map(([catchType, catches]) => ({
     catchesWithProperties: buildCatchArray(catches),
     catchType
   }))
-  // The group titles are only needed when the haul declares something else than catches onboard
   const hasOnlyOnboardCatches = catchGroups.every(({ catchType }) => catchType === Logbook.CatchType.ONBOARD)
 
   return (

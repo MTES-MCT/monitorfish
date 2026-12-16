@@ -6,6 +6,7 @@ import {
   buildCatchArray,
   getCPSNumberOfDistinctSpecies,
   getDEPMessage,
+  getDiscardedCatches,
   getDISMessages,
   getDISSpeciesInsightRecord,
   getFARMessages,
@@ -106,14 +107,13 @@ describe('Logbook/utils.ts', () => {
     const disMessages = getDISMessages(dummyLogbookMessages)
 
     // When
-    const weight = getTotalDISWeight(disMessages)
+    const weight = getTotalDISWeight(getDiscardedCatches(disMessages, []))
 
     // Then
     expect(weight).toEqual(0)
   })
 
   it('FAR discarded catches Should be counted as discards and not as catches', () => {
-    // Given a FAR with an onboard catch (explicit and implicit) and a discarded catch
     const farMessage = {
       acknowledgment: { isSuccess: true },
       isCorrectedByNewerMessage: false,
@@ -125,6 +125,7 @@ describe('Logbook/utils.ts', () => {
               { catchType: 'ONBOARD', species: 'HOM', weight: 100 },
               { species: 'HOM', weight: 50 },
               { catchType: 'DISCARDED', species: 'SCL', weight: 35 },
+              { catchType: 'DEMINIMIS', species: 'SOL', weight: 5 },
               { catchType: 'RELEASED', species: 'RJU', weight: 10 }
             ]
           }
@@ -133,11 +134,12 @@ describe('Logbook/utils.ts', () => {
       messageType: 'FAR'
     } as unknown as Logbook.FarMessage
 
-    // Then
+    const discardedCatches = getDiscardedCatches([], [farMessage])
+
     expect(getTotalFARWeight([farMessage])).toEqual(150)
-    expect(getTotalDISWeight([], [farMessage])).toEqual(35)
+    expect(getTotalDISWeight(discardedCatches)).toEqual(40)
     expect(Object.keys(getFARSpeciesInsightRecord([farMessage], 150) ?? {})).toEqual(['HOM'])
-    expect(Object.keys(getDISSpeciesInsightRecord([], 35, [farMessage]) ?? {})).toEqual(['SCL'])
+    expect(Object.keys(getDISSpeciesInsightRecord(discardedCatches, 40) ?? {})).toEqual(['SCL', 'SOL'])
     expect(getFARMessagesWithDiscards([farMessage])).toHaveLength(1)
   })
 

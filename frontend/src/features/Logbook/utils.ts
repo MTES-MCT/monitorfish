@@ -88,36 +88,41 @@ export function buildProtectedCatchArray(catches: Logbook.ProtectedSpeciesCatch[
     .sort((catchA, catchB) => catchB.weight - catchA.weight)
 }
 
-/** A catch without `catchType` is assumed to be `ONBOARD`. */
-export const isOnboardCatch = (logbookCatch: Logbook.Catch): boolean =>
-  !logbookCatch.catchType || logbookCatch.catchType === Logbook.CatchType.ONBOARD
+const DISCARD_CATCH_TYPES = [Logbook.CatchType.DISCARDED, Logbook.CatchType.DEMINIMIS]
+
+const getCatchType = (logbookCatch: Logbook.Catch): Logbook.CatchType =>
+  logbookCatch.catchType ?? Logbook.CatchType.ONBOARD
+
+const isOnboardCatch = (logbookCatch: Logbook.Catch): boolean =>
+  getCatchType(logbookCatch) === Logbook.CatchType.ONBOARD
 
 const isDiscardedCatch = (logbookCatch: Logbook.Catch): boolean =>
-  logbookCatch.catchType === Logbook.CatchType.DISCARDED
+  DISCARD_CATCH_TYPES.includes(getCatchType(logbookCatch))
 
-/**
- * Group the catches by `catchType`, following the order of the `CatchType` enum (`ONBOARD` first).
- * A catch without `catchType` is assumed to be `ONBOARD`.
- */
 export function groupCatchesByCatchType(catches: Logbook.Catch[]): Array<[Logbook.CatchType, Logbook.Catch[]]> {
   return Object.values(Logbook.CatchType)
     .map((catchType): [Logbook.CatchType, Logbook.Catch[]] => [
       catchType,
-      catches.filter(aCatch => (aCatch.catchType ?? Logbook.CatchType.ONBOARD) === catchType)
+      catches.filter(aCatch => getCatchType(aCatch) === catchType)
     ])
     .filter(([, catchesOfType]) => catchesOfType.length > 0)
 }
 
-/** Valid FAR messages containing at least one catch of type `DISCARDED`. */
 export const getFARMessagesWithDiscards = (farMessages: Logbook.FarMessage[]): Logbook.FarMessage[] =>
   farMessages.filter(
     message => isValidMessage()(message) && message.message.hauls.some(haul => haul.catches.some(isDiscardedCatch))
   )
 
-function getFARDiscardedCatches(farMessages: Logbook.FarMessage[]): Logbook.Catch[] {
-  return farMessages
+export function getDiscardedCatches(
+  disMessages: Logbook.DisMessage[],
+  farMessages: Logbook.FarMessage[]
+): Logbook.Catch[] {
+  const disCatches = disMessages.filter(isValidMessage()).flatMap(message => message.message.catches)
+  const farDiscardedCatches = farMessages
     .filter(isValidMessage())
     .flatMap(message => message.message.hauls.flatMap(haul => haul.catches.filter(isDiscardedCatch)))
+
+  return [...disCatches, ...farDiscardedCatches]
 }
 
 export const getDEPMessage = (logbookMessages: Logbook.Message[]): Logbook.DepMessage | undefined =>
@@ -175,26 +180,9 @@ function isValidMessage() {
 }
 
 /**
- * Notes :
- * - The DIS message weight are LIVE, so we must NOT apply the conversion factor
- * - Only uncorrected and undeleted messages are taken
- * - Discards are declared either in DIS messages or in FAR messages (catches of type `DISCARDED`)
+ * The DIS and FAR messages weight are LIVE, so we must NOT apply the conversion factor
  */
-export const getTotalDISWeight = (
-  logbookMessages: Logbook.DisMessage[],
-  farMessages: Logbook.FarMessage[] = []
-): number => {
-  const weight = logbookMessages
-    .filter(isValidMessage())
-    .reduce((accumulator, logbookMessage) => {
-      const sumOfCatches = getSumOfCatches(logbookMessage.message.catches, false)
-
-      return accumulator + sumOfCatches
-    }, 0)
-    .toFixed(1)
-
-  return parseFloat((parseFloat(weight) + getSumOfCatches(getFARDiscardedCatches(farMessages), false)).toFixed(1))
-}
+export const getTotalDISWeight = (discardedCatches: Logbook.Catch[]): number => getSumOfCatches(discardedCatches, false)
 
 /**
  * Notes :
@@ -220,7 +208,6 @@ export const areAllMessagesNotAcknowledged = (logbookMessages: Logbook.Message[]
  * - The FAR message weight are LIVE, so we must NOT apply the conversion factor
  * - Only uncorrected and undeleted messages are taken
  * - A FAR message contain an array of `Haul` which then contains an array of `Catch`
- * - Only the catches onboard are taken (discards are counted in the DIS summary)
  */
 export const getTotalFARWeight = (logbookMessages: Logbook.FarMessage[]): number => {
   if (!logbookMessages.length) {
@@ -390,19 +377,12 @@ export const getFARSpeciesInsightRecord = (
 }
 
 export const getDISSpeciesInsightRecord = (
-  messages: Logbook.DisMessage[],
-  totalWeight: number,
-  farMessages: Logbook.FarMessage[] = []
+  discardedCatches: Logbook.Catch[],
+  totalWeight: number
 ): SpeciesToSpeciesInsight | undefined => {
   const speciesToWeightObject: SpeciesToSpeciesInsight = {}
 
-  messages.filter(isValidMessage()).forEach(message => {
-    message.message.catches.forEach(speciesCatch => {
-      setSpeciesToWeightObject(speciesToWeightObject, speciesCatch, totalWeight, false)
-    })
-  })
-
-  getFARDiscardedCatches(farMessages).forEach(speciesCatch => {
+  discardedCatches.forEach(speciesCatch => {
     setSpeciesToWeightObject(speciesToWeightObject, speciesCatch, totalWeight, false)
   })
 

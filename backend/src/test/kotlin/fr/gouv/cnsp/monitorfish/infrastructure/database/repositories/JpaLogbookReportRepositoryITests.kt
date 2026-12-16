@@ -112,7 +112,6 @@ class JpaLogbookReportRepositoryITests : AbstractDBTests() {
         val far = messages.single { it.messageType == "FAR" }.message as FAR
         val catches = far.hauls.single().catches
         assertThat(catches).hasSize(6)
-        // `catchType` omitted: assumed to be ONBOARD
         val omittedCatchType = catches.single { it.species == "ANF" }
         assertThat(omittedCatchType.catchType).isNull()
         assertThat(omittedCatchType.isOnboard).isTrue()

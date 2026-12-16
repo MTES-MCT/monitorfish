@@ -288,15 +288,13 @@ context('Vessel sidebar logbook tab', () => {
     cy.get('*[data-cy^="vessel-menu-fishing"]').click({ timeout: 10000 })
     cy.get('*[data-cy^="vessel-menu-fishing"]', { timeout: 10000 }).should('be.visible')
 
-    // Summary: only the catches onboard (ONBOARD or `catchType` omitted) are counted as catches
     cy.get('*[data-cy="vessel-fishing-resume-title"]').contains('1 message - 1533 kg pêchés au total')
-    // Summary: discards = DIS message (BIB 40 kg) + FAR catches of type DISCARDED (HOM 175 kg)
-    cy.get('*[data-cy="vessel-fishing-resume-title"]').contains('2 messages - 215 kg rejetés au total')
+    // Summary: discards = DIS message (BIB 40 kg) + FAR catches DISCARDED (HOM 175 kg) and DEMINIMIS (SCL 35 kg)
+    cy.get('*[data-cy="vessel-fishing-resume-title"]').contains('2 messages - 250 kg rejetés au total')
 
-    cy.get('*[data-cy="vessel-fishing-resume-title"]').contains('215 kg rejetés au total').click()
-    cy.get('*[data-cy="vessel-fishing-resume-title"]').parents('li').contains('HOM')
+    cy.get('*[data-cy="vessel-fishing-resume-title"]').contains('250 kg rejetés au total').click()
+    cy.get('*[data-cy="vessel-fishing-resume-title"]').parents('li').should('contain', 'HOM').and('contain', 'SCL')
 
-    // Detailed view: one group of rows per catchType
     cy.get('*[data-cy^="vessel-fishing-see-all"]').click({ timeout: 10000 })
 
     cy.getDataCy('logbook-catch-type-ONBOARD').contains('Captures à bord')
@@ -304,7 +302,6 @@ context('Vessel sidebar logbook tab', () => {
     cy.getDataCy('logbook-catch-type-DEMINIMIS').contains('Rejets de minimis (DIM)')
     cy.getDataCy('logbook-catch-type-RELEASED').contains('Captures relâchées')
 
-    // Each catch is displayed in the group of its own catchType
     cy.getDataCy('logbook-catch-type-ONBOARD')
       .parent()
       .should('contain', 'ANF')

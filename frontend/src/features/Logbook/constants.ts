@@ -285,7 +285,6 @@ export const LogbookSoftwareLabel: Record<LogbookSoftware, string> = {
   [LogbookSoftware.NONE]: 'Inconnu'
 }
 
-/** Display order and label of each FAR catch type. */
 export const CATCH_TYPE_LABELS: Record<Logbook.CatchType, string> = {
   [Logbook.CatchType.ONBOARD]: 'Captures à bord',
   [Logbook.CatchType.ALLOCATED_TO_QUOTA]: 'Captures imputées sur quota',

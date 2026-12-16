@@ -1,7 +1,7 @@
 -- Logbook of COURANT MAIN PROFESSEUR (ABC000042310) with a FAR declaring catches of several `catchType`
 -- (ONBOARD, omitted = ONBOARD, DISCARDED, DEMINIMIS, RELEASED) and a DIS, to check:
 -- - the detailed view: catches are displayed in a separated group of rows for each `catchType`,
--- - the summary view: the discards are the DIS catches + the FAR catches of type DISCARDED.
+-- - the summary view: the discards are the DIS catches + the FAR catches of type DISCARDED or DEMINIMIS.
 
 INSERT INTO trips_snapshot (cfr, trip_number, start_datetime_utc, end_datetime_utc, first_operation_datetime_utc, last_operation_datetime_utc)
 VALUES ('ABC000042310', '20261210', NOW() AT TIME ZONE 'UTC' - INTERVAL '30 hours', NOW() AT TIME ZONE 'UTC' - INTERVAL '2 hours',
@@ -29,7 +29,6 @@ VALUES ('CATCHTYPEFAR1', '20261210', 'OOF', NOW() AT TIME ZONE 'UTC' - INTERVAL 
                 'longitude', -3.951,
                 'farDatetimeUtc', to_char(NOW() AT TIME ZONE 'UTC' - INTERVAL '6 hours', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
                 'catches', jsonb_build_array(
-                    -- `catchType` omitted: assumed to be ONBOARD
                     jsonb_build_object('species', 'ANF', 'weight', 862.0, 'faoZone', '27.7.e', 'presentation', 'GUT', 'conversionFactor', 1.0),
                     jsonb_build_object('species', 'RJU', 'weight', 411.0, 'faoZone', '27.7.e', 'presentation', 'WHL', 'conversionFactor', 1.0, 'catchType', 'ONBOARD'),
                     jsonb_build_object('species', 'SYC', 'weight', 260.0, 'faoZone', '27.7.e', 'presentation', 'WHL', 'conversionFactor', 1.0, 'catchType', 'ONBOARD'),

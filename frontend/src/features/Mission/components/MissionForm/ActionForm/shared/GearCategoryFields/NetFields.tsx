@@ -22,7 +22,7 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           isErrorMessageHidden
           isRequired={!!gear?.isMeshRequiredForSegment}
           label="Maillage déclaré"
-          name={`gearOnboard[${index}].control.declaredMesh`}
+          name={`gearOnboard[${index}].control.declaredMeshMm`}
           unit="mm"
         />
         <FormikNumberInput
@@ -30,22 +30,22 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Maillage mesuré"
-          name={`gearOnboard[${index}].control.controlledMesh`}
+          name={`gearOnboard[${index}].control.controlledMeshMm`}
           unit="mm"
         />
         <FormikNumberInput
           isErrorMessageHidden
           label="Longueur déclarée"
-          name={`gearOnboard[${index}].control.declaredLength`}
-          unit="mm"
+          name={`gearOnboard[${index}].control.declaredLengthM`}
+          unit="m"
         />
         <FormikNumberInput
           disabled={!gearOnboard.gearWasControlled}
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Longueur mesurée"
-          name={`gearOnboard[${index}].control.controlledLength`}
-          unit="mm"
+          name={`gearOnboard[${index}].control.controlledLengthM`}
+          unit="m"
         />
       </StyledFieldGroup>
       {getGearControlError(typedError, index, 'control.declaredMesh') && (
@@ -64,16 +64,16 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
         <FormikNumberInput
           isErrorMessageHidden
           label="Hauteur de chute decl."
-          name={`gearOnboard[${index}].control.declaredDropHeight`}
-          unit="mm"
+          name={`gearOnboard[${index}].control.declaredDropHeightM`}
+          unit="m"
         />
         <FormikNumberInput
           disabled={!gearOnboard.gearWasControlled}
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Hauteur de chute mes."
-          name={`gearOnboard[${index}].control.controlledDropHeight`}
-          unit="mm"
+          name={`gearOnboard[${index}].control.controlledDropHeightM`}
+          unit="m"
         />
       </StyledFieldGroup>
       {getGearControlError(typedError, index, 'control.declaredDropHeight') && (

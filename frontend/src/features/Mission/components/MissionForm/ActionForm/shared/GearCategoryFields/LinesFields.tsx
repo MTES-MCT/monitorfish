@@ -19,22 +19,22 @@ export function LinesFields({ gearOnboard, index, typedError }: LinesFieldsProps
         <FormikNumberInput
           isErrorMessageHidden
           label="Longueur déclarée"
-          name={`gearOnboard[${index}].control.declaredLength`}
-          unit="mm"
+          name={`gearOnboard[${index}].control.declaredLengthM`}
+          unit="m"
         />
         <FormikNumberInput
           disabled={!gearOnboard.gearWasControlled}
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Longueur mesurée"
-          name={`gearOnboard[${index}].control.controlledLength`}
-          unit="mm"
+          name={`gearOnboard[${index}].control.controlledLengthM`}
+          unit="m"
         />
         <FormikNumberInput
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Nombre d'hameçons"
-          name={`gearOnboard[${index}].control.hooksCount`}
+          name={`gearOnboard[${index}].control.declaredHooksCount`}
         />
       </StyledFieldGroup>
       {getGearControlError(typedError, index, 'control.declaredLength') && (

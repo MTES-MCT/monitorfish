@@ -19,14 +19,14 @@ export function TrapsFields({ gearOnboard, index, typedError }: TrapsFieldsProps
         <FormikNumberInput
           isErrorMessageHidden
           label="Nb de casiers déclarés"
-          name={`gearOnboard[${index}].control.declaredTraps`}
+          name={`gearOnboard[${index}].control.declaredTrapsCount`}
         />
         <FormikNumberInput
           disabled={!gearOnboard.gearWasControlled}
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Nb de casiers contrôlés"
-          name={`gearOnboard[${index}].control.controlledTraps`}
+          name={`gearOnboard[${index}].control.controlledTrapsCount`}
         />
       </StyledFieldGroup>
       {getGearControlError(typedError, index, 'control.declaredTraps') && (

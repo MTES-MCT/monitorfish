@@ -44,7 +44,7 @@ export function MeshFields({ basePath = 'control', gear, gearOnboard, index, lab
           isErrorMessageHidden
           isRequired={!!gear?.isMeshRequiredForSegment}
           label="Maillage déclaré"
-          name={fieldName('declaredMesh')}
+          name={fieldName('declaredMeshMm')}
           unit="mm"
         />
         <FormikNumberInput
@@ -52,13 +52,13 @@ export function MeshFields({ basePath = 'control', gear, gearOnboard, index, lab
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Maillage mesuré"
-          name={fieldName('controlledMesh')}
+          name={fieldName('controlledMeshMm')}
           unit="mm"
         />
         <FormikNumberInput
           isErrorMessageHidden
           label="Maillage déclaré PMC"
-          name={fieldName('declaredMeshSMP')}
+          name={fieldName('declaredMeshSMPMm')}
           unit="mm"
         />
         <FormikNumberInput
@@ -66,7 +66,7 @@ export function MeshFields({ basePath = 'control', gear, gearOnboard, index, lab
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Maillage mesuré PMC"
-          name={fieldName('controlledMeshSMP')}
+          name={fieldName('controlledMeshSMPMm')}
           unit="mm"
         />
       </StyledFieldGroup>
@@ -82,7 +82,7 @@ export function MeshFields({ basePath = 'control', gear, gearOnboard, index, lab
             isErrorMessageHidden
             isUndefinedWhenDisabled
             label="Epaisseur moy. de fil"
-            name={fieldName('averageWireThickness')}
+            name={fieldName('declaredAverageWireThicknessMm')}
             unit="mm"
           />
           <FormikSelect
@@ -90,7 +90,7 @@ export function MeshFields({ basePath = 'control', gear, gearOnboard, index, lab
             isErrorMessageHidden
             isUndefinedWhenDisabled
             label="Type de fil"
-            name={fieldName('wireType')}
+            name={fieldName('declaredWireType')}
             options={WIRE_TYPE_OPTIONS}
           />
         </StyledFieldGroup>

@@ -20,26 +20,30 @@ export function DredgesFields({ gearOnboard, index, typedError }: DredgesFieldsP
           // isRequired={!!gear?.isMeshRequiredForSegment} TODO: check if this should be set, also check where the previous mesh fieds map
           isErrorMessageHidden
           label="Diamètre anneaux decl."
-          name={`gearOnboard[${index}].control.declaredRingsDiameter`}
+          name={`gearOnboard[${index}].control.declaredRingsDiameterMm`}
+          unit="mm"
         />
         <FormikNumberInput
           disabled={!gearOnboard.gearWasControlled}
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Diamètre anneaux mes."
-          name={`gearOnboard[${index}].control.controlledRingsDiameter`}
+          name={`gearOnboard[${index}].control.controlledRingsDiameterMm`}
+          unit="mm"
         />
         <FormikNumberInput
           isErrorMessageHidden
           label="Écartement dents decl."
-          name={`gearOnboard[${index}].control.declaredTeethSpacing`}
+          name={`gearOnboard[${index}].control.declaredTeethSpacingCm`}
+          unit="cm"
         />
         <FormikNumberInput
           disabled={!gearOnboard.gearWasControlled}
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Écartement dents mes."
-          name={`gearOnboard[${index}].control.controlledTeethSpacing`}
+          name={`gearOnboard[${index}].control.controlledTeethSpacingCm`}
+          unit="cm"
         />
       </StyledFieldGroup>
       {getGearControlError(typedError, index, 'control.declaredRingsDiameter') && (
@@ -54,6 +58,16 @@ export function DredgesFields({ gearOnboard, index, typedError }: DredgesFieldsP
       {getGearControlError(typedError, index, 'control.controlledTeethSpacing') && (
         <FieldError>{getGearControlError(typedError, index, 'control.controlledTeethSpacing')}</FieldError>
       )}
+      <FormikNumberInput
+        isErrorMessageHidden
+        label="Nombre de bâtons"
+        name={`gearOnboard[${index}].control.declaredGaffsCount`}
+      />
+      <FormikNumberInput
+        isErrorMessageHidden
+        label="Nombre de dragues"
+        name={`gearOnboard[${index}].control.declaredDredgesCount`}
+      />
     </>
   )
 }

@@ -282,4 +282,34 @@ context('Vessel sidebar logbook tab', () => {
     cy.getDataCy('risk-element-MOT_MR').contains('Voir les dates des autres occurrences').click()
     cy.getDataCy('risk-element-MOT_MR').contains('Marée n°9463715 (11/10/19 au 11/10/19)')
   })
+
+  it('Fishing Should group the FAR catches by catchType and add the FAR discards to the discards summary', () => {
+    openVesselBySearch('COURANT MAIN')
+    cy.get('*[data-cy^="vessel-menu-fishing"]').click({ timeout: 10000 })
+    cy.get('*[data-cy^="vessel-menu-fishing"]', { timeout: 10000 }).should('be.visible')
+
+    cy.get('*[data-cy="vessel-fishing-resume-title"]').contains('1 message - 1533 kg pêchés au total')
+    // Summary: discards = DIS message (BIB 40 kg) + FAR catches DISCARDED (HOM 175 kg) and DEMINIMIS (SCL 35 kg)
+    cy.get('*[data-cy="vessel-fishing-resume-title"]').contains('2 messages - 250 kg rejetés au total')
+
+    cy.get('*[data-cy="vessel-fishing-resume-title"]').contains('250 kg rejetés au total').click()
+    cy.get('*[data-cy="vessel-fishing-resume-title"]').parents('li').should('contain', 'HOM').and('contain', 'SCL')
+
+    cy.get('*[data-cy^="vessel-fishing-see-all"]').click({ timeout: 10000 })
+
+    cy.getDataCy('logbook-catch-type-ONBOARD').contains('Captures à bord')
+    cy.getDataCy('logbook-catch-type-DISCARDED').contains('Rejets (DIS)')
+    cy.getDataCy('logbook-catch-type-DEMINIMIS').contains('Rejets de minimis (DIM)')
+    cy.getDataCy('logbook-catch-type-RELEASED').contains('Captures relâchées')
+
+    cy.getDataCy('logbook-catch-type-ONBOARD')
+      .parent()
+      .should('contain', 'ANF')
+      .and('contain', 'RJU')
+      .and('contain', 'SYC')
+    cy.getDataCy('logbook-catch-type-ONBOARD').parent().should('not.contain', 'HOM')
+    cy.getDataCy('logbook-catch-type-DISCARDED').parent().should('contain', 'HOM').and('not.contain', 'SCL')
+    cy.getDataCy('logbook-catch-type-DEMINIMIS').parent().should('contain', 'SCL')
+    cy.getDataCy('logbook-catch-type-RELEASED').parent().should('contain', 'SOL')
+  })
 })

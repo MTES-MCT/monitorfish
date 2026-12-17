@@ -5,9 +5,11 @@ import {
   getCPSMessages,
   getCPSNumberOfDistinctSpecies,
   getDEPMessage,
+  getDiscardedCatches,
   getDISMessages,
   getDISSpeciesInsightRecord,
   getFARMessages,
+  getFARMessagesWithDiscards,
   getFARSpeciesInsightListRecord,
   getFARSpeciesInsightRecord,
   getLANMessage,
@@ -99,12 +101,14 @@ export function getLogbookTripSummary(logbookMessages: Logbook.Message[] | undef
   const lanMessage = getLANMessage(logbookMessages)
 
   const disMessages = getDISMessages(logbookMessages)
-  const totalDISWeight = getTotalDISWeight(disMessages)
+  const farMessages = getFARMessages(logbookMessages)
+  const discardedCatches = getDiscardedCatches(disMessages, farMessages)
+  const totalDISWeight = getTotalDISWeight(discardedCatches)
+  const disLogs = [...disMessages, ...getFARMessagesWithDiscards(farMessages)]
 
   const cpsMessages = getCPSMessages(logbookMessages)
   const numberOfSpecies = getCPSNumberOfDistinctSpecies(cpsMessages)
 
-  const farMessages = getFARMessages(logbookMessages)
   const totalFARWeight = getTotalFARWeight(farMessages)
 
   const pnoMessage = getPNOMessage(logbookMessages)
@@ -121,9 +125,9 @@ export function getLogbookTripSummary(logbookMessages: Logbook.Message[] | undef
       totalWeight: totalDEPWeight
     },
     dis: {
-      areAllMessagesNotAcknowledged: areAllMessagesNotAcknowledged(disMessages),
-      logs: disMessages,
-      speciesToWeight: getDISSpeciesInsightRecord(disMessages, totalDISWeight),
+      areAllMessagesNotAcknowledged: areAllMessagesNotAcknowledged(disLogs),
+      logs: disLogs,
+      speciesToWeight: getDISSpeciesInsightRecord(discardedCatches, totalDISWeight),
       totalWeight: totalDISWeight
     },
     far: {

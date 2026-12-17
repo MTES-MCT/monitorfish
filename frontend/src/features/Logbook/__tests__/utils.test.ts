@@ -6,8 +6,11 @@ import {
   buildCatchArray,
   getCPSNumberOfDistinctSpecies,
   getDEPMessage,
+  getDiscardedCatches,
   getDISMessages,
+  getDISSpeciesInsightRecord,
   getFARMessages,
+  getFARMessagesWithDiscards,
   getFARSpeciesInsightRecord,
   getLANMessage,
   getPNOMessage,
@@ -15,7 +18,8 @@ import {
   getTotalDISWeight,
   getTotalFARWeight,
   getTotalLANWeight,
-  getTotalPNOWeight
+  getTotalPNOWeight,
+  groupCatchesByCatchType
 } from '../utils'
 import {
   correctedLANMessage,
@@ -103,10 +107,55 @@ describe('Logbook/utils.ts', () => {
     const disMessages = getDISMessages(dummyLogbookMessages)
 
     // When
-    const weight = getTotalDISWeight(disMessages)
+    const weight = getTotalDISWeight(getDiscardedCatches(disMessages, []))
 
     // Then
     expect(weight).toEqual(0)
+  })
+
+  it('FAR discarded catches Should be counted as discards and not as catches', () => {
+    const farMessage = {
+      acknowledgment: { isSuccess: true },
+      isCorrectedByNewerMessage: false,
+      isDeleted: false,
+      message: {
+        hauls: [
+          {
+            catches: [
+              { catchType: 'ONBOARD', species: 'HOM', weight: 100 },
+              { species: 'HOM', weight: 50 },
+              { catchType: 'DISCARDED', species: 'SCL', weight: 35 },
+              { catchType: 'DEMINIMIS', species: 'SOL', weight: 5 },
+              { catchType: 'RELEASED', species: 'RJU', weight: 10 }
+            ]
+          }
+        ]
+      },
+      messageType: 'FAR'
+    } as unknown as Logbook.FarMessage
+
+    const discardedCatches = getDiscardedCatches([], [farMessage])
+
+    expect(getTotalFARWeight([farMessage])).toEqual(150)
+    expect(getTotalDISWeight(discardedCatches)).toEqual(40)
+    expect(Object.keys(getFARSpeciesInsightRecord([farMessage], 150) ?? {})).toEqual(['HOM'])
+    expect(Object.keys(getDISSpeciesInsightRecord(discardedCatches, 40) ?? {})).toEqual(['SCL', 'SOL'])
+    expect(getFARMessagesWithDiscards([farMessage])).toHaveLength(1)
+  })
+
+  it('groupCatchesByCatchType Should group catches with ONBOARD first and assume ONBOARD when omitted', () => {
+    const catches = [
+      { catchType: 'DISCARDED', species: 'HOM' },
+      { species: 'SCL' },
+      { catchType: 'ONBOARD', species: 'RJU' }
+    ] as Logbook.Catch[]
+
+    const groups = groupCatchesByCatchType(catches)
+
+    expect(groups.map(([catchType, group]) => [catchType, group.map(c => c.species)])).toEqual([
+      ['ONBOARD', ['SCL', 'RJU']],
+      ['DISCARDED', ['HOM']]
+    ])
   })
 
   it('getTotalDEPWeight Should get the total weight of DEP message', () => {

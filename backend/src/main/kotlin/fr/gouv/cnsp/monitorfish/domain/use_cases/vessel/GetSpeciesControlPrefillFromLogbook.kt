@@ -30,12 +30,16 @@ class GetSpeciesControlPrefillFromLogbook(
         )
 
         // From FAR messages: one catch entry per (species, presentation), as the control is done per presentation.
+        val farCatches =
+            messages
+                .filter { it.messageType == "FAR" }
+                .mapNotNull { it.message as? FAR }
+                .flatMap { it.hauls }
+                .flatMap { it.catches }
+
         val farBySpeciesAndPresentation = mutableMapOf<Pair<String, String?>, FarData>()
-        messages
-            .filter { it.messageType == "FAR" }
-            .mapNotNull { it.message as? FAR }
-            .flatMap { it.hauls }
-            .flatMap { it.catches }
+        farCatches
+            .filter { it.isOnboard }
             .forEach { catch ->
                 val species = catch.species ?: return@forEach
                 val data =
@@ -51,27 +55,34 @@ class GetSpeciesControlPrefillFromLogbook(
                 }
             }
 
-        // From DIS messages: one discard entry per (species, DiscardReason), where DiscardReason is DIM when the
-        // catch presentation is "DIM", otherwise DIS.
+        // From DIS and FAR messages: one discard entry per (species, DiscardReason). In DIS messages, DiscardReason is
+        // DIM when the catch presentation is "DIM", otherwise DIS.
         data class DisData(
             var rejectedWeight: Double,
             val faoZones: MutableSet<String>,
         )
 
         val disBySpeciesAndReason = mutableMapOf<Pair<String, DiscardReason>, DisData>()
-        messages
-            .filter { it.messageType == "DIS" }
-            .mapNotNull { it.message as? DIS }
-            .flatMap { it.catches }
-            .forEach { catch ->
+        val disCatches =
+            messages
+                .filter { it.messageType == "DIS" }
+                .mapNotNull { it.message as? DIS }
+                .flatMap { it.catches }
+                .map { catch ->
+                    catch to if (catch.presentation == "DIM") DiscardReason.DIM else DiscardReason.DIS
+                }
+        val farDiscardCatches =
+            farCatches.mapNotNull { catch ->
+                catch.catchType?.discardReason?.let { discardReason -> catch to discardReason }
+            }
+        (disCatches + farDiscardCatches)
+            .forEach { (catch, discardReason) ->
                 val species = catch.species ?: return@forEach
-                val discardReason = if (catch.presentation == "DIM") DiscardReason.DIM else DiscardReason.DIS
                 val data = disBySpeciesAndReason.getOrPut(species to discardReason) { DisData(0.0, mutableSetOf()) }
                 data.rejectedWeight += catch.weight ?: 0.0
                 catch.faoZone?.let { data.faoZones.add(it) }
             }
 
-        // Catch entries from FAR
         val catches =
             farBySpeciesAndPresentation.map { (key, farData) ->
                 val (species, presentation) = key
@@ -82,7 +93,6 @@ class GetSpeciesControlPrefillFromLogbook(
                 }
             }
 
-        // Discard entries from DIS.
         val discards =
             disBySpeciesAndReason.map { (key, disData) ->
                 val (species, reason) = key

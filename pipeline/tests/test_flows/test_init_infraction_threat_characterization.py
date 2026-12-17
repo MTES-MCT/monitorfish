@@ -54,7 +54,7 @@ def test_flow(reset_test_data):
     # Verify counts increased from test data
     assert len(initial_risk_elements) == 0
     assert len(initial_threats) == 0
-    assert len(threats_after_first_run) == 9
+    assert len(threats_after_first_run) == 10
     assert len(initial_threat_characterizations) == 0
     assert len(risk_elements_after_first_run) == 4
     assert len(threat_characterizations_after_first_run) > 110

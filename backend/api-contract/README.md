@@ -7,6 +7,8 @@ copying them.
 |-------------------------------------|-----------------------------------------------------------------------|
 | `GET /api/v1/mission_actions`       | `List<PublicMissionActionDataOutput>` (or `List<MissionActionDataOutput>`) |
 | `PATCH /api/v1/mission_actions/{id}` | body `PatchableMissionActionDataInput`, response `PublicMissionActionDataOutput` |
+| `GET /api/v2/mission_actions`       | `List<v2.PublicMissionActionDataOutput>` (or `List<v2.MissionActionDataOutput>`) |
+| `PATCH /api/v2/mission_actions/{id}` | body `PatchableMissionActionDataInput`, response `v2.PublicMissionActionDataOutput` |
 | `GET /api/v1/vessels`               | `List<VesselIdentityDataOutput>`                                      |
 | `GET /api/v1/ports`                 | `List<PortDataOutput>`                                                |
 | `GET /api/v1/species`               | `List<SpeciesDataOutput>`                                             |
@@ -20,6 +22,24 @@ copying them.
 - Changes must stay backward compatible: add nullable fields or fields with defaults, never rename or remove without
   a deprecation period. Consumers must deserialize with `FAIL_ON_UNKNOWN_PROPERTIES` disabled.
 - Enum constants mirror the domain enums; `ContractEnumMapperUTests` fails if they diverge.
+
+## `/api/v2/mission_actions`
+
+The v2 types live in the `fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v2` package; sub-types, enums and
+`PatchableMissionActionDataInput` are shared with v1. Changes from v1:
+
+- `weighingOperationsMonitoredByInspectors` is removed: it is now the `WEIGHING` value of `weightControlMethod`.
+  v1 keeps it, deprecated and derived from `weightControlMethod` (`WEIGHING` → `YES`, `CRATE_COUNT` / `SAMPLING` →
+  `NO`, `NOT_APPLICABLE` → `NOT_APPLICABLE`); values stored before the change are not kept.
+- Land controls get a weighing derogation: `weighingDerogation` (`ControlCheck`), `weighingDerogationType`
+  (`WeighingDerogationType`), and `weighingCertificateAndSystemsValid` (onboard weighing) or `weighingDerogationValid`
+  and `goodsDestination` (`GoodsDestination`, weighing after transport). They are only exposed in v2.
+
+Changes visible in both versions:
+
+- Land controls no longer fill `onboardWeighingPermit` (replaced by the weighing derogation).
+- `speciesOnboard` holds one row per species and presentation: a species can appear in several rows, each with a single
+  `presentationCodes` entry.
 
 ## Usage
 

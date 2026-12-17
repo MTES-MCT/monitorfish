@@ -6,12 +6,15 @@ import com.nhaarman.mockitokotlin2.anyOrNull
 import com.nhaarman.mockitokotlin2.argumentCaptor
 import com.nhaarman.mockitokotlin2.eq
 import com.nhaarman.mockitokotlin2.given
+import com.nhaarman.mockitokotlin2.never
 import com.nhaarman.mockitokotlin2.verify
 import fr.gouv.cnsp.monitorfish.domain.entities.facade.Seafront
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Completion
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionAction
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.SpeciesOnboardControl
+import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendUsageErrorCode
+import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendUsageException
 import fr.gouv.cnsp.monitorfish.domain.repositories.MissionActionsRepository
 import fr.gouv.cnsp.monitorfish.domain.use_cases.species.GetSpeciesFromCode
 import fr.gouv.cnsp.monitorfish.fakers.SpeciesFaker
@@ -55,6 +58,7 @@ class UpdateMissionActionUTests {
                 userTrigram = "LTH",
                 completion = Completion.TO_COMPLETE,
             )
+        given(missionActionsRepository.findById(any())).willReturn(action)
 
         // When
         val throwable =
@@ -125,15 +129,51 @@ class UpdateMissionActionUTests {
             )
         val lastLockDatetimeUtc = ZonedDateTime.parse("2026-11-18T10:00:00Z")
         given(missionActionsRepository.findById(any())).willReturn(
-            action.copy(isLocked = true, lastLockDatetimeUtc = lastLockDatetimeUtc),
+            action.copy(isLocked = false, lastLockDatetimeUtc = lastLockDatetimeUtc),
         )
 
         // When
         UpdateMissionAction(missionActionsRepository, getMissionActionFacade, getSpeciesFromCode)
-            .execute(123, action.copy(isLocked = false))
+            .execute(123, action.copy(isLocked = true))
 
         // Then
-        verify(missionActionsRepository).save(action.copy(isLocked = true, lastLockDatetimeUtc = lastLockDatetimeUtc))
+        verify(missionActionsRepository).save(action.copy(isLocked = false, lastLockDatetimeUtc = lastLockDatetimeUtc))
+    }
+
+    @Test
+    fun `execute Should throw and not save When the previous action is locked`() {
+        // Given
+        val action =
+            MissionAction(
+                id = 123,
+                vesselId = 156,
+                missionId = 1,
+                actionDatetimeUtc = ZonedDateTime.now(),
+                portLocode = "AEFAT",
+                actionType = MissionActionType.LAND_CONTROL,
+                gearOnboard = listOf(),
+                seizureAndDiversion = true,
+                isDeleted = false,
+                hasSomeGearsSeized = false,
+                hasSomeSpeciesSeized = false,
+                isFromPoseidon = false,
+                flagState = CountryCode.FR,
+                userTrigram = "LTH",
+                completion = Completion.TO_COMPLETE,
+            )
+        given(missionActionsRepository.findById(any())).willReturn(action.copy(isLocked = true))
+
+        // When
+        val throwable =
+            catchThrowable {
+                UpdateMissionAction(missionActionsRepository, getMissionActionFacade, getSpeciesFromCode)
+                    .execute(123, action)
+            }
+
+        // Then
+        assertThat(throwable).isInstanceOf(BackendUsageException::class.java)
+        assertThat((throwable as BackendUsageException).code).isEqualTo(BackendUsageErrorCode.MISSION_ACTION_LOCKED)
+        verify(missionActionsRepository, never()).save(any())
     }
 
     @Test

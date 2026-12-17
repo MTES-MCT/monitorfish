@@ -10,9 +10,10 @@ import type { PartialDeep } from 'type-fest'
 type LinesFieldsProps = Readonly<{
   gearOnboard: MissionAction.GearControl
   index: number
+  readOnly?: boolean
   typedError: PartialDeep<MissionAction.GearControl>[] | undefined
 }>
-export function LinesFields({ gearOnboard, index, typedError }: LinesFieldsProps) {
+export function LinesFields({ gearOnboard, index, readOnly = false, typedError }: LinesFieldsProps) {
   return (
     <>
       <StyledFieldGroup isInline>
@@ -20,6 +21,7 @@ export function LinesFields({ gearOnboard, index, typedError }: LinesFieldsProps
           isErrorMessageHidden
           label="Longueur déclarée"
           name={`gearOnboard[${index}].control.declaredLengthM`}
+          readOnly={readOnly}
           unit="m"
         />
         <FormikNumberInput
@@ -28,12 +30,14 @@ export function LinesFields({ gearOnboard, index, typedError }: LinesFieldsProps
           isUndefinedWhenDisabled
           label="Longueur mesurée"
           name={`gearOnboard[${index}].control.controlledLengthM`}
+          readOnly={readOnly}
           unit="m"
         />
         <FormikNumberInput
           isErrorMessageHidden
           label="Nombre d'hameçons"
           name={`gearOnboard[${index}].control.declaredHooksCount`}
+          readOnly={readOnly}
         />
       </StyledFieldGroup>
       {getGearControlError(typedError, index, 'control.declaredLengthM') && (

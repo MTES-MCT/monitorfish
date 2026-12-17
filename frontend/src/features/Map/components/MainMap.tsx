@@ -3,6 +3,8 @@ import { layerActions } from '@features/Map/layer.slice'
 import { ReportingOverlay } from '@features/Reporting/components/ReportingOverlay'
 import { SelectedReportingOverlay } from '@features/Reporting/components/SelectedReportingOverlay'
 import { ReportingLayer } from '@features/Reporting/layers/ReportingLayer'
+import { SemaphoreOverlay } from '@features/Semaphores/components/overlay'
+import { SemaphoreLayer } from '@features/Semaphores/layers/SemaphoreLayer'
 import { AISVesselCardOverlay } from '@features/Vessel/components/AISVesselCardOverlay'
 import { AISVesselsLayer } from '@features/Vessel/layers/AISVesselsLayer'
 import { VesselFilterLayer as FilterLayer } from '@features/VesselFilter/layers/VesselFilterLayer'
@@ -128,6 +130,8 @@ export function MainMap() {
       {isSuperUser && <ReportingLayer />}
       {isSuperUser && <ReportingOverlay feature={hoveredFeature} />}
       {isSuperUser && <SelectedReportingOverlay />}
+      {isSuperUser && <SemaphoreLayer />}
+      {isSuperUser && <SemaphoreOverlay feature={hoveredFeature} />}
 
       <RegulatoryLayerSearch />
 

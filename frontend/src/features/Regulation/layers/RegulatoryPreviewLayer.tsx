@@ -6,7 +6,7 @@ import { Vector } from 'ol/layer'
 import VectorSource from 'ol/source/Vector'
 import { memo, useCallback, useEffect, useRef } from 'react'
 
-import { getRegulatoryLayerStyle } from './styles/regulatoryLayer.style'
+import { getRegulatoryLayerStyles } from './styles/regulatoryLayer.style'
 import { zoomInLayer } from '../../LayersSidebar/useCases/zoomInLayer'
 
 import type { RegulatoryZone } from '../types'
@@ -41,7 +41,7 @@ function UnmemoizedRegulatoryPreviewLayer({ regulatoryZonesToPreview, zoneSelect
       layerRef.current = new Vector({
         renderBuffer: 4,
         source: getVectorSource(),
-        style: feature => [getRegulatoryLayerStyle(feature, feature.getProperties())],
+        style: (feature, resolution) => getRegulatoryLayerStyles(feature, resolution, feature.getProperties()),
         updateWhileAnimating: false,
         updateWhileInteracting: false
       })

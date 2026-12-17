@@ -1,4 +1,5 @@
 import { CONTROL_CHECK_AS_OPTIONS } from '@features/Mission/components/MissionForm/ActionForm/shared/constants'
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { Radio } from '@mtes-mct/monitor-ui'
 import { useFormikContext } from 'formik'
@@ -20,17 +21,23 @@ export type ControlCheckRow = Readonly<{
 }>
 
 type ControlCheckTableProps = Readonly<{
+  isHeaderHidden?: boolean
   rows: ControlCheckRow[]
 }>
-export function ControlCheckTable({ rows }: ControlCheckTableProps) {
+export function ControlCheckTable({ isHeaderHidden = false, rows }: ControlCheckTableProps) {
+  const isLocked = useIsActionLocked()
   const { setFieldValue, values } = useFormikContext<MissionActionFormValues>()
 
   return (
     <TableGrid>
-      <HeaderSpacer />
-      <ColumnHeader>Oui</ColumnHeader>
-      <ColumnHeader>Non</ColumnHeader>
-      <ColumnHeader>N/A</ColumnHeader>
+      {!isHeaderHidden && (
+        <>
+          <HeaderSpacer />
+          <ColumnHeader>Oui</ColumnHeader>
+          <ColumnHeader>Non</ColumnHeader>
+          <ColumnHeader>N/A</ColumnHeader>
+        </>
+      )}
       {rows.map(
         ({ disabled, hasBorderBottom, isNotApplicableDisabled, isRequired, isSectionHeader, label, name }, index) =>
           isSectionHeader ? (
@@ -53,6 +60,7 @@ export function ControlCheckTable({ rows }: ControlCheckTableProps) {
                     labelPosition="left"
                     name={name}
                     onChange={() => setFieldValue(name, opt.value)}
+                    readOnly={isLocked}
                   >
                     {opt.label}
                   </Radio>

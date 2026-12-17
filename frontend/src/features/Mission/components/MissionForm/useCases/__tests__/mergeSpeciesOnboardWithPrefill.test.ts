@@ -44,14 +44,37 @@ describe('mergeSpeciesOnboardWithPrefill()', () => {
 
   it('should merge faoZones and presentationCodes from catch prefill into matching species', () => {
     const base = [makeSpecies('HKE')]
-    const prefill = [makePrefill('HKE', { faoZones: ['27.8.a', '27.8.b'], presentationCodes: ['WHL', 'GUT'] })]
+    const prefill = [makePrefill('HKE', { faoZones: ['27.8.a', '27.8.b'], presentationCodes: ['WHL'] })]
 
     const { discardedSpecies, nextSpeciesOnboard } = mergeSpeciesOnboardWithPrefill(base, prefill)
 
     expect(nextSpeciesOnboard[0]!.faoZones).toEqual(['27.8.a', '27.8.b'])
-    expect(nextSpeciesOnboard[0]!.presentationCodes).toEqual(['WHL', 'GUT'])
+    expect(nextSpeciesOnboard[0]!.presentationCodes).toEqual(['WHL'])
     expect(nextSpeciesOnboard[0]!.declaredWeight).toBe(100)
     expect(discardedSpecies).toEqual([])
+  })
+
+  it('should split a species into one row per presentation of the catch prefill', () => {
+    const base = [makeSpecies('HKE', { declaredWeight: 500 }), makeSpecies('SOL')]
+    const prefill = [
+      makePrefill('HKE', { declaredWeight: 200, faoZones: ['27.8.a'], presentationCodes: ['WHL'] }),
+      makePrefill('HKE', { declaredWeight: 300, faoZones: ['27.8.b'], presentationCodes: ['GUT'] })
+    ]
+
+    const { nextSpeciesOnboard } = mergeSpeciesOnboardWithPrefill(base, prefill)
+
+    expect(
+      nextSpeciesOnboard.map(({ declaredWeight, faoZones, presentationCodes, speciesCode }) => ({
+        declaredWeight,
+        faoZones,
+        presentationCodes,
+        speciesCode
+      }))
+    ).toEqual([
+      { declaredWeight: 200, faoZones: ['27.8.a'], presentationCodes: ['WHL'], speciesCode: 'HKE' },
+      { declaredWeight: 300, faoZones: ['27.8.b'], presentationCodes: ['GUT'], speciesCode: 'HKE' },
+      { declaredWeight: 100, faoZones: undefined, presentationCodes: undefined, speciesCode: 'SOL' }
+    ])
   })
 
   it('should put DIS prefill into discardedSpecies and leave the catch unchanged', () => {

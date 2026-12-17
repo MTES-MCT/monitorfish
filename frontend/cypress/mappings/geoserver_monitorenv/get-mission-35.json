@@ -21,6 +21,14 @@
           "resources": [],
           "contact": null,
           "isArchived": false
+        },
+        {
+          "id": 10121,
+          "administration": "DIRM / DM",
+          "name": "PAM Jeanne Barret",
+          "resources": [],
+          "contact": null,
+          "isArchived": false
         }
       ],
       "openBy": "Brittany Graham",

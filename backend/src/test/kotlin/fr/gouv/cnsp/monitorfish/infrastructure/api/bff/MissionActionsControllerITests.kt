@@ -32,6 +32,8 @@ import fr.gouv.cnsp.monitorfish.domain.entities.rapportnav.InquiryService
 import fr.gouv.cnsp.monitorfish.domain.entities.reporting.ReportingType
 import fr.gouv.cnsp.monitorfish.domain.entities.vessel.Vessel
 import fr.gouv.cnsp.monitorfish.domain.entities.vessel_group.GroupType
+import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendUsageErrorCode
+import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendUsageException
 import fr.gouv.cnsp.monitorfish.domain.repositories.GearRepository
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.AddMissionAction
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.DeleteMissionAction
@@ -314,7 +316,11 @@ class MissionActionsControllerITests {
             .andExpect(jsonPath("$.weightControlMethod", equalTo("WEIGHING")))
             .andExpect(jsonPath("$.approvedWeighingOperatorInformation", equalTo("NOT_APPLICABLE")))
             .andExpect(jsonPath("$.holdControlledAfterUnloading", equalTo("YES")))
-            .andExpect(jsonPath("$.weighingOperationsMonitoredByInspectors", equalTo("NO")))
+            .andExpect(jsonPath("$.weighingDerogation", equalTo("YES")))
+            .andExpect(jsonPath("$.weighingDerogationType", equalTo("WEIGHING_AFTER_TRANSPORT")))
+            .andExpect(jsonPath("$.weighingDerogationValid", equalTo("NO")))
+            .andExpect(jsonPath("$.goodsDestination", equalTo("OTHER_MEMBER_STATE")))
+            .andExpect(jsonPath("$.weighingOperationsMonitoredByInspectors").doesNotExist())
             .andExpect(
                 jsonPath(
                     "$.infractions[0].comments",
@@ -742,6 +748,21 @@ class MissionActionsControllerITests {
             .andExpect(status().isNoContent())
 
         Mockito.verify(deleteMissionAction).execute(2)
+    }
+
+    @Test
+    fun `Should return a 400 with an explicit code When the mission action to delete is locked`() {
+        // Given
+        given(deleteMissionAction.execute(any())).willThrow(
+            BackendUsageException(BackendUsageErrorCode.MISSION_ACTION_LOCKED),
+        )
+
+        // When
+        api
+            .perform(delete("/bff/v1/mission_actions/2"))
+            // Then
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code", equalTo("MISSION_ACTION_LOCKED")))
     }
 
     @Test

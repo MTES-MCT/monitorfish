@@ -1,0 +1,44 @@
+import {
+  selectHaveReplayedPositionsFailed,
+  selectReplayedPositionsErrorMessage
+} from '@features/PositionReplay/replayedPositionsQueries'
+import { vesselApi } from '@features/Vessel/vesselApi'
+import { useMainAppDispatch } from '@hooks/useMainAppDispatch'
+import { useMainAppSelector } from '@hooks/useMainAppSelector'
+import { Banner, Level, LinkButton } from '@mtes-mct/monitor-ui'
+import styled from 'styled-components'
+
+type ReplayedPositionsErrorBannerProps = Readonly<{
+  dateTime: string
+  top: number
+}>
+export function ReplayedPositionsErrorBanner({ dateTime, top }: ReplayedPositionsErrorBannerProps) {
+  const dispatch = useMainAppDispatch()
+  const errorMessage = useMainAppSelector(selectReplayedPositionsErrorMessage)
+  const haveFailed = useMainAppSelector(selectHaveReplayedPositionsFailed)
+
+  if (!errorMessage) {
+    return null
+  }
+
+  const refetch = () => {
+    void dispatch(vesselApi.endpoints.getVesselsAtDateTime.initiate(dateTime, { forceRefetch: true, subscribe: false }))
+  }
+
+  return (
+    // A new message is displayed again, even after the previous one was closed
+    <Banner key={errorMessage} isClosable level={haveFailed ? Level.ERROR : Level.WARNING} top={`${top}px`}>
+      {/* `Banner` doesn't forward `data-cy` */}
+      <Message data-cy="replayed-positions-error-banner">
+        {errorMessage}
+        {haveFailed && <LinkButton onClick={refetch}>Réessayer</LinkButton>}
+      </Message>
+    </Banner>
+  )
+}
+
+const Message = styled.span`
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+`

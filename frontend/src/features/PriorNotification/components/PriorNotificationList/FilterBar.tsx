@@ -267,7 +267,7 @@ export function FilterBar() {
           searchable
           value={listFilterValues.portLocodes}
         />
-        <TypeCheckPicker
+        <CheckPicker
           disabled={!priorNotificationTypesAsOptions}
           isLabelHidden
           isTransparent
@@ -355,14 +355,6 @@ const Row = styled.div`
 
   > .Field-MultiCheckbox {
     min-width: 320px;
-  }
-`
-
-const TypeCheckPicker = styled(CheckPicker)`
-  [role='listbox'] {
-    > [role='option']:last-child {
-      border-top: 2px solid ${({ theme }) => theme.color.lightGray};
-    }
   }
 `
 

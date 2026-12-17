@@ -2,12 +2,14 @@ import { ConfirmationModal } from '@components/ConfirmationModal'
 import { Ellipsised } from '@components/Ellipsised'
 import { Bold } from '@components/style'
 import { LogbookSpeciesPresentation } from '@features/Logbook/constants'
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { useGetVesselQuery } from '@features/Vessel/vesselApi'
 import { FrontendError } from '@libs/FrontendError'
 import {
   Accent,
   FormikCheckbox,
+  FormikSelect,
   FormikTextarea,
   Icon,
   IconButton,
@@ -19,8 +21,10 @@ import { skipToken } from '@reduxjs/toolkit/query'
 import { useField, useFormikContext } from 'formik'
 import { isEqual } from 'lodash-es'
 import { useEffect, useState } from 'react'
+import styled from 'styled-components'
 
 import { getDefaultFaoZones, getDefaultPresentationCodes } from '../utils'
+import { WEIGHT_CONTROL_METHOD_AS_OPTIONS } from './constants'
 import { ControlCheckTable } from './ControlCheckTable'
 import { DEFAULT_SPECIES_EISR_APPLICABILITY, getSpeciesEISRApplicability } from './Species/getSpeciesEISRApplicability'
 import { getLandControlNotLandedCheckRows, getSpeciesControlCheckRows } from './Species/speciesControlCheckRows'
@@ -30,7 +34,7 @@ import {
   RequiredAsterisk,
   SelectValue,
   SpeciesTableWrapper,
-  StyledCheckPicker,
+  StyledPresentationSelect,
   StyledPickerTd,
   TdWithoutPaddingWhenActive
 } from './Species/speciesTable.styles'
@@ -52,15 +56,11 @@ const PRESENTATION_OPTIONS: Array<Option<string>> = Object.entries(LogbookSpecie
   value: code
 }))
 
-// On land controls these checks are hidden (pending clarification of the topic) and forced to N/A.
-// `weightControlMethod` is a WeightControlMethod (not a ControlCheck) but both enums share the
-// NOT_APPLICABLE literal.
-const LAND_CONTROL_NOT_APPLICABLE_FIELDS: Array<keyof MissionActionFormValues> = [
-  'approvedWeighingOperatorInformation',
-  'weightControlMethod'
-]
+// On land controls this check is hidden (pending clarification of the topic) and forced to N/A.
+const LAND_CONTROL_NOT_APPLICABLE_FIELDS: Array<keyof MissionActionFormValues> = ['approvedWeighingOperatorInformation']
 
 export function SpeciesField() {
+  const isLocked = useIsActionLocked()
   const { setFieldValue, values } = useFormikContext<MissionActionFormValues>()
   const [input, , helper] = useField<MissionActionFormValues['speciesOnboard']>('speciesOnboard')
   const previousValue = usePrevious(input.value)
@@ -132,7 +132,37 @@ export function SpeciesField() {
     })
     // Only trigger from values of LAND_CONTROL_NOT_APPLICABLE_FIELDS const
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLandControl, setFieldValue, values.approvedWeighingOperatorInformation, values.weightControlMethod])
+  }, [isLandControl, setFieldValue, values.approvedWeighingOperatorInformation])
+
+  const isSpeciesWeightControlled = values.speciesWeightControlled === MissionAction.ControlCheck.YES
+  const isWeightControlMethodDisplayed = isLandControl && isEISREnabled && isSpeciesWeightControlled
+
+  useEffect(() => {
+    if (!isLandControl) {
+      return
+    }
+
+    if (!isSpeciesWeightControlled) {
+      if (values.weightControlMethod !== MissionAction.WeightControlMethod.NOT_APPLICABLE) {
+        setFieldValue('weightControlMethod', MissionAction.WeightControlMethod.NOT_APPLICABLE)
+      }
+
+      return
+    }
+
+    if (
+      isWeightControlMethodDisplayed &&
+      values.weightControlMethod === MissionAction.WeightControlMethod.NOT_APPLICABLE
+    ) {
+      setFieldValue('weightControlMethod', undefined)
+    }
+  }, [
+    isLandControl,
+    isSpeciesWeightControlled,
+    isWeightControlMethodDisplayed,
+    setFieldValue,
+    values.weightControlMethod
+  ])
 
   /**
    * This is only used to re-compute fleet segments when a species is modified
@@ -203,6 +233,11 @@ export function SpeciesField() {
     helper.setValue(nextSpeciesOnboard)
   }
 
+  // A row holds a single presentation: a species landed under several presentations takes one row per presentation.
+  const setPresentationCode = (index: number, nextPresentationCode: string | undefined) => {
+    setFieldValue(`speciesOnboard[${index}].presentationCodes`, nextPresentationCode ? [nextPresentationCode] : [])
+  }
+
   const remove = (index: number) => {
     if (!input.value) {
       throw new FrontendError('`input.value` is undefined')
@@ -242,7 +277,7 @@ export function SpeciesField() {
     return <FieldsetGroupSpinner isLight legend={legend} />
   }
 
-  const isDisabled = values.isUnitBoarded === false
+  const isDisabled = isLocked || values.isUnitBoarded === false
   const actionColumnWidth = isLandControl ? 52 : 21
   const controlledWeightLabel = isLandControl ? 'Pesée' : 'Estimé'
   const hasNotLandedSpecies = (input.value ?? []).some(species => species.isNotLanded)
@@ -250,6 +285,18 @@ export function SpeciesField() {
   return (
     <FieldsetGroup isLight legend={legend}>
       <ControlCheckTable rows={getSpeciesControlCheckRows(isLandControl, isEISREnabled, speciesEISRApplicability)} />
+      {isWeightControlMethodDisplayed && (
+        <WeightControlMethodSelect
+          cleanable={false}
+          disabled={isDisabled}
+          isErrorMessageHidden
+          isRequired
+          label="Moyen de contrôle du poids des espèces (par les inspecteurs)"
+          name="weightControlMethod"
+          options={WEIGHT_CONTROL_METHOD_AS_OPTIONS}
+          searchable={false}
+        />
+      )}
 
       <FieldsetGroupSeparator marginBottom={12} />
       <SpeciesTableWrapper>
@@ -277,7 +324,7 @@ export function SpeciesField() {
           </SimpleTable.Head>
           <tbody>
             {(input.value ?? []).map((specyOnboard, index) => {
-              const isActive = isRowActive(index)
+              const isActive = !isLocked && isRowActive(index)
               const isHovered = hoveredIndex === index
 
               return (
@@ -348,25 +395,23 @@ export function SpeciesField() {
                   {isEISREnabled && (
                     <StyledPickerTd $isActive={isActive}>
                       {isActive ? (
-                        <StyledCheckPicker
+                        <StyledPresentationSelect
                           $isHovered={isHovered}
                           cleanable={false}
                           disabled={isDisabled}
                           isLabelHidden
+                          isLight
                           label="Présentation"
                           name={`speciesOnboard[${index}].presentationCodes`}
+                          onChange={nextPresentationCode => setPresentationCode(index, nextPresentationCode)}
                           onClose={() => handlePickerClose(index)}
                           onOpen={() => handlePickerOpen(index)}
                           options={PRESENTATION_OPTIONS}
                           popupWidth={220}
-                          renderValue={(_, items) =>
-                            items.length > 0 ? (
-                              <SelectValue>{items.map(item => item.value).join(', ')}</SelectValue>
-                            ) : (
-                              <></>
-                            )
-                          }
+                          // Historic rows may hold several presentations: show them all, so picking one visibly replaces them.
+                          renderValue={() => <SelectValue>{specyOnboard.presentationCodes?.join(', ')}</SelectValue>}
                           searchable
+                          value={specyOnboard.presentationCodes?.[0]}
                         />
                       ) : (
                         <Ellipsised>
@@ -395,6 +440,7 @@ export function SpeciesField() {
                       <IconButton
                         accent={Accent.TERTIARY}
                         color={specyOnboard.isNotLanded ? THEME.color.blueGray : THEME.color.lightGray}
+                        disabled={isLocked}
                         Icon={Icon.VesselPro}
                         onClick={() => updateNotLandedSpecy(index)}
                         title={specyOnboard.isNotLanded ? 'Espèce non débarquée' : 'Espèce débarquée'}
@@ -411,14 +457,16 @@ export function SpeciesField() {
                 </SpeciesTableRow>
               )
             })}
-            <SimpleTable.BodyTr>
-              <SimpleTable.Td colSpan={isEISREnabled ? 7 : 5}>
-                <AddSpeciesButton disabled={isDisabled} onClick={addEmptySpecies} type="button">
-                  <Icon.Plus size={18} />
-                  Ajouter une espèce
-                </AddSpeciesButton>
-              </SimpleTable.Td>
-            </SimpleTable.BodyTr>
+            {!isLocked && (
+              <SimpleTable.BodyTr>
+                <SimpleTable.Td colSpan={isEISREnabled ? 7 : 5}>
+                  <AddSpeciesButton disabled={isDisabled} onClick={addEmptySpecies} type="button">
+                    <Icon.Plus size={18} />
+                    Ajouter une espèce
+                  </AddSpeciesButton>
+                </SimpleTable.Td>
+              </SimpleTable.BodyTr>
+            )}
           </tbody>
         </SimpleTable.Table>
       </SpeciesTableWrapper>
@@ -429,7 +477,12 @@ export function SpeciesField() {
         </>
       )}
       <FieldsetGroupSeparator marginBottom={12} />
-      <FormikTextarea label="Observations (hors infraction) sur les espèces" name="speciesObservations" rows={2} />
+      <FormikTextarea
+        label="Observations (hors infraction) sur les espèces"
+        name="speciesObservations"
+        readOnly={isLocked}
+        rows={2}
+      />
       {speciesToDeleteIndex !== undefined && (
         <ConfirmationModal
           confirmationButtonLabel="Confirmer la suppression"
@@ -450,3 +503,7 @@ export function SpeciesField() {
     </FieldsetGroup>
   )
 }
+
+const WeightControlMethodSelect = styled(FormikSelect)`
+  margin-top: 12px;
+`

@@ -1,32 +1,32 @@
 import { ActionFormHeader } from '@features/Mission/components/MissionForm/ActionForm/shared/ActionFormHeader'
-import { DatePickerField } from '@features/Mission/components/MissionForm/ActionForm/shared/DatePickerField'
 import { FormikGangwayField } from '@features/Mission/components/MissionForm/ActionForm/shared/FormikGangwayField'
 import { FormikINNRadio } from '@features/Mission/components/MissionForm/ActionForm/shared/FormikINNRadio'
-import { FormikSpeciesQuantitySeized } from '@features/Mission/components/MissionForm/ActionForm/shared/FormikSpeciesQuantitySeized'
 import { StampEISRModeEffect } from '@features/Mission/components/MissionForm/ActionForm/shared/StampEISRModeEffect'
 import { UpdateMissionActionCompletionEffect } from '@features/Mission/components/MissionForm/ActionForm/shared/UpdateMissionActionCompletionEffect'
 import { useIsMissionEnded } from '@features/Mission/components/MissionForm/hooks/useIsMissionEnded'
-import { FormikCheckbox, FormikEffect, FormikTextarea, Icon } from '@mtes-mct/monitor-ui'
+import { FormikEffect, Icon } from '@mtes-mct/monitor-ui'
 import { Formik } from 'formik'
 import { noop } from 'lodash-es'
-import styled from 'styled-components'
 
 import { getSeaControlFormCompletionSchema, SeaControlFormLiveSchema } from './schemas'
 import { useIsEISREnabled } from '../hooks/useIsEISREnabled'
+import { ActionDateField } from './shared/ActionDateField'
+import { ActionLocationField } from './shared/ActionLocationField'
 import { ControlQualityField } from './shared/ControlQualityField'
 import { DiscardedSpeciesField } from './shared/DiscardedSpeciesField'
 import { FormikAuthor } from './shared/FormikAuthor'
-import { FormikCoordinatesPicker } from './shared/FormikCoordinatesPicker'
 import { FormikMultiInfractionPicker } from './shared/FormikMultiInfractionPicker'
 import { FormikOtherControlsCheckboxes } from './shared/FormikOtherControlsCheckboxes'
 import { FormikRevalidationEffect } from './shared/FormikRevalidationEffect'
 import { GearsField } from './shared/GearsField'
 import { LicencesAndLogbookField } from './shared/LicencesAndLogbookField'
+import { LockedFormikGuard } from './shared/LockedFormikGuard'
+import { OtherCommentsField } from './shared/OtherCommentsField'
+import { SeizureField } from './shared/SeizureField'
 import { SpeciesField } from './shared/SpeciesField'
 import { VesselField } from './shared/VesselField'
 import { VesselFleetSegmentsField } from './shared/VesselFleetSegmentsField'
 import { getVesselName, validateBeforeOnChange } from './utils'
-import { FieldsetGroup } from '../shared/FieldsetGroup'
 import { FormBody } from '../shared/FormBody'
 
 import type { MissionActionFormValues } from '../types'
@@ -44,7 +44,7 @@ export function SeaControlForm({ initialValues, onChange }: SeaControlFormProps)
   return (
     <Formik initialValues={initialValues} onSubmit={noop} validationSchema={validationSchema}>
       {({ validateForm, values }) => (
-        <>
+        <LockedFormikGuard>
           <FormikEffect onChange={validateBeforeOnChange(initialValues, validateForm, onChange)} />
           <FormikRevalidationEffect />
           <StampEISRModeEffect />
@@ -57,9 +57,9 @@ export function SeaControlForm({ initialValues, onChange }: SeaControlFormProps)
           <FormBody>
             <VesselField />
 
-            <DatePickerField />
+            <ActionDateField />
 
-            <FormikCoordinatesPicker />
+            <ActionLocationField />
 
             {isEISREnabled && <FormikGangwayField />}
 
@@ -71,18 +71,14 @@ export function SeaControlForm({ initialValues, onChange }: SeaControlFormProps)
 
             {isEISREnabled && <DiscardedSpeciesField />}
 
-            <SeizureFieldsetGroup isLight legend="Appréhension et déroutement">
-              <FormikCheckbox label="Appréhension d’engin(s)" name="hasSomeGearsSeized" />
-              <FormikCheckbox label="Appréhension d’espèce(s)" name="hasSomeSpeciesSeized" />
-              <FormikSpeciesQuantitySeized />
-              <FormikCheckbox label="Appréhension et déroutement du navire" name="seizureAndDiversion" />
-            </SeizureFieldsetGroup>
+            <SeizureField
+              legend="Appréhension et déroutement"
+              vesselSeizureLabel="Appréhension et déroutement du navire"
+            />
 
             <FormikMultiInfractionPicker addButtonLabel="Ajouter une infraction" label="Infractions" />
 
-            <FieldsetGroup isLight legend="Autres observations">
-              <FormikTextarea isLabelHidden label="Autres observations" name="otherComments" rows={2} />
-            </FieldsetGroup>
+            <OtherCommentsField />
 
             <hr />
 
@@ -96,16 +92,8 @@ export function SeaControlForm({ initialValues, onChange }: SeaControlFormProps)
 
             <FormikAuthor />
           </FormBody>
-        </>
+        </LockedFormikGuard>
       )}
     </Formik>
   )
 }
-
-const SeizureFieldsetGroup = styled(FieldsetGroup)`
-  > div {
-    > .Field-Checkbox:not(:first-child) {
-      margin-top: 16px;
-    }
-  }
-`

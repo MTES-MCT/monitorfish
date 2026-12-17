@@ -12,9 +12,10 @@ type NetFieldsProps = Readonly<{
   gear: Gear | undefined
   gearOnboard: MissionAction.GearControl
   index: number
+  readOnly?: boolean
   typedError: PartialDeep<MissionAction.GearControl>[] | undefined
 }>
-export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsProps) {
+export function NetFields({ gear, gearOnboard, index, readOnly = false, typedError }: NetFieldsProps) {
   return (
     <FieldGroup>
       <StyledFieldGroup isInline>
@@ -23,6 +24,7 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           isRequired={!!gear?.isMeshRequiredForSegment}
           label="Maillage déclaré"
           name={`gearOnboard[${index}].control.declaredMeshMm`}
+          readOnly={readOnly}
           unit="mm"
         />
         <FormikNumberInput
@@ -31,12 +33,14 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           isUndefinedWhenDisabled
           label="Maillage mesuré"
           name={`gearOnboard[${index}].control.controlledMeshMm`}
+          readOnly={readOnly}
           unit="mm"
         />
         <FormikNumberInput
           isErrorMessageHidden
           label="Longueur déclarée"
           name={`gearOnboard[${index}].control.declaredLengthM`}
+          readOnly={readOnly}
           unit="m"
         />
         <FormikNumberInput
@@ -45,6 +49,7 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           isUndefinedWhenDisabled
           label="Longueur mesurée"
           name={`gearOnboard[${index}].control.controlledLengthM`}
+          readOnly={readOnly}
           unit="m"
         />
       </StyledFieldGroup>
@@ -65,6 +70,7 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           isErrorMessageHidden
           label="Hauteur de chute decl."
           name={`gearOnboard[${index}].control.declaredDropHeightM`}
+          readOnly={readOnly}
           unit="m"
         />
         <FormikNumberInput
@@ -73,6 +79,7 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           isUndefinedWhenDisabled
           label="Hauteur de chute mes."
           name={`gearOnboard[${index}].control.controlledDropHeightM`}
+          readOnly={readOnly}
           unit="m"
         />
       </StyledFieldGroup>

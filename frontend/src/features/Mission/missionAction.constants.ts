@@ -54,5 +54,29 @@ export namespace MissionAction {
     SAMPLING = 'SAMPLING',
     NOT_APPLICABLE = 'NOT_APPLICABLE'
   }
+
+  export const WEIGHT_CONTROL_METHOD_LABEL: Record<
+    Exclude<WeightControlMethod, WeightControlMethod.NOT_APPLICABLE>,
+    string
+  > = {
+    [WeightControlMethod.CRATE_COUNT]: 'Décompte des caisses',
+    [WeightControlMethod.SAMPLING]: 'Échantillonnage',
+    [WeightControlMethod.WEIGHING]: 'Suivi des opérations de pesée par les inspecteurs'
+  }
+
+  export enum WeighingDerogationType {
+    ONBOARD_WEIGHING = 'ONBOARD_WEIGHING',
+    WEIGHING_AFTER_TRANSPORT = 'WEIGHING_AFTER_TRANSPORT'
+  }
+
+  export enum GoodsDestination {
+    LANDING_MEMBER_STATE = 'LANDING_MEMBER_STATE',
+    OTHER_MEMBER_STATE = 'OTHER_MEMBER_STATE'
+  }
+
+  export const GOODS_DESTINATION_LABEL: Record<GoodsDestination, string> = {
+    [GoodsDestination.LANDING_MEMBER_STATE]: 'Etat membre du débarquement',
+    [GoodsDestination.OTHER_MEMBER_STATE]: 'Autre état membre'
+  }
 }
 /* eslint-enable sort-keys-fix/sort-keys-fix, typescript-sort-keys/string-enum */

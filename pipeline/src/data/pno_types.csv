@@ -1,27 +1,27 @@
-id,name,minimum_notification_period,has_designated_ports,is_duration_class
-2,Ports désignés cabillaud,4.0,True,False
-3,Ports désignés merlu,4.0,True,False
-4,Ports désignés espèces eaux profondes,4.0,True,False
-5,Ports désignés petits pélagiques,4.0,True,False
-6,Ports désignés sole,4.0,True,False
-7,Ports désignés thon rouge,4.0,True,False
-8,Ports désignés espadon,4.0,True,False
-9,Ports désignés corail rouge,4.0,True,False
-10,Préavis navire tiers,4.0,True,False
-11,Préavis communautaire,4.0,False,False
-12,Préavis senne de plage,4.0,False,False
-13,Préavis sans capture,0.5,False,False
-14,Marée ≥ 96h,4.0,False,True
-15,Marée < 96h,2.0,False,True
-16,Marée ≥ 96h,4.0,False,True
-17,Marée 24-96h,3.0,False,True
-18,Marée < 24h,1.0,False,True
-19,Préavis NAMO - coquille Saint-Jacques navires 22-29-35,0.5,False,False
-20,Marée ≥ 96h,4.0,False,True
-21,Marée 24-96h,3.0,False,True
-22,Marée < 24h,1.0,False,True
-23,Marée ≥ 24h,4.0,False,True
-24,Marée < 24h,1.0,False,True
-25,Préavis Corse,4.0,False,False
-26,Préavis ports désignés anchois,4.0,False,False
-27,Préavis 0,0.5,False,False
+id,name,minimum_notification_period,has_designated_ports,is_duration_class,display_order
+2,Ports désignés cabillaud,4.0,True,False,4
+3,Ports désignés merlu,4.0,True,False,8
+4,Ports désignés espèces eaux profondes,4.0,True,False,7
+5,Ports désignés petits pélagiques,4.0,True,False,9
+6,Ports désignés sole,4.0,True,False,11
+7,Ports désignés thon rouge,4.0,True,False,12
+8,Ports désignés espadon,4.0,True,False,6
+9,Ports désignés corail rouge,4.0,True,False,5
+10,Navire tiers,4.0,True,False,16
+11,Navire communautaire,4.0,False,False,15
+12,Ports désignés senne de plage,4.0,False,False,10
+13,Préavis sans capture,0.5,False,False,2
+14,Marée ≥ 96h,4.0,False,True,
+15,Marée < 96h,2.0,False,True,
+16,Marée ≥ 96h,4.0,False,True,
+17,Marée 24-96h,3.0,False,True,
+18,Marée < 24h,1.0,False,True,
+19,"Préavis CSJ - Navires 22, 29 ou 35",0.5,False,False,14
+20,Marée ≥ 96h,4.0,False,True,
+21,Marée 24-96h,3.0,False,True,
+22,Marée < 24h,1.0,False,True,
+23,Marée ≥ 24h,4.0,False,True,
+24,Marée < 24h,1.0,False,True,
+25,Préavis Corse,4.0,False,False,13
+26,Ports désignés anchois,4.0,False,False,3
+27,Préavis zéro,0.5,False,False,1

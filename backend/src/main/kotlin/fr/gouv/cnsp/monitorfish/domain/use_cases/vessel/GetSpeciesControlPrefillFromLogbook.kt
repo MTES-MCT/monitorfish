@@ -26,11 +26,11 @@ class GetSpeciesControlPrefillFromLogbook(
 
         data class FarData(
             val faoZones: MutableSet<String>,
-            val presentationCodes: MutableSet<String>,
             var declaredWeight: Double,
         )
 
-        val farBySpecies = mutableMapOf<String, FarData>()
+        // From FAR messages: one catch entry per (species, presentation), as the control is done per presentation.
+        val farBySpeciesAndPresentation = mutableMapOf<Pair<String, String?>, FarData>()
         messages
             .filter { it.messageType == "FAR" }
             .mapNotNull { it.message as? FAR }
@@ -38,9 +38,11 @@ class GetSpeciesControlPrefillFromLogbook(
             .flatMap { it.catches }
             .forEach { catch ->
                 val species = catch.species ?: return@forEach
-                val data = farBySpecies.getOrPut(species) { FarData(mutableSetOf(), mutableSetOf(), 0.0) }
+                val data =
+                    farBySpeciesAndPresentation.getOrPut(species to catch.presentation) {
+                        FarData(mutableSetOf(), 0.0)
+                    }
                 catch.faoZone?.let { data.faoZones.add(it) }
-                catch.presentation?.let { data.presentationCodes.add(it) }
                 // FAR weights are live weight ("poids vif"): divide by the conversion factor to get the net
                 // weight, so the declared quantity is comparable with the weights measured during the control.
                 catch.weight?.let { weight ->
@@ -71,10 +73,11 @@ class GetSpeciesControlPrefillFromLogbook(
 
         // Catch entries from FAR
         val catches =
-            farBySpecies.map { (species, farData) ->
+            farBySpeciesAndPresentation.map { (key, farData) ->
+                val (species, presentation) = key
                 SpeciesControlPrefill(speciesCode = species).apply {
                     faoZones = farData.faoZones.toList().takeIf { it.isNotEmpty() }
-                    presentationCodes = farData.presentationCodes.toList().takeIf { it.isNotEmpty() }
+                    presentationCodes = presentation?.let { listOf(it) }
                     declaredWeight = farData.declaredWeight.takeIf { it > 0.0 }
                 }
             }

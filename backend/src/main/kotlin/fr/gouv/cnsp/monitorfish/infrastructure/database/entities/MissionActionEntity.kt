@@ -9,12 +9,14 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Discarde
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.FleetSegment
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.FlightGoal
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GoodsDestination
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Infraction
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionAction
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionReporting
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionVesselGroup
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.SpeciesOnboardControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WeighingDerogationType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WeightControlMethod
 import fr.gouv.cnsp.monitorfish.infrastructure.database.entities.converters.CountryCodeConverter
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType
@@ -135,9 +137,18 @@ class MissionActionEntity(
     @Column(name = "hold_controlled_after_unloading")
     @Enumerated(EnumType.STRING)
     val holdControlledAfterUnloading: ControlCheck? = null,
-    @Column(name = "weighing_operations_monitored_by_inspectors")
+    @Column(name = "weighing_derogation")
     @Enumerated(EnumType.STRING)
-    val weighingOperationsMonitoredByInspectors: ControlCheck? = null,
+    val weighingDerogation: ControlCheck? = null,
+    @Column(name = "weighing_derogation_type")
+    @Enumerated(EnumType.STRING)
+    val weighingDerogationType: WeighingDerogationType? = null,
+    @Column(name = "weighing_derogation_valid")
+    @Enumerated(EnumType.STRING)
+    val weighingDerogationValid: ControlCheck? = null,
+    @Column(name = "goods_destination")
+    @Enumerated(EnumType.STRING)
+    val goodsDestination: GoodsDestination? = null,
     @Column(name = "licences_and_logbook_observations")
     val licencesAndLogbookObservations: String? = null,
     @Type(JsonBinaryType::class)
@@ -267,7 +278,10 @@ class MissionActionEntity(
                 weightControlMethod = missionAction.weightControlMethod,
                 approvedWeighingOperatorInformation = missionAction.approvedWeighingOperatorInformation,
                 holdControlledAfterUnloading = missionAction.holdControlledAfterUnloading,
-                weighingOperationsMonitoredByInspectors = missionAction.weighingOperationsMonitoredByInspectors,
+                weighingDerogation = missionAction.weighingDerogation,
+                weighingDerogationType = missionAction.weighingDerogationType,
+                weighingDerogationValid = missionAction.weighingDerogationValid,
+                goodsDestination = missionAction.goodsDestination,
                 infractions = mapper.writeValueAsString(missionAction.infractions),
                 licencesAndLogbookObservations = missionAction.licencesAndLogbookObservations,
                 speciesObservations = missionAction.speciesObservations,
@@ -353,7 +367,10 @@ class MissionActionEntity(
             weightControlMethod = weightControlMethod,
             approvedWeighingOperatorInformation = approvedWeighingOperatorInformation,
             holdControlledAfterUnloading = holdControlledAfterUnloading,
-            weighingOperationsMonitoredByInspectors = weighingOperationsMonitoredByInspectors,
+            weighingDerogation = weighingDerogation,
+            weighingDerogationType = weighingDerogationType,
+            weighingDerogationValid = weighingDerogationValid,
+            goodsDestination = goodsDestination,
             licencesAndLogbookObservations = licencesAndLogbookObservations,
             infractions = deserializeJSONList(mapper, infractions, Infraction::class.java),
             speciesObservations = speciesObservations,

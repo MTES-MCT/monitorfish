@@ -10,9 +10,10 @@ import type { PartialDeep } from 'type-fest'
 type DredgesFieldsProps = Readonly<{
   gearOnboard: MissionAction.GearControl
   index: number
+  readOnly?: boolean
   typedError: PartialDeep<MissionAction.GearControl>[] | undefined
 }>
-export function DredgesFields({ gearOnboard, index, typedError }: DredgesFieldsProps) {
+export function DredgesFields({ gearOnboard, index, readOnly = false, typedError }: DredgesFieldsProps) {
   return (
     <>
       <StyledFieldGroup isInline>
@@ -21,6 +22,7 @@ export function DredgesFields({ gearOnboard, index, typedError }: DredgesFieldsP
           isErrorMessageHidden
           label="Diamètre anneaux decl."
           name={`gearOnboard[${index}].control.declaredRingsDiameterMm`}
+          readOnly={readOnly}
           unit="mm"
         />
         <FormikNumberInput
@@ -29,12 +31,14 @@ export function DredgesFields({ gearOnboard, index, typedError }: DredgesFieldsP
           isUndefinedWhenDisabled
           label="Diamètre anneaux mes."
           name={`gearOnboard[${index}].control.controlledRingsDiameterMm`}
+          readOnly={readOnly}
           unit="mm"
         />
         <FormikNumberInput
           isErrorMessageHidden
           label="Écartement dents decl."
           name={`gearOnboard[${index}].control.declaredTeethSpacingCm`}
+          readOnly={readOnly}
           unit="cm"
         />
         <FormikNumberInput
@@ -43,6 +47,7 @@ export function DredgesFields({ gearOnboard, index, typedError }: DredgesFieldsP
           isUndefinedWhenDisabled
           label="Écartement dents mes."
           name={`gearOnboard[${index}].control.controlledTeethSpacingCm`}
+          readOnly={readOnly}
           unit="cm"
         />
       </StyledFieldGroup>
@@ -64,11 +69,13 @@ export function DredgesFields({ gearOnboard, index, typedError }: DredgesFieldsP
           isErrorMessageHidden
           label="Nombre de bâtons"
           name={`gearOnboard[${index}].control.declaredGaffsCount`}
+          readOnly={readOnly}
         />
         <FormikNumberInput
           isErrorMessageHidden
           label="Nombre de dragues"
           name={`gearOnboard[${index}].control.declaredDredgesCount`}
+          readOnly={readOnly}
         />
       </StyledFieldGroup>
       {getGearControlError(typedError, index, 'control.declaredDredgesCount') && (

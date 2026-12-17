@@ -15,6 +15,8 @@ import { measurementReducer, type MeasurementState } from '@features/Measurement
 import { missionFormReducer } from '@features/Mission/components/MissionForm/slice'
 import { missionListReducer, type MissionListState } from '@features/Mission/components/MissionList/slice'
 import { newFeaturesReducer, type NewFeaturesState } from '@features/NewFeatures/slice'
+import { liveVesselConfirmationReducer } from '@features/PositionReplay/liveVesselConfirmationSlice'
+import { positionReplayReducer } from '@features/PositionReplay/slice'
 import { priorNotificationReducer, type PriorNotificationState } from '@features/PriorNotification/slice'
 import { backofficePriorNotificationReducer } from '@features/PriorNotification/slice.backoffice'
 import { backofficeProducerOrganizationMembershipReducer } from '@features/ProducerOrganizationMembership/slice.backoffice'
@@ -22,6 +24,7 @@ import { regulatoryLayerSearchReducer } from '@features/Regulation/components/Re
 import { regulationReducer, type RegulationState } from '@features/Regulation/slice'
 import { reportingTableFiltersReducer } from '@features/Reporting/components/ReportingTable/Filters/slice'
 import { reportingReducer, type ReportingState } from '@features/Reporting/slice'
+import { semaphoresPersistedReducer } from '@features/Semaphores/slice'
 import { sideWindowReducer } from '@features/SideWindow/slice'
 import { startupNotificationReducer, type StartupNotificationState } from '@features/StartupNotification/slice'
 import { stationReducer } from '@features/Station/slice'
@@ -124,6 +127,7 @@ export const mainReducer = {
     { ...getCommonPersistReducerConfig<LayerState>('mainPersistorLayer', ['isBaseMapCachedLocally']) },
     layerReducer
   ),
+  liveVesselConfirmation: liveVesselConfirmationReducer,
   measurement: persistReducerTyped(
     { ...getCommonPersistReducerConfig<MeasurementState>('mainPersistorMeasurement', ['measurementsDrawed']) },
     measurementReducer
@@ -144,6 +148,7 @@ export const mainReducer = {
     { ...getCommonPersistReducerConfig<NewFeaturesState>('mainPersistorNewFeatures', ['checkedFeatures']) },
     newFeaturesReducer
   ),
+  positionReplay: positionReplayReducer,
   priorNotification: persistReducerTyped(
     {
       ...getCommonPersistReducerConfig<PriorNotificationState>('mainPersistorPriorNotification', ['listFilterValues'])
@@ -158,6 +163,7 @@ export const mainReducer = {
     reportingReducer
   ),
   reportingTableFilters: reportingTableFiltersReducer,
+  semaphores: semaphoresPersistedReducer,
   sideWindow: sideWindowReducer,
   startupNotification: persistReducerTyped(
     {

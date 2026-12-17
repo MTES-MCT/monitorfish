@@ -128,3 +128,17 @@ et les consommateurs externes lisent le même type.
 - L'endpoint `PUT /api/v1/mission_actions/{id}/species_onboard/{speciesIndex}` renvoie
   `PublicMissionActionDataOutput`, mais son corps (`UpdateMissionActionSpeciesOnboardDataInput`)
   n'est pas dans le contrat.
+
+## Évolution : `/api/v2/mission_actions` (2026-12)
+
+La refonte de la pesée dans le CR de contrôle à la débarque (M3) supprime le champ
+`weighingOperationsMonitoredByInspectors` (devenu la valeur `WEIGHING` de `weightControlMethod`) et ajoute la dérogation
+à la pesée. Pour respecter la règle de compatibilité ascendante :
+
+- `/api/v1/mission_actions` garde la forme du contrat v1 : `weighingOperationsMonitoredByInspectors` y est `@Deprecated`
+  et dérivé de `weightControlMethod`, et les champs de dérogation n'y sont pas exposés ;
+- `/api/v2/mission_actions` (GET, PATCH, PUT des espèces) sert les types du package `contract.v2`, sans le champ supprimé
+  et avec les champs de dérogation. La BFF utilise aussi le type v2 ;
+- le chemin `/api/v2/mission_actions/*` doit être ajouté à `MONITORFISH_API_PROTECTED_PUBLIC_PATHS`, comme celui de la v1.
+
+La v1 sera retirée quand ses consommateurs (RapportNav) seront passés à la v2.

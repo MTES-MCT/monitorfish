@@ -1,11 +1,14 @@
 import { VesselSidebarFleetSegments } from '@features/FleetSegment/components/VesselSidebarFleetSegments'
 import { getLogbookTripsOptions } from '@features/Logbook/components/VesselLogbook/LogbookMessages/utils'
+import { UnavailableDuringPositionReplay } from '@features/PositionReplay/components/UnavailableDuringPositionReplay'
+import { DataKind, selectIsDataAvailable } from '@features/PositionReplay/replayableData'
+import { selectPositionsDateTime } from '@features/PositionReplay/selectors'
 import { LogbookRiskElements } from '@features/RiskElement/components/LogbookRiskElements'
 import { SidebarZone } from '@features/Vessel/components/VesselSidebar/components/common/common.style'
 import { updateVesselTrackAndLogbookFromTrip } from '@features/Vessel/useCases/updateVesselTrackAndLogbookFromTrip'
 import { useMainAppDispatch } from '@hooks/useMainAppDispatch'
 import { useMainAppSelector } from '@hooks/useMainAppSelector'
-import { Accent, Icon, IconButton, Select, Tag, THEME } from '@mtes-mct/monitor-ui'
+import { Accent, customDayjs, Icon, IconButton, Select, Tag, THEME } from '@mtes-mct/monitor-ui'
 import { skipToken } from '@reduxjs/toolkit/query'
 import { useIsSuperUser } from 'auth/hooks/useIsSuperUser'
 import { useMemo } from 'react'
@@ -46,6 +49,8 @@ export function LogbookSummary({ showLogbookMessages }: LogbookSummaryProps) {
   const isFirstVoyage = useMainAppSelector(state => state.fishingActivities.isFirstVoyage)
   const isLastVoyage = useMainAppSelector(state => state.fishingActivities.isLastVoyage)
   const tripNumber = useMainAppSelector(state => state.fishingActivities.tripNumber)
+  const positionsDateTime = useMainAppSelector(selectPositionsDateTime)
+  const areFleetSegmentsAvailable = useMainAppSelector(state => selectIsDataAvailable(state, DataKind.FLEET_SEGMENTS))
 
   const { data: logbookTrips } = useGetLogbookTripsQuery(selectedVesselIdentity?.internalReferenceNumber ?? skipToken)
 
@@ -65,14 +70,27 @@ export function LogbookSummary({ showLogbookMessages }: LogbookSummaryProps) {
     dispatch(updateVesselTrackAndLogbookFromTrip(selectedVesselIdentity, NavigateTo.EQUALS, true, nextTripNumber))
   }
 
+  const fleetSegments = areFleetSegmentsAvailable ? (
+    <StyledVesselSidebarFleetSegments
+      activityOrigin={selectedVessel?.activityOrigin}
+      segments={selectedVessel?.riskFactor?.segments}
+    />
+  ) : (
+    <StyledUnavailableDuringPositionReplay
+      message="En mode rejeu, les segments de flotte ne sont pas calculés."
+      title="Segments de flotte"
+    />
+  )
+
   if (!logbookMessages) {
     return (
       <Body>
-        <StyledVesselSidebarFleetSegments
-          activityOrigin={selectedVessel?.activityOrigin}
-          segments={selectedVessel?.riskFactor?.segments}
-        />
-        <NoFishingActivities data-cy="vessel-fishing">Ce navire n’a pas envoyé de message JPE.</NoFishingActivities>
+        {fleetSegments}
+        <NoFishingActivities data-cy="vessel-fishing">
+          {positionsDateTime
+            ? `Aucune marée en cours le ${customDayjs.utc(positionsDateTime).format('DD/MM/YYYY à HH[h]mm')} (UTC).`
+            : 'Ce navire n’a pas envoyé de message JPE.'}
+        </NoFishingActivities>
       </Body>
     )
   }
@@ -81,10 +99,7 @@ export function LogbookSummary({ showLogbookMessages }: LogbookSummaryProps) {
     <>
       {logbookMessages ? (
         <Body>
-          <StyledVesselSidebarFleetSegments
-            activityOrigin={selectedVessel?.activityOrigin}
-            segments={selectedVessel?.riskFactor?.segments}
-          />
+          {fleetSegments}
           <SidebarZone>
             <Title $hasTwoLines={false}>
               <Text $hasTwoLines>
@@ -272,6 +287,10 @@ const NoFishingActivities = styled.div`
 
 const StyledVesselSidebarFleetSegments = styled(VesselSidebarFleetSegments)`
   margin-bottom: 10px;
+`
+
+const StyledUnavailableDuringPositionReplay = styled(UnavailableDuringPositionReplay)`
+  margin: 0 0 10px;
 `
 
 export const PreviousTrip = styled(IconButton)<{

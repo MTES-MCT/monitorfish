@@ -21,7 +21,13 @@ export const FormBody = styled.div`
 
   /* TODO Normalize that in monitor-ui (check with Adeline). Maybe Size.NORMAL vs Size.LARGE? + Auto-Resize. */
   .Field-Textarea {
-    textarea {
+    textarea[readonly] {
+      border: 0 !important;
+      padding: 0 !important;
+      resize: none;
+    }
+
+    textarea:not([readonly]) {
       resize: vertical;
     }
   }

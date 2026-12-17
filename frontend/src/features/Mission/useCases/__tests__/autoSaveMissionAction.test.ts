@@ -1,7 +1,9 @@
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { missionActionApi } from '@features/Mission/missionActionApi'
 import { autoSaveMissionAction, resetMissionActionSaves } from '@features/Mission/useCases/autoSaveMissionAction'
+import { addSideWindowBanner } from '@features/SideWindow/useCases/addSideWindowBanner'
 import { beforeEach, describe, expect, it } from '@jest/globals'
+import { logSoftError } from '@utils/logSoftError'
 import { omit } from 'lodash-es'
 
 import type { MissionActionFormValues } from '@features/Mission/components/MissionForm/types'
@@ -201,5 +203,40 @@ describe('autoSaveMissionAction()', () => {
     expect(savedId).toBe(20632)
     expect(createMissionActionMock).toHaveBeenCalledTimes(1)
     expect(updateMissionActionMock).not.toHaveBeenCalled()
+  })
+
+  it('Should not save a locked action', async () => {
+    // When
+    const savedId = await autoSaveMissionAction(
+      { ...getDraftActionFormValues('draft-key-locked'), id: 20632, isLocked: true },
+      43969,
+      true
+    )(dispatch, getState, undefined)
+
+    // Then
+    expect(savedId).toBe(20632)
+    expect(createMissionActionMock).not.toHaveBeenCalled()
+    expect(updateMissionActionMock).not.toHaveBeenCalled()
+    expect(dispatch).not.toHaveBeenCalled()
+  })
+
+  it('Should tell the operator that the control is locked When the API refuses the update for that reason', async () => {
+    // Given
+    updateMissionActionMock.mockReturnValue({
+      unwrap: () => Promise.reject(Object.assign(new Error(), { responseData: { code: 'MISSION_ACTION_LOCKED' } }))
+    })
+
+    // When
+    await autoSaveMissionAction({ ...getDraftActionFormValues('draft-key-refused'), id: 20632 }, 43969, true)(
+      dispatch,
+      getState,
+      undefined
+    )
+    ;(logSoftError as jest.Mock).mock.calls[0][0].callback()
+
+    // Then
+    expect(addSideWindowBanner).toHaveBeenCalledWith(
+      expect.objectContaining({ children: 'L’unité a clôturé ce contrôle, il n’est plus modifiable.' })
+    )
   })
 })

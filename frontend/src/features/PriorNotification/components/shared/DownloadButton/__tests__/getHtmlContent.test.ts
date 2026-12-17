@@ -573,7 +573,7 @@ describe('PriorNotificationCard/utils.getHtmlContent()', () => {
         longitude: undefined,
         note: undefined,
         pnoTypes: [
-          { minimumNotificationPeriod: 0.5, pnoTypeName: 'Préavis 0' },
+          { minimumNotificationPeriod: 0.5, pnoTypeName: 'Préavis zéro' },
           {
             minimumNotificationPeriod: 4,
             pnoTypeName: 'Préavis type A'

@@ -3,6 +3,7 @@ import { Ellipsised } from '@components/Ellipsised'
 import { Bold } from '@components/style'
 import { DISCARD_REASON_AS_OPTIONS } from '@features/Mission/components/MissionForm/ActionForm/shared/constants'
 import { getDefaultFaoZones } from '@features/Mission/components/MissionForm/ActionForm/utils'
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { useIsEISREnabled } from '@features/Mission/components/MissionForm/hooks/useIsEISREnabled'
 import { DISCARD_REASON_LABEL } from '@features/Mission/constants'
 import { MissionAction } from '@features/Mission/missionAction.types'
@@ -31,6 +32,7 @@ import type { MissionActionFormValues } from '../../types'
 import type { Specy } from 'domain/types/specy'
 
 export function DiscardedSpeciesField() {
+  const isLocked = useIsActionLocked()
   const { values } = useFormikContext<MissionActionFormValues>()
   const [input, , helper] = useField<MissionActionFormValues['discardedSpecies']>('discardedSpecies')
   const isEISREnabled = useIsEISREnabled(values.actionDatetimeUtc, values.isEISR)
@@ -111,7 +113,7 @@ export function DiscardedSpeciesField() {
     return <FieldsetGroupSpinner isLight legend="Rejets" />
   }
 
-  const isDisabled = values.isUnitBoarded === false
+  const isDisabled = isLocked || values.isUnitBoarded === false
 
   return (
     <FieldsetGroup isLight legend="Rejets">
@@ -130,7 +132,7 @@ export function DiscardedSpeciesField() {
           </SimpleTable.Head>
           <tbody>
             {(input.value ?? []).map((discard, index) => {
-              const isActive = isRowActive(index)
+              const isActive = !isLocked && isRowActive(index)
               const isHovered = hoveredIndex === index
               const discardReasonDisplay = discard.discardReason
                 ? `${discard.discardReason} - ${DISCARD_REASON_LABEL[discard.discardReason]}`
@@ -213,14 +215,16 @@ export function DiscardedSpeciesField() {
                 </SpeciesTableRow>
               )
             })}
-            <SimpleTable.BodyTr>
-              <SimpleTable.Td colSpan={5}>
-                <AddSpeciesButton disabled={isDisabled} onClick={addEmptyDiscard} type="button">
-                  <Icon.Plus size={18} />
-                  Ajouter une espèce rejetée
-                </AddSpeciesButton>
-              </SimpleTable.Td>
-            </SimpleTable.BodyTr>
+            {!isLocked && (
+              <SimpleTable.BodyTr>
+                <SimpleTable.Td colSpan={5}>
+                  <AddSpeciesButton disabled={isDisabled} onClick={addEmptyDiscard} type="button">
+                    <Icon.Plus size={18} />
+                    Ajouter une espèce rejetée
+                  </AddSpeciesButton>
+                </SimpleTable.Td>
+              </SimpleTable.BodyTr>
+            )}
           </tbody>
         </SimpleTable.Table>
       </SpeciesTableWrapper>

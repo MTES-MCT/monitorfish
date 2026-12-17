@@ -10,9 +10,10 @@ import type { PartialDeep } from 'type-fest'
 type TrapsFieldsProps = Readonly<{
   gearOnboard: MissionAction.GearControl
   index: number
+  readOnly?: boolean
   typedError: PartialDeep<MissionAction.GearControl>[] | undefined
 }>
-export function TrapsFields({ gearOnboard, index, typedError }: TrapsFieldsProps) {
+export function TrapsFields({ gearOnboard, index, readOnly = false, typedError }: TrapsFieldsProps) {
   return (
     <>
       <StyledFieldGroup isInline>
@@ -20,6 +21,7 @@ export function TrapsFields({ gearOnboard, index, typedError }: TrapsFieldsProps
           isErrorMessageHidden
           label="Nb de casiers déclarés"
           name={`gearOnboard[${index}].control.declaredTrapsCount`}
+          readOnly={readOnly}
         />
         <FormikNumberInput
           disabled={!gearOnboard.gearWasControlled}
@@ -27,6 +29,7 @@ export function TrapsFields({ gearOnboard, index, typedError }: TrapsFieldsProps
           isUndefinedWhenDisabled
           label="Nb de casiers contrôlés"
           name={`gearOnboard[${index}].control.controlledTrapsCount`}
+          readOnly={readOnly}
         />
       </StyledFieldGroup>
       {getGearControlError(typedError, index, 'control.declaredTrapsCount') && (

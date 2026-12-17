@@ -24,9 +24,18 @@ type MeshFieldsProps = Readonly<{
   index: number
   /** Optional side label (e.g. "Bâbord" / "Tribord") rendered above the fields. */
   label?: string
+  readOnly?: boolean
   typedError: PartialDeep<MissionAction.GearControl>[] | undefined
 }>
-export function MeshFields({ basePath = 'control', gear, gearOnboard, index, label, typedError }: MeshFieldsProps) {
+export function MeshFields({
+  basePath = 'control',
+  gear,
+  gearOnboard,
+  index,
+  label,
+  readOnly = false,
+  typedError
+}: MeshFieldsProps) {
   const { values } = useFormikContext<MissionActionFormValues>()
   const isEISREnabled = useIsEISREnabled(values.actionDatetimeUtc, values.isEISR)
 
@@ -45,6 +54,7 @@ export function MeshFields({ basePath = 'control', gear, gearOnboard, index, lab
           isRequired={!!gear?.isMeshRequiredForSegment}
           label="Maillage déclaré"
           name={fieldName('declaredMeshMm')}
+          readOnly={readOnly}
           unit="mm"
         />
         <FormikNumberInput
@@ -53,12 +63,14 @@ export function MeshFields({ basePath = 'control', gear, gearOnboard, index, lab
           isUndefinedWhenDisabled
           label="Maillage mesuré"
           name={fieldName('controlledMeshMm')}
+          readOnly={readOnly}
           unit="mm"
         />
         <FormikNumberInput
           isErrorMessageHidden
           label="Maillage déclaré PMC"
           name={fieldName('declaredMeshSMPMm')}
+          readOnly={readOnly}
           unit="mm"
         />
         <FormikNumberInput
@@ -67,6 +79,7 @@ export function MeshFields({ basePath = 'control', gear, gearOnboard, index, lab
           isUndefinedWhenDisabled
           label="Maillage mesuré PMC"
           name={fieldName('controlledMeshSMPMm')}
+          readOnly={readOnly}
           unit="mm"
         />
       </StyledFieldGroup>
@@ -81,6 +94,7 @@ export function MeshFields({ basePath = 'control', gear, gearOnboard, index, lab
             isErrorMessageHidden
             label="Epaisseur moy. de fil"
             name={fieldName('declaredAverageWireThicknessMm')}
+            readOnly={readOnly}
             unit="mm"
           />
           <FormikSelect
@@ -88,6 +102,7 @@ export function MeshFields({ basePath = 'control', gear, gearOnboard, index, lab
             label="Type de fil"
             name={fieldName('declaredWireType')}
             options={WIRE_TYPE_OPTIONS}
+            readOnly={readOnly}
           />
         </StyledFieldGroup>
       )}

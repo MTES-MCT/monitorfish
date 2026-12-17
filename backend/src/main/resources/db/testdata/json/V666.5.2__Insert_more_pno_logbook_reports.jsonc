@@ -1215,7 +1215,7 @@
                     "isVerified": false,
                     "pnoTypes": [
                         {
-                            "pnoTypeName": "Préavis navire tiers",
+                            "pnoTypeName": "Navire tiers",
                             "hasDesignatedPorts": true,
                             "minimumNotificationPeriod": 4.0
                         }

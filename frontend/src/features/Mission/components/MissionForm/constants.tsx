@@ -31,6 +31,7 @@ export const MISSION_ACTION_FORM_VALUES_SKELETON: Undefine<MissionActionFormValu
   facade: undefined,
   gangwayPresentAndCompliant: undefined,
   gearOnboard: [],
+  goodsDestination: undefined,
   holdControlledAfterUnloading: undefined,
   id: undefined,
   infractions: [],
@@ -74,7 +75,9 @@ export const MISSION_ACTION_FORM_VALUES_SKELETON: Undefine<MissionActionFormValu
   vesselName: undefined,
   vmsEmissionControlBeforeArrival: undefined,
   weighingCertificateAndSystemsValid: undefined,
-  weighingOperationsMonitoredByInspectors: undefined,
+  weighingDerogation: undefined,
+  weighingDerogationType: undefined,
+  weighingDerogationValid: undefined,
   weightControlMethod: undefined
 }
 
@@ -158,3 +161,6 @@ export const GEAR_CATEGORIES_WITHOUT_LAST_HAUL = [
   'Engin inconnu',
   "Pas d'engin"
 ]
+
+export const MISSION_WITH_LOCKED_ACTION_MESSAGE =
+  'La mission ne peut pas être supprimée, car elle comporte au moins un contrôle clôturé par l’unité.'

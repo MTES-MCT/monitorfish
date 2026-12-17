@@ -4,7 +4,9 @@ import { ControlUnitListMapButton } from '@features/ControlUnit/components/Contr
 import { LayersSidebar } from '@features/LayersSidebar/components'
 import { RightMenuOnHoverArea } from '@features/Map/components/MapButtons/shared/RightMenuOnHoverArea'
 import { NewFeatures } from '@features/NewFeatures/components/NewFeatures'
+import { PositionReplayMapButton } from '@features/PositionReplay/components/PositionReplayMapButton'
 import { ReportingMapButton } from '@features/Reporting/components/ReportingMapButton'
+import { SemaphoreMapButton } from '@features/Semaphores/components/SemaphoreMapButton'
 import { UserFeedbackMapButton } from '@features/UserFeedback/components/UserFeedbackMapButton'
 import { AISVesselsButton } from '@features/Vessel/components/AISVesselsButton'
 import { VesselListMapButton } from '@features/Vessel/components/VesselListMapButton'
@@ -42,6 +44,9 @@ export function MapButtons() {
   )
   const isControlUnitListMapButtonDisplayed = useMainAppSelector(
     state => state.displayedComponent.isControlUnitListMapButtonDisplayed
+  )
+  const isSemaphoreMapButtonDisplayed = useMainAppSelector(
+    state => state.displayedComponent.isSemaphoreMapButtonDisplayed
   )
   const isBeaconMalfunctionsMapButtonDisplayed = useMainAppSelector(
     state => state.displayedComponent.isBeaconMalfunctionsMapButtonDisplayed
@@ -172,6 +177,11 @@ export function MapButtons() {
               <ControlUnitListMapButton />
             </MenuItem>
           )}
+          {isSuperUser && isSemaphoreMapButtonDisplayed && (
+            <MenuItem>
+              <SemaphoreMapButton />
+            </MenuItem>
+          )}
           {isSuperUser && isReportingMapButtonDisplayed && (
             <MenuItem>
               <ReportingMapButton />
@@ -183,6 +193,9 @@ export function MapButtons() {
           <Group>
             <MenuItem>
               <MapSettingsButton />
+            </MenuItem>
+            <MenuItem>
+              <PositionReplayMapButton />
             </MenuItem>
           </Group>
         )}
@@ -271,7 +284,7 @@ const TopBar = styled.div<{
 }>`
   align-items: center;
   display: flex;
-  gap: 4px;
+  gap: 3px;
   position: absolute;
   right: ${p => (p.$isRightMenuOpen ? 10 : 0)}px;
   top: calc(${p => p.$top}px + 10px);

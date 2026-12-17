@@ -3,8 +3,8 @@ import { getMissionActionDataFromFormValues } from '@features/Mission/components
 import { isMissionActionFormValid } from '@features/Mission/components/MissionForm/utils/isMissionActionFormValid'
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { missionActionApi } from '@features/Mission/missionActionApi'
-import { addSideWindowBanner } from '@features/SideWindow/useCases/addSideWindowBanner'
-import { Level } from '@mtes-mct/monitor-ui'
+import { getMissionActionErrorMessage } from '@features/Mission/useCases/getMissionActionErrorMessage'
+import { addSideWindowErrorBanner } from '@features/SideWindow/useCases/addSideWindowErrorBanner'
 import { createLatestOnlySaver } from '@utils/createLatestOnlySaver'
 import { logSoftError } from '@utils/logSoftError'
 import { omit } from 'lodash-es'
@@ -41,6 +41,10 @@ export const autoSaveMissionAction =
     isAutoSaveEnabled: boolean
   ): MainAppThunk<Promise<number | undefined>> =>
   async dispatch => {
+    if (actionFormValues.isLocked) {
+      return actionFormValues.id
+    }
+
     if (!isMissionActionFormValid(actionFormValues, false, dispatch) || !isAutoSaveEnabled) {
       dispatch(missionFormActions.setIsDraftDirty(true))
 
@@ -82,13 +86,9 @@ export const autoSaveMissionAction =
         logSoftError({
           callback: () =>
             dispatch(
-              addSideWindowBanner({
-                children: "Une erreur est survenue pendant l'enregistrement de la mission.",
-                closingDelay: 6000,
-                isClosable: true,
-                level: Level.ERROR,
-                withAutomaticClosing: true
-              })
+              addSideWindowErrorBanner(
+                getMissionActionErrorMessage(err, "Une erreur est survenue pendant l'enregistrement de la mission.")
+              )
             ),
           message: '`await autoSaveAction()` failed.',
           originalError: err

@@ -338,14 +338,14 @@ class ComputePnoTypesUTests {
         assertThat(computeTypeNames(sce, departmentCode = "29")).containsExactly("NAMO - CSJ", "NAMO - marée < 24h")
         assertThat(computeTypeNames(sce, departmentCode = "56")).containsExactly("NAMO - marée < 24h")
         assertThat(computeTypeNames(listOf(), length = 20.0)).containsExactly("Sans capture")
-        // Catches declared with a weight of 0 or null : "Préavis 0", whatever the vessel length
+        // Catches declared with a weight of 0 or null : "Préavis zéro", whatever the vessel length
         val zero =
             listOf(
                 LogbookFishingCatch(species = "SOL", faoZone = "27.8.a", weight = 0.0),
                 LogbookFishingCatch(species = "COD", faoZone = "27.4.b", weight = null),
             )
-        assertThat(computeTypeNames(zero, length = 20.0)).containsExactly("Préavis 0")
-        assertThat(computeTypeNames(zero, length = 8.0)).containsExactly("Préavis 0")
+        assertThat(computeTypeNames(zero, length = 20.0)).containsExactly("Préavis zéro")
+        assertThat(computeTypeNames(zero, length = 8.0)).containsExactly("Préavis zéro")
         assertThat(computeTypeNames(listOf(), length = 8.0)).isEmpty()
         assertThat(
             computeTypeNames(
@@ -373,7 +373,7 @@ class ComputePnoTypesUTests {
         val rules =
             listOf(
                 "Sans capture" to landingRule.copy(hasCatchesOnBoard = null, hasDeclaredCatches = false),
-                "Préavis 0" to
+                "Préavis zéro" to
                     landingRule.copy(
                         minVesselLength = null,
                         hasCatchesOnBoard = false,

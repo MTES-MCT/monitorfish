@@ -3,7 +3,7 @@ from logging import Logger
 
 import duckdb
 import pandas as pd
-from prefect import flow, get_run_logger, task, unmapped
+from prefect import flow, get_run_logger, task
 from sqlalchemy import text
 
 from config import (
@@ -62,47 +62,14 @@ def extract_vessels_with_active_reportings() -> set:
     return set(vessels_with_active_reportings.internal_reference_number)
 
 
-@task
-def reset_pnos(period: Period):
-    """
-    Deletes enriched data from pnos in logbook table in the designated Period.
-
-    Distribution attributes (`isInVerificationScope`, `IsVerified`, `IsSent`,
-    `IsBeingSent`) are not reset.
-    """
-
-    logger = get_run_logger()
-    e = create_engine("monitorfish_remote")
-
-    logger.info(f"Resetting pnos for period {period.start} - {period.end}.")
-
-    with e.begin() as connection:
-        connection.execute(
-            text(
-                "UPDATE public.logbook_reports p "
-                "SET "
-                "    enriched = false,"
-                "    trip_gears = NULL,"
-                "    value = value - 'pnoTypes' - 'riskFactor' - 'tripDurationHours',"
-                "    trip_segments = NULL "
-                "WHERE p.operation_datetime_utc >= :start "
-                "AND p.operation_datetime_utc <= :end "
-                "AND log_type = 'PNO';"
-            ),
-            {
-                "start": period.start,
-                "end": period.end,
-            },
-        )
-
-
-def extract_pno_trips_period(period: Period) -> Period:
+def extract_pno_trips_period(period: Period, recompute_all: bool = False) -> Period:
     """
     Extracts the earliest `tripStartDate` and the latest `predictedArrivalDatetimeUtc`
     from all PNOs emitted during the given `Period`.
 
     Args:
         period (Period): `Period` of reception of PNOs
+        recompute_all (bool): if `True`, already enriched PNOs are also considered
 
     Returns:
         Period: `Period` with `start` = `min_trip_start_date` and
@@ -114,6 +81,7 @@ def extract_pno_trips_period(period: Period) -> Period:
         params={
             "pno_emission_start_datetime_utc": period.start,
             "pno_emission_end_datetime_utc": period.end,
+            "recompute_all": recompute_all,
         },
     )
 
@@ -133,7 +101,7 @@ def extract_pno_trips_period(period: Period) -> Period:
 
 
 def extract_pno_catches(
-    pno_emission_period: Period, trips_period: Period
+    pno_emission_period: Period, trips_period: Period, recompute_all: bool = False
 ) -> pd.DataFrame:
     return extract(
         db_name="monitorfish_remote",
@@ -143,6 +111,7 @@ def extract_pno_catches(
             "max_pno_date": pno_emission_period.end,
             "min_trip_date": trips_period.start,
             "max_trip_date": trips_period.end,
+            "recompute_all": recompute_all,
         },
     )
 
@@ -701,7 +670,7 @@ def load_enriched_pnos(enriched_pnos: pd.DataFrame, period: Period, logger: Logg
                 "           'isBeingSent', is_being_sent, "
                 "           'riskFactor', risk_factor, "
                 "           'tripDurationHours', trip_duration_hours "
-                "       ) || value"
+                "       ) || (value - 'pnoTypes' - 'riskFactor' - 'tripDurationHours')"
                 "   ), "
                 "    trip_segments = CASE "
                 "       WHEN ep.trip_segments = 'null' THEN '[]'::jsonb "
@@ -730,8 +699,13 @@ def extract_enrich_load_logbook(
     pno_units_ports_and_segments_subscriptions: pd.DataFrame,
     utcnow: datetime,
     vessels_with_active_reportings: set,
+    recompute_all: bool = False,
 ):
     """Extract pnos for the given `Period`, enrich and update the `logbook` table.
+
+    If `recompute_all` is `True`, PNOs that are already enriched are processed again
+    and their enrichment is overwritten. Distribution attributes
+    (`isInVerificationScope`, `isVerified`, `isSent`, `isBeingSent`) are preserved.
 
     This is all done in one `Task` in order to avoid having tasks returning anything.
     Indeed Prefect stores all task results in memory until the flow run is done
@@ -742,14 +716,16 @@ def extract_enrich_load_logbook(
     logger = get_run_logger()
     logger.info(f"Processing pnos for period {period.start} - {period.end}.")
 
-    trips_period = extract_pno_trips_period(period)
+    trips_period = extract_pno_trips_period(period, recompute_all=recompute_all)
     if trips_period is None:
         logger.info("No PNO to enrich, skipping.")
         return
 
     logger.info("Extracting PNOs...")
     pnos_catches = extract_pno_catches(
-        pno_emission_period=period, trips_period=trips_period
+        pno_emission_period=period,
+        trips_period=trips_period,
+        recompute_all=recompute_all,
     )
     logger.info(
         f"Extracted {len(pnos_catches)} PNO catches from "
@@ -816,32 +792,18 @@ def enrich_logbook_flow(
     )
     vessels_with_active_reportings = extract_vessels_with_active_reportings()
 
-    if recompute_all:
-        reset_pnos.map(periods).wait()
-        extract_enrich_load_logbook.map(
-            periods,
-            segments=unmapped(segments),
-            pno_types=unmapped(pno_types),
-            control_anteriority=unmapped(control_anteriority),
-            infringement_risk_levels=unmapped(infringement_risk_levels),
-            pno_units_targeting_vessels=unmapped(pno_units_targeting_vessels),
-            pno_units_ports_and_segments_subscriptions=unmapped(
-                pno_units_ports_and_segments_subscriptions
-            ),
-            utcnow=unmapped(utcnow),
-            vessels_with_active_reportings=unmapped(vessels_with_active_reportings),
-        ).wait()
-    else:
-        extract_enrich_load_logbook.map(
-            periods,
-            segments=unmapped(segments),
-            pno_types=unmapped(pno_types),
-            control_anteriority=unmapped(control_anteriority),
-            infringement_risk_levels=unmapped(infringement_risk_levels),
-            pno_units_targeting_vessels=unmapped(pno_units_targeting_vessels),
-            pno_units_ports_and_segments_subscriptions=unmapped(
-                pno_units_ports_and_segments_subscriptions
-            ),
-            utcnow=unmapped(utcnow),
-            vessels_with_active_reportings=unmapped(vessels_with_active_reportings),
-        ).wait()
+    # Chunks are processed sequentially (and not with `.map`, which would run them
+    # concurrently) in order to limit peak memory consumption.
+    for period in periods:
+        extract_enrich_load_logbook(
+            period,
+            segments=segments,
+            pno_types=pno_types,
+            control_anteriority=control_anteriority,
+            infringement_risk_levels=infringement_risk_levels,
+            pno_units_targeting_vessels=pno_units_targeting_vessels,
+            pno_units_ports_and_segments_subscriptions=pno_units_ports_and_segments_subscriptions,
+            utcnow=utcnow,
+            vessels_with_active_reportings=vessels_with_active_reportings,
+            recompute_all=recompute_all,
+        )

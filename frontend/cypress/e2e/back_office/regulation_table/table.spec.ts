@@ -29,8 +29,9 @@ context('BackOffice > Regulation Table > Table', () => {
     // test Reg. Outre Mer values
     cy.get('[data-cy="Reg. Outre-mer"]').should('have.length', 1)
     cy.get('[data-cy="Reg. Outre-mer"]').eq(0).click()
-    cy.get('[data-cy="regulatory-layer-topic-row"]').should('have.length', 1)
+    cy.get('[data-cy="regulatory-layer-topic-row"]').should('have.length', 2)
     cy.get('[title="Mayotte Poulpes"]').should('have.length', 1)
+    cy.get('[title="Polynésie"]').should('have.length', 1)
     cy.get('[data-cy="regulatory-layer-topic-row"]').eq(0).click({ force: true })
     cy.get('[title="Poulpes Mayotte"]').should('exist')
   })

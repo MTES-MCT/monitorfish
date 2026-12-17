@@ -167,10 +167,11 @@ interface DBLogbookReportRepository :
 
     @Query(
         """
-        SELECT DISTINCT name
+        SELECT name
         FROM pno_types
         WHERE is_duration_class = FALSE
-        ORDER BY name
+        GROUP BY name
+        ORDER BY MIN(display_order) NULLS LAST, name
         """,
         nativeQuery = true,
     )

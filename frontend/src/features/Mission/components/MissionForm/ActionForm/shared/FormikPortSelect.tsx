@@ -1,5 +1,6 @@
 import { useGetPortsQuery } from '@api/port'
 import { HIDDEN_ERROR } from '@features/Mission/components/MissionForm/constants'
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { FrontendError } from '@libs/FrontendError'
 import { CustomSearch, FieldError, Select } from '@mtes-mct/monitor-ui'
 import { useFormikContext } from 'formik'
@@ -14,6 +15,7 @@ import type { MissionActionFormValues } from '../../types'
 import type { Option } from '@mtes-mct/monitor-ui'
 
 export function FormikPortSelect() {
+  const isLocked = useIsActionLocked()
   const { errors, setFieldValue, values } = useFormikContext<MissionActionFormValues>()
   const { initMissionLocation, updateFAOAreasAndSegments, updateMissionLocation } = useGetMissionActionFormikUsecases()
 
@@ -95,6 +97,7 @@ export function FormikPortSelect() {
         name="port"
         onChange={handleChange}
         options={portsAsOptions}
+        readOnly={isLocked}
         searchable
         value={values.portLocode}
       />

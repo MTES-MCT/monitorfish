@@ -4,9 +4,11 @@ import {
   GEAR_MARKING_NOT_APPLICABLE_CATEGORIES,
   HIDDEN_ERROR
 } from '@features/Mission/components/MissionForm/constants'
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { useIsEISREnabled } from '@features/Mission/components/MissionForm/hooks/useIsEISREnabled'
 import { MissionAction } from '@features/Mission/missionAction.types'
 import {
+  Accent,
   Checkbox,
   FieldError,
   FormikMultiRadio,
@@ -14,6 +16,7 @@ import {
   MultiRadio,
   Select,
   SingleTag,
+  Tag,
   usePrevious
 } from '@mtes-mct/monitor-ui'
 import { GearControlType } from 'domain/types/GearControlType'
@@ -49,20 +52,23 @@ function renderGearFields(
   gear: Gear | undefined,
   gearOnboard: MissionAction.GearControl,
   index: number,
-  typedError: PartialDeep<MissionAction.GearControl>[] | undefined
+  typedError: PartialDeep<MissionAction.GearControl>[] | undefined,
+  readOnly: boolean
 ) {
   switch (gearOnboard.controlType) {
     case GearControlType.NET:
-      return <NetFields gear={gear} gearOnboard={gearOnboard} index={index} typedError={typedError} />
+      return (
+        <NetFields gear={gear} gearOnboard={gearOnboard} index={index} readOnly={readOnly} typedError={typedError} />
+      )
 
     case GearControlType.LINE:
-      return <LinesFields gearOnboard={gearOnboard} index={index} typedError={typedError} />
+      return <LinesFields gearOnboard={gearOnboard} index={index} readOnly={readOnly} typedError={typedError} />
 
     case GearControlType.TRAP:
-      return <TrapsFields gearOnboard={gearOnboard} index={index} typedError={typedError} />
+      return <TrapsFields gearOnboard={gearOnboard} index={index} readOnly={readOnly} typedError={typedError} />
 
     case GearControlType.DREDGE:
-      return <DredgesFields gearOnboard={gearOnboard} index={index} typedError={typedError} />
+      return <DredgesFields gearOnboard={gearOnboard} index={index} readOnly={readOnly} typedError={typedError} />
 
     case GearControlType.OTT:
       return (
@@ -73,6 +79,7 @@ function renderGearFields(
             gearOnboard={gearOnboard}
             index={index}
             label="Chalut bâbord"
+            readOnly={readOnly}
             typedError={typedError}
           />
           <MeshFields
@@ -81,13 +88,16 @@ function renderGearFields(
             gearOnboard={gearOnboard}
             index={index}
             label="Chalut tribord"
+            readOnly={readOnly}
             typedError={typedError}
           />
         </>
       )
 
     case GearControlType.TRAWL:
-      return <MeshFields gear={gear} gearOnboard={gearOnboard} index={index} typedError={typedError} />
+      return (
+        <MeshFields gear={gear} gearOnboard={gearOnboard} index={index} readOnly={readOnly} typedError={typedError} />
+      )
 
     default:
       return null
@@ -95,6 +105,7 @@ function renderGearFields(
 }
 
 export function GearsField() {
+  const isLocked = useIsActionLocked()
   const { values } = useFormikContext<MissionActionFormValues>()
   const isEISREnabled = useIsEISREnabled(values.actionDatetimeUtc, values.isEISR)
   const [input, meta, helper] = useField<MissionActionFormValues['gearOnboard']>('gearOnboard')
@@ -222,9 +233,13 @@ export function GearsField() {
                 style={{ marginTop: index > 0 ? '24px' : 0 }}
               >
                 <RowInnerWrapper>
-                  <SingleTag
-                    onDelete={() => remove(index)}
-                  >{`${gearOnboard.gearCode} - ${gearOnboard.gearName}`}</SingleTag>
+                  {isLocked ? (
+                    <Tag accent={Accent.PRIMARY}>{`${gearOnboard.gearCode} - ${gearOnboard.gearName}`}</Tag>
+                  ) : (
+                    <SingleTag
+                      onDelete={() => remove(index)}
+                    >{`${gearOnboard.gearCode} - ${gearOnboard.gearName}`}</SingleTag>
+                  )}
 
                   <FieldGroup isInline>
                     <MultiRadio
@@ -236,9 +251,14 @@ export function GearsField() {
                       name={`gearOnboard[${index}].gearWasControlled`}
                       onChange={updateGearWasControlled(index)}
                       options={BOOLEAN_AS_OPTIONS}
+                      readOnly={isLocked}
                       value={gearOnboard.gearWasControlled}
                     />
-                    <GearInWaterCheckbox label="Engin à l'eau" name="gearOnboard[${index}].gearInWater" />
+                    <GearInWaterCheckbox
+                      label="Engin à l'eau"
+                      name={`gearOnboard[${index}].gearInWater`}
+                      readOnly={isLocked}
+                    />
                   </FieldGroup>
 
                   {isEISREnabled && !GEAR_MARKING_NOT_APPLICABLE_CATEGORIES.includes(gearCategory) && (
@@ -249,35 +269,39 @@ export function GearsField() {
                       label="Marquage de l'engin conforme"
                       name={`gearOnboard[${index}].gearMarkingIsCompliant`}
                       options={CONTROL_CHECK_OPTIONS}
+                      readOnly={isLocked}
                     />
                   )}
 
-                  {renderGearFields(gear, gearOnboard, index, typedError)}
+                  {renderGearFields(gear, gearOnboard, index, typedError, isLocked)}
 
                   <FormikTextarea
                     label={`${gearOnboard.gearCode} : autres mesures et dispositifs`}
                     name={`gearOnboard[${index}].comments`}
+                    readOnly={isLocked}
                     rows={2}
                   />
                 </RowInnerWrapper>
               </Row>
             )
           })}
-          <FieldsetGroupSeparator marginBottom={12} />
+          {!isLocked && <FieldsetGroupSeparator marginBottom={12} />}
         </>
       )}
-      <Select
-        key={String(input.value?.length)}
-        error={typeof meta.error === 'string' ? meta.error : undefined}
-        isErrorMessageHidden
-        isRequired={!input.value?.length}
-        label="Ajouter un engin"
-        name="newGear"
-        onChange={add}
-        options={gearsAsOptions}
-        optionValueKey="code"
-        searchable
-      />
+      {!isLocked && (
+        <Select
+          key={String(input.value?.length)}
+          error={typeof meta.error === 'string' ? meta.error : undefined}
+          isErrorMessageHidden
+          isRequired={!input.value?.length}
+          label="Ajouter un engin"
+          name="newGear"
+          onChange={add}
+          options={gearsAsOptions}
+          optionValueKey="code"
+          searchable
+        />
+      )}
 
       {typeof meta.error === 'string' && meta.error !== HIDDEN_ERROR && (
         <StyledFieldError>{meta.error}</StyledFieldError>

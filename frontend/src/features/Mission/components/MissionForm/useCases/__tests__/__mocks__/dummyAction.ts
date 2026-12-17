@@ -43,6 +43,7 @@ export const dummyAction = {
       gearWasControlled: undefined
     }
   ],
+  goodsDestination: undefined,
   hasSomeGearsSeized: false,
   hasSomeSpeciesSeized: false,
   holdControlledAfterUnloading: undefined,
@@ -119,6 +120,8 @@ export const dummyAction = {
   vesselName: 'PHENOMENE',
   vmsEmissionControlBeforeArrival: undefined,
   weighingCertificateAndSystemsValid: undefined,
-  weighingOperationsMonitoredByInspectors: undefined,
+  weighingDerogation: undefined,
+  weighingDerogationType: undefined,
+  weighingDerogationValid: undefined,
   weightControlMethod: undefined
 }

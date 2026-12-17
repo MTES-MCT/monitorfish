@@ -5,6 +5,8 @@ import fr.gouv.cnsp.monitorfish.config.Patchable
 import fr.gouv.cnsp.monitorfish.domain.EU_COUNTRY_CODES
 import fr.gouv.cnsp.monitorfish.domain.FRENCH_COUNTRY_CODES
 import fr.gouv.cnsp.monitorfish.domain.entities.control_unit.LegacyControlUnit
+import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendUsageErrorCode
+import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendUsageException
 import java.time.ZonedDateTime
 
 data class MissionAction(
@@ -45,7 +47,10 @@ data class MissionAction(
     val weightControlMethod: WeightControlMethod? = null,
     val approvedWeighingOperatorInformation: ControlCheck? = null,
     val holdControlledAfterUnloading: ControlCheck? = null,
-    val weighingOperationsMonitoredByInspectors: ControlCheck? = null,
+    val weighingDerogation: ControlCheck? = null,
+    val weighingDerogationType: WeighingDerogationType? = null,
+    val weighingDerogationValid: ControlCheck? = null,
+    val goodsDestination: GoodsDestination? = null,
     val licencesAndLogbookObservations: String? = null,
     val infractions: List<Infraction> = listOf(),
     val speciesObservations: String? = null,
@@ -119,6 +124,15 @@ data class MissionAction(
                 MissionActionType.LAND_CONTROL -> checkControlPort()
                 else -> {}
             }
+        }
+    }
+
+    fun verifyIsNotLocked() {
+        if (isLocked == true) {
+            throw BackendUsageException(
+                BackendUsageErrorCode.MISSION_ACTION_LOCKED,
+                "Mission action $id cannot be modified: it is locked by the control unit.",
+            )
         }
     }
 

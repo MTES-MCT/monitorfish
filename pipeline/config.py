@@ -79,9 +79,7 @@ WEEKLY_CONTROL_REPORT_EMAIL_TEST_MODE = (
 )
 
 # Flow execution configuration
-DOCKER_IMAGE = (
-    "docker.pkg.github.com/mtes-mct/monitorfish/monitorfish-pipeline-prefect3"
-)
+DOCKER_IMAGE = "ghcr.io/mtes-mct/monitorfish/monitorfish-pipeline-prefect3"
 MONITORFISH_VERSION = os.getenv("MONITORFISH_VERSION")
 FLOWS_LOCATION = Path("src/flows")  # relative to the WORKDIR in the image
 LOGBOOK_FILES_GID = os.getenv("LOGBOOK_FILES_GID")

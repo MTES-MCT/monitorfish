@@ -1,4 +1,5 @@
 import { useGetFleetSegmentsQuery } from '@features/FleetSegment/apis'
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { Accent, Field, Label, SingleTag, Tag, TagGroup } from '@mtes-mct/monitor-ui'
 import { sortByAscendingValue } from '@utils/sortByAscendingValue'
 import { useFormikContext } from 'formik'
@@ -15,6 +16,7 @@ type VesselFleetSegmentsFieldProps = Readonly<{
   label: string
 }>
 export function VesselFleetSegmentsField({ label }: VesselFleetSegmentsFieldProps) {
+  const isLocked = useIsActionLocked()
   const { setFieldValue, values } = useFormikContext<MissionActionFormValues>()
   const { updateSegments } = useGetMissionActionFormikUsecases()
 
@@ -36,11 +38,17 @@ export function VesselFleetSegmentsField({ label }: VesselFleetSegmentsFieldProp
 
     const faoAreas = sortByAscendingValue(uniq(values.faoAreas))
 
-    return faoAreas.map(faoArea => (
-      <SingleTag key={faoArea} onDelete={() => removeFaoArea(faoArea)}>
-        {faoArea}
-      </SingleTag>
-    ))
+    return faoAreas.map(faoArea =>
+      isLocked ? (
+        <Tag key={faoArea} accent={Accent.PRIMARY}>
+          {faoArea}
+        </Tag>
+      ) : (
+        <SingleTag key={faoArea} onDelete={() => removeFaoArea(faoArea)}>
+          {faoArea}
+        </SingleTag>
+      )
+    )
   }
 
   const fleetSegmentTags = values.segments

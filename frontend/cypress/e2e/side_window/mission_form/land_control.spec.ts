@@ -215,23 +215,24 @@ context('Side Window > Mission Form > Land Control', () => {
           gearOnboard: [
             {
               comments: null,
-              controlledMesh: null,
-              declaredMesh: 70,
+              control: {
+                controlledMeshMm: null,
+                declaredMeshMm: 70
+              },
+              controlType: 'TRAWL',
               gearCode: 'OTB',
               gearMarkingIsCompliant: 'YES',
               gearName: 'Chaluts de fond à panneaux',
-              gearWasControlled: true,
-              hasUncontrolledMesh: false
+              gearWasControlled: true
             },
             {
               comments: null,
-              controlledMesh: null,
-              declaredMesh: null,
+              control: {},
+              controlType: 'GENERIC',
               gearCode: 'MIS',
               gearMarkingIsCompliant: 'NO',
               gearName: 'Engin divers',
-              gearWasControlled: false,
-              hasUncontrolledMesh: false
+              gearWasControlled: false
             }
           ],
           hasSomeGearsSeized: true,

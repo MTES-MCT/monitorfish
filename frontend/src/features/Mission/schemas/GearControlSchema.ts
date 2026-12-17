@@ -16,12 +16,12 @@ const commonFields = {
 const wireTypeField = z.union([z.enum(MissionActionConstants.WireType), z.undefined()])
 
 const trawlControlSchema = z.object({
-  averageWireThickness: numberOrUndefined,
-  controlledMesh: numberOrUndefined,
-  controlledMeshSMP: numberOrUndefined,
-  declaredMesh: numberOrUndefined,
-  declaredMeshSMP: numberOrUndefined,
-  wireType: wireTypeField
+  controlledMeshMm: numberOrUndefined,
+  controlledMeshSMPMm: numberOrUndefined,
+  declaredAverageWireThicknessMm: numberOrUndefined,
+  declaredMeshMm: numberOrUndefined,
+  declaredMeshSMPMm: numberOrUndefined,
+  declaredWireType: wireTypeField
 })
 
 const ottControlSchema = z.object({
@@ -30,30 +30,32 @@ const ottControlSchema = z.object({
 })
 
 const netControlSchema = z.object({
-  controlledDropHeight: numberOrUndefined,
-  controlledLength: numberOrUndefined,
-  controlledMesh: numberOrUndefined,
-  declaredDropHeight: numberOrUndefined,
-  declaredLength: numberOrUndefined,
-  declaredMesh: numberOrUndefined
+  controlledDropHeightM: numberOrUndefined,
+  controlledLengthM: numberOrUndefined,
+  controlledMeshMm: numberOrUndefined,
+  declaredDropHeightM: numberOrUndefined,
+  declaredLengthM: numberOrUndefined,
+  declaredMeshMm: numberOrUndefined
 })
 
 const lineControlSchema = z.object({
-  controlledLength: numberOrUndefined,
-  declaredLength: numberOrUndefined,
-  hooksCount: numberOrUndefined
+  controlledLengthM: numberOrUndefined,
+  declaredHooksCount: numberOrUndefined,
+  declaredLengthM: numberOrUndefined
 })
 
 const trapControlSchema = z.object({
-  controlledTraps: numberOrUndefined,
-  declaredTraps: numberOrUndefined
+  controlledTrapsCount: numberOrUndefined,
+  declaredTrapsCount: numberOrUndefined
 })
 
 const dredgeControlSchema = z.object({
-  controlledRingsDiameter: numberOrUndefined,
-  controlledTeethSpacing: numberOrUndefined,
-  declaredRingsDiameter: numberOrUndefined,
-  declaredTeethSpacing: numberOrUndefined
+  controlledRingsDiameterMm: numberOrUndefined,
+  controlledTeethSpacingCm: numberOrUndefined,
+  declaredDredgesCount: numberOrUndefined,
+  declaredGaffsCount: numberOrUndefined,
+  declaredRingsDiameterMm: numberOrUndefined,
+  declaredTeethSpacingCm: numberOrUndefined
 })
 
 const genericControlSchema = z.object({})

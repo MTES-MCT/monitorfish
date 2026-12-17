@@ -133,10 +133,10 @@ class JpaMissionActionRepositoryITests : AbstractDBTests() {
         assertThat(firstControl.gearOnboard.first().gearWasControlled).isFalse
         assertThat(firstControl.gearOnboard.first().gearMarkingIsCompliant).isEqualTo(ControlCheck.YES)
         val firstGearControl = firstControl.gearOnboard.first().control as TrawlData
-        assertThat(firstGearControl.declaredMesh).isEqualTo(60.0)
-        assertThat(firstGearControl.controlledMesh).isNull()
-        assertThat(firstGearControl.averageWireThickness).isNull()
-        assertThat(firstGearControl.wireType).isNull()
+        assertThat(firstGearControl.declaredMeshMm).isEqualTo(60.0)
+        assertThat(firstGearControl.controlledMeshMm).isNull()
+        assertThat(firstGearControl.declaredAverageWireThicknessMm).isNull()
+        assertThat(firstGearControl.declaredWireType).isNull()
         assertThat(firstControl.speciesOnboard).hasSize(2)
         assertThat(firstControl.speciesOnboard.first().speciesCode).isEqualTo("MNZ")
         assertThat(firstControl.speciesOnboard.first().declaredWeight).isEqualTo(302.5)
@@ -196,7 +196,7 @@ class JpaMissionActionRepositoryITests : AbstractDBTests() {
                 it.gearName = "Chaluts de fond à panneaux"
                 it.gearWasControlled = true
                 it.gearMarkingIsCompliant = ControlCheck.YES
-                it.control = TrawlData(averageWireThickness = 1.5, wireType = WireType.SINGLE)
+                it.control = TrawlData(declaredAverageWireThicknessMm = 1.5, declaredWireType = WireType.SINGLE)
             }
         val newMission = getDummyMissionAction(dateTime).copy(gearOnboard = listOf(gearControl))
 
@@ -210,8 +210,8 @@ class JpaMissionActionRepositoryITests : AbstractDBTests() {
         assertThat(loadedGear.gearCode).isEqualTo("OTB")
         assertThat(loadedGear.gearMarkingIsCompliant).isEqualTo(ControlCheck.YES)
         val loadedControl = loadedGear.control as TrawlData
-        assertThat(loadedControl.averageWireThickness).isEqualTo(1.5)
-        assertThat(loadedControl.wireType).isEqualTo(WireType.SINGLE)
+        assertThat(loadedControl.declaredAverageWireThicknessMm).isEqualTo(1.5)
+        assertThat(loadedControl.declaredWireType).isEqualTo(WireType.SINGLE)
     }
 
     @Test

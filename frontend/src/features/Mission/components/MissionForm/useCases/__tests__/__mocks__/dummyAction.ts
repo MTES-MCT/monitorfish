@@ -28,12 +28,12 @@ export const dummyAction = {
     {
       comments: undefined,
       control: {
-        averageWireThickness: undefined,
-        controlledMesh: undefined,
-        controlledMeshSMP: undefined,
-        declaredMesh: 70.0,
-        declaredMeshSMP: undefined,
-        wireType: undefined
+        controlledMeshMm: undefined,
+        controlledMeshSMPMm: undefined,
+        declaredAverageWireThicknessMm: undefined,
+        declaredMeshMm: 70.0,
+        declaredMeshSMPMm: undefined,
+        declaredWireType: undefined
       },
       controlType: GearControlType.TRAWL as const,
       gearCode: 'OTB',

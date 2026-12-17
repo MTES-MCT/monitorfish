@@ -70,35 +70,31 @@ export function MeshFields({ basePath = 'control', gear, gearOnboard, index, lab
           unit="mm"
         />
       </StyledFieldGroup>
-      {gearError('declaredMesh') && <FieldError>{gearError('declaredMesh')}</FieldError>}
-      {gearError('controlledMesh') && <FieldError>{gearError('controlledMesh')}</FieldError>}
-      {gearError('declaredMeshSMP') && <FieldError>{gearError('declaredMeshSMP')}</FieldError>}
-      {gearError('controlledMeshSMP') && <FieldError>{gearError('controlledMeshSMP')}</FieldError>}
+      {gearError('declaredMeshMm') && <FieldError>{gearError('declaredMeshMm')}</FieldError>}
+      {gearError('controlledMeshMm') && <FieldError>{gearError('controlledMeshMm')}</FieldError>}
+      {gearError('declaredMeshSMPMm') && <FieldError>{gearError('declaredMeshSMPMm')}</FieldError>}
+      {gearError('controlledMeshSMPMm') && <FieldError>{gearError('controlledMeshSMPMm')}</FieldError>}
 
       {hasWireFields && (
         <StyledFieldGroup isInline>
           <FormikNumberInput
-            disabled={gearOnboard.gearWasControlled === false}
             isErrorMessageHidden
-            isUndefinedWhenDisabled
             label="Epaisseur moy. de fil"
             name={fieldName('declaredAverageWireThicknessMm')}
             unit="mm"
           />
           <FormikSelect
-            disabled={gearOnboard.gearWasControlled === false}
             isErrorMessageHidden
-            isUndefinedWhenDisabled
             label="Type de fil"
             name={fieldName('declaredWireType')}
             options={WIRE_TYPE_OPTIONS}
           />
         </StyledFieldGroup>
       )}
-      {hasWireFields && gearError('averageWireThickness') && (
-        <FieldError>{gearError('averageWireThickness')}</FieldError>
+      {hasWireFields && gearError('declaredAverageWireThicknessMm') && (
+        <FieldError>{gearError('declaredAverageWireThicknessMm')}</FieldError>
       )}
-      {hasWireFields && gearError('wireType') && <FieldError>{gearError('wireType')}</FieldError>}
+      {hasWireFields && gearError('declaredWireType') && <FieldError>{gearError('declaredWireType')}</FieldError>}
     </FieldGroup>
   )
 }

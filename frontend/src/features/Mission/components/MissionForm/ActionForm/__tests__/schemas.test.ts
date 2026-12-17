@@ -143,7 +143,7 @@ describe('ActionForm/schemas', () => {
     it('should pass validation When only the controlled mesh is filled for a gear requiring a mesh for its segment', () => {
       expect(
         makeGearOnboardSchema(false).isValidSync({
-          control: { port: { controlledMesh: 80 }, starboard: {} },
+          control: { port: { controlledMeshMm: 80 }, starboard: {} },
           controlType: GearControlType.OTT,
           gearCode: 'OTT',
           gearWasControlled: true
@@ -182,7 +182,7 @@ describe('ActionForm/schemas', () => {
       emitsVms: MissionAction.ControlCheck.YES,
       gearOnboard: [
         {
-          control: { declaredMesh: 70 },
+          control: { declaredMeshMm: 70 },
           controlType: GearControlType.TRAWL,
           gearCode: 'OTB',
           gearWasControlled: true
@@ -226,7 +226,7 @@ describe('ActionForm/schemas', () => {
           ...eisrFields,
           gearOnboard: [
             {
-              control: { declaredMesh: 70 },
+              control: { declaredMeshMm: 70 },
               controlType: GearControlType.TRAWL,
               gearCode: 'OTB',
               gearMarkingIsCompliant: MissionAction.ControlCheck.YES,
@@ -260,7 +260,7 @@ describe('ActionForm/schemas', () => {
       emitsVms: MissionAction.ControlCheck.NOT_APPLICABLE,
       gearOnboard: [
         {
-          control: { declaredMesh: 70 },
+          control: { declaredMeshMm: 70 },
           controlType: GearControlType.TRAWL,
           gearCode: 'OTB',
           gearWasControlled: true
@@ -304,7 +304,7 @@ describe('ActionForm/schemas', () => {
 
     const gearOnboardWithEISR = [
       {
-        control: { declaredMesh: 70 },
+        control: { declaredMeshMm: 70 },
         controlType: GearControlType.TRAWL,
         gearCode: 'OTB',
         gearMarkingIsCompliant: MissionAction.ControlCheck.YES,

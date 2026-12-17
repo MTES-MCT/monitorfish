@@ -32,19 +32,18 @@ export function LinesFields({ gearOnboard, index, typedError }: LinesFieldsProps
         />
         <FormikNumberInput
           isErrorMessageHidden
-          isUndefinedWhenDisabled
           label="Nombre d'hameçons"
           name={`gearOnboard[${index}].control.declaredHooksCount`}
         />
       </StyledFieldGroup>
-      {getGearControlError(typedError, index, 'control.declaredLength') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.declaredLength')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredLengthM') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredLengthM')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.controlledLength') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.controlledLength')}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledLengthM') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledLengthM')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.hooksCount') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.hooksCount')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredHooksCount') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredHooksCount')}</FieldError>
       )}
     </>
   )

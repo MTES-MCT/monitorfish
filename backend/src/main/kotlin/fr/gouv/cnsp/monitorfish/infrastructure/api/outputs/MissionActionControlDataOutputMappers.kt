@@ -49,33 +49,35 @@ private fun GearControlData.toContractData(): ContractGearControlData =
 
         is NetData ->
             ContractNetData(
-                declaredMesh = declaredMesh,
-                controlledMesh = controlledMesh,
-                declaredLength = declaredLength,
-                controlledLength = controlledLength,
-                declaredDropHeight = declaredDropHeight,
-                controlledDropHeight = controlledDropHeight,
+                declaredMeshMm = declaredMeshMm,
+                controlledMeshMm = controlledMeshMm,
+                declaredLengthM = declaredLengthM,
+                controlledLengthM = controlledLengthM,
+                declaredDropHeightM = declaredDropHeightM,
+                controlledDropHeightM = controlledDropHeightM,
             )
 
         is LineData ->
             ContractLineData(
-                declaredLength = declaredLength,
-                controlledLength = controlledLength,
-                hooksCount = hooksCount,
+                declaredLengthM = declaredLengthM,
+                controlledLengthM = controlledLengthM,
+                declaredHooksCount = declaredHooksCount,
             )
 
         is TrapData ->
             ContractTrapData(
-                declaredTraps = declaredTraps,
-                controlledTraps = controlledTraps,
+                declaredTrapsCount = declaredTrapsCount,
+                controlledTrapsCount = controlledTrapsCount,
             )
 
         is DredgeData ->
             ContractDredgeData(
-                declaredRingsDiameter = declaredRingsDiameter,
-                controlledRingsDiameter = controlledRingsDiameter,
-                declaredTeethSpacing = declaredTeethSpacing,
-                controlledTeethSpacing = controlledTeethSpacing,
+                declaredRingsDiameterMm = declaredRingsDiameterMm,
+                controlledRingsDiameterMm = controlledRingsDiameterMm,
+                declaredTeethSpacingCm = declaredTeethSpacingCm,
+                controlledTeethSpacingCm = controlledTeethSpacingCm,
+                declaredGaffsCount = declaredGaffsCount,
+                declaredDredgesCount = declaredDredgesCount,
             )
 
         is GenericData -> ContractGenericData
@@ -83,12 +85,12 @@ private fun GearControlData.toContractData(): ContractGearControlData =
 
 private fun TrawlData.toContractData(): ContractTrawlData =
     ContractTrawlData(
-        declaredMesh = declaredMesh,
-        controlledMesh = controlledMesh,
-        declaredMeshSMP = declaredMeshSMP,
-        controlledMeshSMP = controlledMeshSMP,
-        averageWireThickness = averageWireThickness,
-        wireType = wireType?.toContract(),
+        declaredMeshMm = declaredMeshMm,
+        controlledMeshMm = controlledMeshMm,
+        declaredMeshSMPMm = declaredMeshSMPMm,
+        controlledMeshSMPMm = controlledMeshSMPMm,
+        declaredAverageWireThicknessMm = declaredAverageWireThicknessMm,
+        declaredWireType = declaredWireType?.toContract(),
     )
 
 fun SpeciesOnboardControl.toSpeciesOnboardControlDataOutput() =

@@ -41,12 +41,12 @@ export const updateActionGearsOnboard =
           throw new FrontendError('`gearByCode` is undefined.')
         }
 
-        return { ...gearByCode, declaredMesh: gear.mesh }
+        return { ...gearByCode, declaredMeshMm: gear.mesh }
       })
       .map(gear => {
         return {
           comments: undefined,
-          control: makeEmptyGearControlData(gear.controlType, gear.declaredMesh),
+          control: makeEmptyGearControlData(gear.controlType, gear.declaredMeshMm),
           controlType: gear.controlType,
           gearCode: gear.code,
           gearInWater: undefined,

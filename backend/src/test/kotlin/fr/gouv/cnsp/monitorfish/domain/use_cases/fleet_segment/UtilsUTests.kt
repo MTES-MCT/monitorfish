@@ -100,11 +100,11 @@ class UtilsUTests {
                 },
                 GearControl().also {
                     it.gearCode = "OTB"
-                    it.control = TrawlData(declaredMesh = 80.0)
+                    it.control = TrawlData(declaredMeshMm = 80.0)
                 },
                 GearControl().also {
                     it.gearCode = "OTM"
-                    it.control = TrawlData(controlledMesh = 80.0)
+                    it.control = TrawlData(controlledMeshMm = 80.0)
                 },
             )
         val species =
@@ -585,7 +585,7 @@ class UtilsUTests {
             listOf(
                 GearControl().also {
                     it.gearCode = "GES"
-                    it.control = NetData(declaredMesh = 20.0)
+                    it.control = NetData(declaredMeshMm = 20.0)
                 },
             )
         val expectedResults =

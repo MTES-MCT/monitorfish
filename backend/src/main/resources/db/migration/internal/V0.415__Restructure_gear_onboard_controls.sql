@@ -11,7 +11,7 @@
 --   - `hasUncontrolledMesh`: removed from the model with no replacement.
 --   - Dredge mesh: on master, "Dragues" stored their measurement in the generic `declaredMesh`/
 --     `controlledMesh` fields. These are currently dropped because the correct target among the new
---     dedicated `declaredRingsDiameter`/`declaredTeethSpacing` fields is still to be confirmed (TODO).
+--     dedicated `declaredRingsDiameterMm`/`declaredTeethSpacingCm` fields is still to be confirmed (TODO).
 --
 -- The `controlType` is read from `fishing_gear_codes.control_type`, which is backfilled below (and
 -- seeded from `pipeline/src/data/fishing_gear_control_types.csv` going forward).
@@ -50,22 +50,22 @@ SET gear_onboard =
                         WHEN 'OTT' THEN
                             jsonb_build_object(
                                 'port', jsonb_strip_nulls(jsonb_build_object(
-                                    'declaredMesh', with_type.gear->'declaredMesh',
-                                    'controlledMesh', with_type.gear->'controlledMesh',
-                                    'averageWireThickness', with_type.gear->'averageWireThickness',
-                                    'wireType', with_type.gear->'wireType'
+                                    'declaredMeshMm', with_type.gear->'declaredMesh',
+                                    'controlledMeshMm', with_type.gear->'controlledMesh',
+                                    'declaredAverageWireThicknessMm', with_type.gear->'averageWireThickness',
+                                    'declaredWireType', with_type.gear->'wireType'
                                 )),
                                 'starboard', '{}'::jsonb
                             )
                         WHEN 'TRAWL' THEN jsonb_strip_nulls(jsonb_build_object(
-                            'declaredMesh', with_type.gear->'declaredMesh',
-                            'controlledMesh', with_type.gear->'controlledMesh',
-                            'averageWireThickness', with_type.gear->'averageWireThickness',
-                            'wireType', with_type.gear->'wireType'
+                            'declaredMeshMm', with_type.gear->'declaredMesh',
+                            'controlledMeshMm', with_type.gear->'controlledMesh',
+                            'declaredAverageWireThicknessMm', with_type.gear->'averageWireThickness',
+                            'declaredWireType', with_type.gear->'wireType'
                         ))
                         WHEN 'NET' THEN jsonb_strip_nulls(jsonb_build_object(
-                            'declaredMesh', with_type.gear->'declaredMesh',
-                            'controlledMesh', with_type.gear->'controlledMesh'
+                            'declaredMeshMm', with_type.gear->'declaredMesh',
+                            'controlledMeshMm', with_type.gear->'controlledMesh'
                         ))
                         ELSE '{}'::jsonb
                     END AS control
@@ -101,12 +101,12 @@ WITH controls_gears AS (
             id,
             gear->>'gearCode' AS gear_code,
             CASE
-                WHEN gear->>'controlType' = 'OTT' THEN gear->'control'->'port'->>'declaredMesh'
-                ELSE gear->'control'->>'declaredMesh'
+                WHEN gear->>'controlType' = 'OTT' THEN gear->'control'->'port'->>'declaredMeshMm'
+                ELSE gear->'control'->>'declaredMeshMm'
             END AS declared_mesh,
             CASE
-                WHEN gear->>'controlType' = 'OTT' THEN gear->'control'->'port'->>'controlledMesh'
-                ELSE gear->'control'->>'controlledMesh'
+                WHEN gear->>'controlType' = 'OTT' THEN gear->'control'->'port'->>'controlledMeshMm'
+                ELSE gear->'control'->>'controlledMeshMm'
             END AS controlled_mesh
         FROM mission_actions
         LEFT JOIN LATERAL jsonb_array_elements(

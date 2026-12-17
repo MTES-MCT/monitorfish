@@ -54,7 +54,7 @@ class MapperConfigurationUTests {
         val gearControl =
             GearControl().also {
                 it.gearCode = "OTB"
-                it.control = TrawlData(declaredMesh = 80.0, controlledMesh = 82.0)
+                it.control = TrawlData(declaredMeshMm = 80.0, controlledMeshMm = 82.0)
             }
 
         // When
@@ -62,13 +62,15 @@ class MapperConfigurationUTests {
 
         // Then
         assertThat(json).contains("\"controlType\":\"TRAWL\"")
-        assertThat(json).contains("\"declaredMesh\":80.0")
+        assertThat(json).contains("\"declaredMeshMm\":80.0")
     }
 
     @Test
     fun `objectMapper Should deserialize the gear control field from its controlType discriminator`() {
         // Given
-        val json = """{"gearCode":"OTB","controlType":"TRAWL","control":{"declaredMesh":80.0,"controlledMesh":82.0}}"""
+        val json =
+            """{"gearCode":"OTB","controlType":"TRAWL","control":""" +
+                """{"declaredMeshMm":80.0,"controlledMeshMm":82.0}}"""
 
         // When
         val gearControl = mapper.readValue(json, GearControl::class.java)
@@ -76,7 +78,7 @@ class MapperConfigurationUTests {
         // Then
         assertThat(gearControl.control).isInstanceOf(TrawlData::class.java)
         val trawl = gearControl.control as TrawlData
-        assertThat(trawl.declaredMesh).isEqualTo(80.0)
-        assertThat(trawl.controlledMesh).isEqualTo(82.0)
+        assertThat(trawl.declaredMeshMm).isEqualTo(80.0)
+        assertThat(trawl.controlledMeshMm).isEqualTo(82.0)
     }
 }

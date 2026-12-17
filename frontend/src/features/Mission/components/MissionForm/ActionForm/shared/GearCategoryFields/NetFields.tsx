@@ -48,17 +48,17 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           unit="m"
         />
       </StyledFieldGroup>
-      {getGearControlError(typedError, index, 'control.declaredMesh') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.declaredMesh')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredMeshMm') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredMeshMm')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.controlledMesh') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.controlledMesh')}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledMeshMm') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledMeshMm')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.declaredLength') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.declaredLength')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredLengthM') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredLengthM')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.controlledLength') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.controlledLength')}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledLengthM') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledLengthM')}</FieldError>
       )}
       <StyledFieldGroup isInline>
         <FormikNumberInput
@@ -76,11 +76,11 @@ export function NetFields({ gear, gearOnboard, index, typedError }: NetFieldsPro
           unit="m"
         />
       </StyledFieldGroup>
-      {getGearControlError(typedError, index, 'control.declaredDropHeight') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.declaredDropHeight')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredDropHeightM') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredDropHeightM')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.controlledDropHeight') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.controlledDropHeight')}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledDropHeightM') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledDropHeightM')}</FieldError>
       )}
     </FieldGroup>
   )

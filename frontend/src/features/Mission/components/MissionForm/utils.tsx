@@ -162,12 +162,12 @@ export function getValidMissionDataControlUnit(
 }
 
 const emptyTrawlData = () => ({
-  averageWireThickness: undefined,
-  controlledMesh: undefined,
-  controlledMeshSMP: undefined,
-  declaredMesh: undefined,
-  declaredMeshSMP: undefined,
-  wireType: undefined
+  controlledMeshMm: undefined,
+  controlledMeshSMPMm: undefined,
+  declaredAverageWireThicknessMm: undefined,
+  declaredMeshMm: undefined,
+  declaredMeshSMPMm: undefined,
+  declaredWireType: undefined
 })
 
 /**
@@ -176,37 +176,39 @@ const emptyTrawlData = () => ({
  */
 export function makeEmptyGearControlData(
   controlType: GearControlType,
-  declaredMesh: number | undefined = undefined
+  declaredMeshMm: number | undefined = undefined
 ): MissionAction.GearControl['control'] {
   switch (controlType) {
     case GearControlType.TRAWL:
-      return { ...emptyTrawlData(), declaredMesh }
+      return { ...emptyTrawlData(), declaredMeshMm }
 
     case GearControlType.OTT:
-      return { port: { ...emptyTrawlData(), declaredMesh }, starboard: emptyTrawlData() }
+      return { port: { ...emptyTrawlData(), declaredMeshMm }, starboard: emptyTrawlData() }
 
     case GearControlType.NET:
       return {
-        controlledDropHeight: undefined,
-        controlledLength: undefined,
-        controlledMesh: undefined,
-        declaredDropHeight: undefined,
-        declaredLength: undefined,
-        declaredMesh
+        controlledDropHeightM: undefined,
+        controlledLengthM: undefined,
+        controlledMeshMm: undefined,
+        declaredDropHeightM: undefined,
+        declaredLengthM: undefined,
+        declaredMeshMm
       }
 
     case GearControlType.LINE:
-      return { controlledLength: undefined, declaredLength: undefined, hooksCount: undefined }
+      return { controlledLengthM: undefined, declaredHooksCount: undefined, declaredLengthM: undefined }
 
     case GearControlType.TRAP:
-      return { controlledTraps: undefined, declaredTraps: undefined }
+      return { controlledTrapsCount: undefined, declaredTrapsCount: undefined }
 
     case GearControlType.DREDGE:
       return {
-        controlledRingsDiameter: undefined,
-        controlledTeethSpacing: undefined,
-        declaredRingsDiameter: undefined,
-        declaredTeethSpacing: undefined
+        controlledRingsDiameterMm: undefined,
+        controlledTeethSpacingCm: undefined,
+        declaredDredgesCount: undefined,
+        declaredGaffsCount: undefined,
+        declaredRingsDiameterMm: undefined,
+        declaredTeethSpacingCm: undefined
       }
 
     default:
@@ -218,7 +220,7 @@ export function makeEmptyGearControlData(
  * Reads a string validation error located at a dot-separated `path` inside a gear's error object.
  *
  * `typedError` is the Formik array of per-gear error objects (mirroring the form value shape), so the
- * path is relative to a single gear (e.g. `control.declaredMesh` or `control.port.declaredMesh`).
+ * path is relative to a single gear (e.g. `control.declaredMeshMm` or `control.port.declaredMeshMm`).
  */
 export function getGearControlError(
   typedError: PartialDeep<MissionAction.GearControl>[] | undefined,
@@ -252,14 +254,14 @@ export function getGearControlMeshMeasurements(gearControl: MissionAction.GearCo
     case GearControlType.TRAWL:
     case GearControlType.NET:
       return {
-        controlledMesh: gearControl.control.controlledMesh,
-        declaredMesh: gearControl.control.declaredMesh
+        controlledMesh: gearControl.control.controlledMeshMm,
+        declaredMesh: gearControl.control.declaredMeshMm
       }
 
     case GearControlType.OTT:
       return {
-        controlledMesh: gearControl.control.port.controlledMesh,
-        declaredMesh: gearControl.control.port.declaredMesh
+        controlledMesh: gearControl.control.port.controlledMeshMm,
+        declaredMesh: gearControl.control.port.declaredMeshMm
       }
 
     default:

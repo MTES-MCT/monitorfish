@@ -29,11 +29,11 @@ export function TrapsFields({ gearOnboard, index, typedError }: TrapsFieldsProps
           name={`gearOnboard[${index}].control.controlledTrapsCount`}
         />
       </StyledFieldGroup>
-      {getGearControlError(typedError, index, 'control.declaredTraps') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.declaredTraps')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredTrapsCount') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredTrapsCount')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.controlledTraps') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.controlledTraps')}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledTrapsCount') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledTrapsCount')}</FieldError>
       )}
     </>
   )

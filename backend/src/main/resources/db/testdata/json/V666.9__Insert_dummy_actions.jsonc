@@ -50,7 +50,7 @@
                 "control_quality_comments": null,
                 "is_from_poseidon": false,
                 "user_trigram": "ABC",
-                "is_deleted": false
+                "is_deleted": false,
             },
             // - Mission 2: SEA_CONTROL with multiple infractions and seized species
             // - Vessel: PHENOMENE (FAK000999999)
@@ -84,9 +84,9 @@
                         "gearMarkingIsCompliant": "YES",
                         "controlType": "TRAWL",
                         "control": {
-                            "declaredMesh": 60.0,
-                            "controlledMesh": null
-                        }
+                            "declaredMeshMm": 60.0,
+                            "controlledMeshMm": null,
+                        },
                     },
                     {
                         "gearCode": "OTM",
@@ -94,60 +94,60 @@
                         "gearWasControlled": true,
                         "controlType": "TRAWL",
                         "control": {
-                            "declaredMesh": 60.0,
-                            "controlledMesh": 52.8
-                        }
-                    }
+                            "declaredMeshMm": 60.0,
+                            "controlledMeshMm": 52.8,
+                        },
+                    },
                 ],
                 "infractions:jsonb": [
                     {
                         "infractionType": "WITH_RECORD",
                         "natinf": 23581,
-                        "comments": "Maille trop petite"
+                        "comments": "Maille trop petite",
                     },
                     {
                         "infractionType": "PENDING",
                         "natinf": 27724,
-                        "comments": "Engin non conforme"
+                        "comments": "Engin non conforme",
                     },
                     {
                         "infractionType": "WITHOUT_RECORD",
                         "natinf": 28346,
                         "threat": "Mesures techniques et de conservation",
                         "threatCharacterization": "Espèces en sous taille / sous poids",
-                        "comments": "Sous taille de 8cm"
+                        "comments": "Sous taille de 8cm",
                     },
                     {
                         "infractionType": "WITH_RECORD",
                         "natinf": 23588,
-                        "comments": "Chalutage répété dans les 3 milles sur Piste VMS - confirmé de visu"
+                        "comments": "Chalutage répété dans les 3 milles sur Piste VMS - confirmé de visu",
                     },
                     {
                         "infractionType": "PENDING",
                         "natinf": 23584,
-                        "comments": "Absence d'équipement AIS à bord"
+                        "comments": "Absence d'équipement AIS à bord",
                     },
                     {
                         "infractionType": "WITH_RECORD",
                         "natinf": 27689,
                         "threat": "Obligation de débarquement",
                         "threatCharacterization": "BMS (JPE)",
-                        "comments": "Poids à bord MNZ supérieur de 50% au poids déclaré"
-                    }
+                        "comments": "Poids à bord MNZ supérieur de 50% au poids déclaré",
+                    },
                 ],
                 "species_onboard:jsonb": [
                     {
                         "speciesCode": "MNZ",
                         "declaredWeight": 302.5,
                         "controlledWeight": 450,
-                        "underSized": true
+                        "underSized": true,
                     },
                     {
                         "speciesCode": "CRF",
                         "declaredWeight": 40,
                         "controlledWeight": 40,
-                        "underSized": false
-                    }
+                        "underSized": false,
+                    },
                 ],
                 "species_observations": "Saisie de l'ensemble des captures à bord",
                 "fao_areas": ["27.7.d", "27.7.e"],
@@ -155,13 +155,13 @@
                     {
                         "segment": "SWW04",
                         "segmentName": "Midwater trawls",
-                        "faoAreas": ["27.8c", "27.8"]
+                        "faoAreas": ["27.8c", "27.8"],
                     },
                     {
                         "segment": "PEL03",
                         "segmentName": "Polyvalent - Bottom trawl",
-                        "faoAreas": ["27.3.a", "27.7", "27.8", "27.9"]
-                    }
+                        "faoAreas": ["27.3.a", "27.7", "27.8", "27.9"],
+                    },
                 ],
                 "emits_vms": "YES",
                 "emits_ais": "NOT_APPLICABLE",
@@ -184,7 +184,7 @@
                 "control_quality_comments": "Ciblage CNSP non respecté",
                 "is_from_poseidon": false,
                 "user_trigram": "DEF",
-                "is_deleted": false
+                "is_deleted": false,
             },
             // - Mission 3: SEA_CONTROL with no infractions
             // - Vessel: PHENOMENE (FAK000999999)
@@ -232,7 +232,7 @@
                 "control_quality_comments": null,
                 "is_from_poseidon": true,
                 "user_trigram": "GHI",
-                "is_deleted": false
+                "is_deleted": false,
             },
             // - Mission 4: SEA_CONTROL with no infractions
             // - Vessel: MALOTRU (U_W0NTFINDME)
@@ -280,7 +280,7 @@
                 "control_quality_comments": null,
                 "is_from_poseidon": false,
                 "user_trigram": "JKL",
-                "is_deleted": false
+                "is_deleted": false,
             },
             // - Mission 5: LAND_CONTROL with gears and species
             // - Vessel: PHENOMENE (FAK000999999)
@@ -312,10 +312,10 @@
                         "gearWasControlled": true,
                         "controlType": "TRAWL",
                         "control": {
-                            "declaredMesh": 60.0,
-                            "controlledMesh": 58.9
-                        }
-                    }
+                            "declaredMeshMm": 60.0,
+                            "controlledMeshMm": 58.9,
+                        },
+                    },
                 ],
                 "infractions:jsonb": [],
                 "species_onboard:jsonb": [
@@ -323,14 +323,14 @@
                         "speciesCode": "JAX",
                         "declaredWeight": 302.5,
                         "controlledWeight": 450,
-                        "underSized": true
+                        "underSized": true,
                     },
                     {
                         "speciesCode": "CRF",
                         "declaredWeight": 40,
                         "controlledWeight": 40,
-                        "underSized": false
-                    }
+                        "underSized": false,
+                    },
                 ],
                 "species_observations": null,
                 "fao_areas": ["27.4.a"],
@@ -338,8 +338,8 @@
                     {
                         "segment": "NS13",
                         "segmentName": "NS13",
-                        "faoAreas": ["27.2.a", "27.4"]
-                    }
+                        "faoAreas": ["27.2.a", "27.4"],
+                    },
                 ],
                 "emits_vms": null,
                 "emits_ais": "NO",
@@ -361,7 +361,7 @@
                 "control_quality_comments": null,
                 "is_from_poseidon": false,
                 "user_trigram": "MNO",
-                "is_deleted": false
+                "is_deleted": false,
             },
             // - Mission 6: AIR_SURVEILLANCE
             // - Vessel: PHENOMENE (FAK000999999)
@@ -394,13 +394,13 @@
                     {
                         "segment": "MED01",
                         "segmentName": "All Trawls 1",
-                        "faoAreas": ["37.1", "37.2", "37.3"]
+                        "faoAreas": ["37.1", "37.2", "37.3"],
                     },
                     {
                         "segment": "MED02",
                         "segmentName": "All Traws 2",
-                        "faoAreas": ["37.1", "37.2", "37.3"]
-                    }
+                        "faoAreas": ["37.1", "37.2", "37.3"],
+                    },
                 ],
                 "emits_vms": null,
                 "emits_ais": null,
@@ -422,7 +422,7 @@
                 "control_quality_comments": "Bonne coordinnation avec le CNSP",
                 "is_from_poseidon": false,
                 "user_trigram": "PQR",
-                "is_deleted": false
+                "is_deleted": false,
             },
             // - Mission 6: AIR_CONTROL
             // - Vessel: PHENOMENE (FAK000999999)
@@ -439,7 +439,7 @@
                 "has_some_gears_seized": false,
                 "has_some_species_seized": false,
                 "facade": "MED",
-                "longitude": 4.789730,
+                "longitude": 4.78973,
                 "latitude": 42.73183,
                 "port_locode": null,
                 "vessel_targeted": null,
@@ -452,8 +452,8 @@
                     {
                         "infractionType": "WITHOUT_RECORD",
                         "natinf": 23584,
-                        "comments": "Non émission AIS"
-                    }
+                        "comments": "Non émission AIS",
+                    },
                 ],
                 "species_observations": "{37.1.1}",
                 "fao_areas": null,
@@ -477,7 +477,7 @@
                 "control_quality_comments": null,
                 "is_from_poseidon": false,
                 "user_trigram": "PQR",
-                "is_deleted": false
+                "is_deleted": false,
             },
             // - Mission 43: AIR_CONTROL
             // - Vessel: Unknown (vessel_id: 123)
@@ -494,7 +494,7 @@
                 "has_some_gears_seized": false,
                 "has_some_species_seized": false,
                 "facade": "MED",
-                "longitude": 4.789730,
+                "longitude": 4.78973,
                 "latitude": 42.73183,
                 "port_locode": null,
                 "vessel_targeted": null,
@@ -507,8 +507,8 @@
                     {
                         "infractionType": "WITH_RECORD",
                         "natinf": 23584,
-                        "comments": "Non émission AIS"
-                    }
+                        "comments": "Non émission AIS",
+                    },
                 ],
                 "species_observations": "{37.1.1}",
                 "fao_areas": null,
@@ -532,7 +532,7 @@
                 "control_quality_comments": null,
                 "is_from_poseidon": false,
                 "user_trigram": "PQR",
-                "is_deleted": false
+                "is_deleted": false,
             },
             // - Mission 34: SEA_CONTROL
             // - Vessel: Unknown (vessel_id: 1234)
@@ -580,7 +580,7 @@
                 "control_quality_comments": null,
                 "is_from_poseidon": false,
                 "user_trigram": "JKL",
-                "is_deleted": false
+                "is_deleted": false,
             },
             // - Mission 34: SEA_CONTROL (DELETED)
             // - Vessel: Unknown (vessel_id: 9999)
@@ -629,8 +629,8 @@
                 "control_quality_comments": null,
                 "is_from_poseidon": false,
                 "user_trigram": "JKL",
-                "is_deleted": true
-            }
-        ]
-    }
+                "is_deleted": true,
+            },
+        ],
+    },
 ]

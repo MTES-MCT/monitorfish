@@ -7,13 +7,13 @@ SELECT
     CASE
         WHEN gear->>'controlType' = 'OTT' THEN
             COALESCE(
-                (gear->'control'->'port'->>'controlledMesh')::DOUBLE PRECISION,
-                (gear->'control'->'port'->>'declaredMesh')::DOUBLE PRECISION
+                (gear->'control'->'port'->>'controlledMeshMm')::DOUBLE PRECISION,
+                (gear->'control'->'port'->>'declaredMeshMm')::DOUBLE PRECISION
             )
         ELSE
             COALESCE(
-                (gear->'control'->>'controlledMesh')::DOUBLE PRECISION,
-                (gear->'control'->>'declaredMesh')::DOUBLE PRECISION
+                (gear->'control'->>'controlledMeshMm')::DOUBLE PRECISION,
+                (gear->'control'->>'declaredMeshMm')::DOUBLE PRECISION
             )
     END mesh,
     spe->>'speciesCode' species,

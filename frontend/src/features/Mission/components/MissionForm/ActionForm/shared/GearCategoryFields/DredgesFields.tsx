@@ -46,28 +46,37 @@ export function DredgesFields({ gearOnboard, index, typedError }: DredgesFieldsP
           unit="cm"
         />
       </StyledFieldGroup>
-      {getGearControlError(typedError, index, 'control.declaredRingsDiameter') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.declaredRingsDiameter')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredRingsDiameterMm') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredRingsDiameterMm')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.controlledRingsDiameter') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.controlledRingsDiameter')}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledRingsDiameterMm') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledRingsDiameterMm')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.declaredTeethSpacing') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.declaredTeethSpacing')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredTeethSpacingCm') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredTeethSpacingCm')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.controlledTeethSpacing') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.controlledTeethSpacing')}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledTeethSpacingCm') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledTeethSpacingCm')}</FieldError>
       )}
-      <FormikNumberInput
-        isErrorMessageHidden
-        label="Nombre de bâtons"
-        name={`gearOnboard[${index}].control.declaredGaffsCount`}
-      />
-      <FormikNumberInput
-        isErrorMessageHidden
-        label="Nombre de dragues"
-        name={`gearOnboard[${index}].control.declaredDredgesCount`}
-      />
+
+      <StyledFieldGroup isInline>
+        <FormikNumberInput
+          isErrorMessageHidden
+          label="Nombre de bâtons"
+          name={`gearOnboard[${index}].control.declaredGaffsCount`}
+        />
+        <FormikNumberInput
+          isErrorMessageHidden
+          label="Nombre de dragues"
+          name={`gearOnboard[${index}].control.declaredDredgesCount`}
+        />
+      </StyledFieldGroup>
+      {getGearControlError(typedError, index, 'control.declaredDredgesCount') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredDredgesCount')}</FieldError>
+      )}
+      {getGearControlError(typedError, index, 'control.declaredGaffsCount') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredGaffsCount')}</FieldError>
+      )}
     </>
   )
 }

@@ -26,6 +26,7 @@ export function FishActionCard({ missionAction, onDuplicate, onRemove }: FishAct
   const [isDeletionConfirmationModalOpen, setIsDeletionConfirmationModalOpen] = useState(false)
   const { newWindowContainerRef } = useNewWindow()
 
+  const isLocked = !!missionAction.isLocked
   const isControlAction =
     missionAction.actionType === MissionAction.MissionActionType.AIR_CONTROL ||
     missionAction.actionType === MissionAction.MissionActionType.LAND_CONTROL ||
@@ -151,7 +152,8 @@ export function FishActionCard({ missionAction, onDuplicate, onRemove }: FishAct
 
         <RightAlignedIconButton
           accent={Accent.TERTIARY}
-          color={THEME.color.slateGray}
+          color={isLocked ? THEME.color.lightGray : THEME.color.slateGray}
+          disabled={isLocked}
           Icon={Icon.Duplicate}
           iconSize={20}
           onClick={onDuplicate}
@@ -160,7 +162,8 @@ export function FishActionCard({ missionAction, onDuplicate, onRemove }: FishAct
         />
         <RightAlignedIconButton
           accent={Accent.TERTIARY}
-          color={THEME.color.maximumRed}
+          color={isLocked ? THEME.color.lightGray : THEME.color.maximumRed}
+          disabled={isLocked}
           Icon={Icon.Delete}
           iconSize={20}
           onClick={() => setIsDeletionConfirmationModalOpen(true)}

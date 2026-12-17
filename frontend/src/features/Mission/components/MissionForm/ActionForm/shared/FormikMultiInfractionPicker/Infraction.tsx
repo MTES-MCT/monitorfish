@@ -14,10 +14,19 @@ type InfractionProps = Readonly<{
   hasError: boolean
   hasMultipleInfraction?: boolean
   index: number
+  isReadOnly: boolean
   onDelete: (index: number) => Promisable<void>
   onEdit: (index: number) => Promisable<void>
 }>
-export function Infraction({ data, hasError, hasMultipleInfraction, index, onDelete, onEdit }: InfractionProps) {
+export function Infraction({
+  data,
+  hasError,
+  hasMultipleInfraction,
+  index,
+  isReadOnly,
+  onDelete,
+  onEdit
+}: InfractionProps) {
   const natinfsAsOptions = useGetNatinfsAsOptions()
   const natinfAndThreatCharacterization = getFlatInfractionFromThreatsHierarchy(data, natinfsAsOptions)
 
@@ -30,22 +39,24 @@ export function Infraction({ data, hasError, hasMultipleInfraction, index, onDel
             <ThreatCharacterization>{natinfAndThreatCharacterization.threat}</ThreatCharacterization>
           </Legend>
         </FirstColumn>
-        <SecondColumn>
-          <IconButton
-            accent={Accent.SECONDARY}
-            Icon={Icon.Edit}
-            onClick={() => onEdit(index)}
-            style={{ marginRight: '8px' }}
-            title="Éditer l'infraction"
-          />
-          <IconButton
-            accent={Accent.SECONDARY}
-            color={THEME.color.maximumRed}
-            Icon={Icon.Delete}
-            onClick={() => onDelete(index)}
-            title="Supprimer l'infraction"
-          />
-        </SecondColumn>
+        {!isReadOnly && (
+          <SecondColumn>
+            <IconButton
+              accent={Accent.SECONDARY}
+              Icon={Icon.Edit}
+              onClick={() => onEdit(index)}
+              style={{ marginRight: '8px' }}
+              title="Éditer l'infraction"
+            />
+            <IconButton
+              accent={Accent.SECONDARY}
+              color={THEME.color.maximumRed}
+              Icon={Icon.Delete}
+              onClick={() => onDelete(index)}
+              title="Supprimer l'infraction"
+            />
+          </SecondColumn>
+        )}
       </Row>
       <InnerWrapper>
         <div>

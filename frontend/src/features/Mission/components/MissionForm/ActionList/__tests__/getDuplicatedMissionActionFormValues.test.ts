@@ -57,4 +57,17 @@ describe('getDuplicatedMissionActionFormValues()', () => {
     expect(duplicatedAction.speciesObservations).toBe('5 BF1')
     expect(duplicatedAction.vesselName).toBe('AGATHE TYCHE')
   })
+
+  it('Should not lock the copy of a locked action', () => {
+    // When
+    const duplicatedAction = getDuplicatedMissionActionFormValues({
+      ...originalAction,
+      isLocked: true,
+      lastLockDatetimeUtc: '2026-08-27T06:53:00Z'
+    })
+
+    // Then
+    expect(duplicatedAction.isLocked).toBeUndefined()
+    expect(duplicatedAction.lastLockDatetimeUtc).toBeUndefined()
+  })
 })

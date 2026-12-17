@@ -1,3 +1,4 @@
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { FormikTextarea } from '@mtes-mct/monitor-ui'
 import { useFormikContext } from 'formik'
@@ -16,6 +17,7 @@ import type { MissionActionFormValues } from '../../types'
 const NOT_APPLICABLE_FIELDS: Array<keyof MissionActionFormValues> = ['propulsionEnginePowerControl']
 
 export function LicencesAndLogbookField() {
+  const isLocked = useIsActionLocked()
   const { setFieldValue, values } = useFormikContext<MissionActionFormValues>()
   const isEISREnabled = useIsEISREnabled(values.actionDatetimeUtc, values.isEISR)
   const isLandControl = values.actionType === MissionAction.MissionActionType.LAND_CONTROL
@@ -130,6 +132,7 @@ export function LicencesAndLogbookField() {
       <FormikTextarea
         label="Observations (hors infractions) sur les obligations déclaratives / autorisations"
         name="licencesAndLogbookObservations"
+        readOnly={isLocked}
         rows={2}
       />
     </FieldsetGroup>

@@ -2,6 +2,7 @@ import { ConfirmationModal } from '@components/ConfirmationModal'
 import { Ellipsised } from '@components/Ellipsised'
 import { Bold } from '@components/style'
 import { LogbookSpeciesPresentation } from '@features/Logbook/constants'
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { useGetVesselQuery } from '@features/Vessel/vesselApi'
 import { FrontendError } from '@libs/FrontendError'
@@ -59,6 +60,7 @@ const PRESENTATION_OPTIONS: Array<Option<string>> = Object.entries(LogbookSpecie
 const LAND_CONTROL_NOT_APPLICABLE_FIELDS: Array<keyof MissionActionFormValues> = ['approvedWeighingOperatorInformation']
 
 export function SpeciesField() {
+  const isLocked = useIsActionLocked()
   const { setFieldValue, values } = useFormikContext<MissionActionFormValues>()
   const [input, , helper] = useField<MissionActionFormValues['speciesOnboard']>('speciesOnboard')
   const previousValue = usePrevious(input.value)
@@ -275,7 +277,7 @@ export function SpeciesField() {
     return <FieldsetGroupSpinner isLight legend={legend} />
   }
 
-  const isDisabled = values.isUnitBoarded === false
+  const isDisabled = isLocked || values.isUnitBoarded === false
   const actionColumnWidth = isLandControl ? 52 : 21
   const controlledWeightLabel = isLandControl ? 'Pesée' : 'Estimé'
   const hasNotLandedSpecies = (input.value ?? []).some(species => species.isNotLanded)
@@ -322,7 +324,7 @@ export function SpeciesField() {
           </SimpleTable.Head>
           <tbody>
             {(input.value ?? []).map((specyOnboard, index) => {
-              const isActive = isRowActive(index)
+              const isActive = !isLocked && isRowActive(index)
               const isHovered = hoveredIndex === index
 
               return (
@@ -438,6 +440,7 @@ export function SpeciesField() {
                       <IconButton
                         accent={Accent.TERTIARY}
                         color={specyOnboard.isNotLanded ? THEME.color.blueGray : THEME.color.lightGray}
+                        disabled={isLocked}
                         Icon={Icon.VesselPro}
                         onClick={() => updateNotLandedSpecy(index)}
                         title={specyOnboard.isNotLanded ? 'Espèce non débarquée' : 'Espèce débarquée'}
@@ -454,14 +457,16 @@ export function SpeciesField() {
                 </SpeciesTableRow>
               )
             })}
-            <SimpleTable.BodyTr>
-              <SimpleTable.Td colSpan={isEISREnabled ? 7 : 5}>
-                <AddSpeciesButton disabled={isDisabled} onClick={addEmptySpecies} type="button">
-                  <Icon.Plus size={18} />
-                  Ajouter une espèce
-                </AddSpeciesButton>
-              </SimpleTable.Td>
-            </SimpleTable.BodyTr>
+            {!isLocked && (
+              <SimpleTable.BodyTr>
+                <SimpleTable.Td colSpan={isEISREnabled ? 7 : 5}>
+                  <AddSpeciesButton disabled={isDisabled} onClick={addEmptySpecies} type="button">
+                    <Icon.Plus size={18} />
+                    Ajouter une espèce
+                  </AddSpeciesButton>
+                </SimpleTable.Td>
+              </SimpleTable.BodyTr>
+            )}
           </tbody>
         </SimpleTable.Table>
       </SpeciesTableWrapper>
@@ -472,7 +477,12 @@ export function SpeciesField() {
         </>
       )}
       <FieldsetGroupSeparator marginBottom={12} />
-      <FormikTextarea label="Observations (hors infraction) sur les espèces" name="speciesObservations" rows={2} />
+      <FormikTextarea
+        label="Observations (hors infraction) sur les espèces"
+        name="speciesObservations"
+        readOnly={isLocked}
+        rows={2}
+      />
       {speciesToDeleteIndex !== undefined && (
         <ConfirmationModal
           confirmationButtonLabel="Confirmer la suppression"

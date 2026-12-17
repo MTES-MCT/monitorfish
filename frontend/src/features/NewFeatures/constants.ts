@@ -7,6 +7,19 @@ export const NEW_FEATURES: Array<MonitorFishFeature> = isCypress()
   ? dummyNewFeatures
   : [
       {
+        date: '2026-12-16',
+        description: `Les unités peuvent désormais **clôturer leurs contrôles** depuis RapportNav. Dans MonitorFish, un contrôle clôturé :
+
+- est signalé par un **cadenas vert** dans la liste des actions de la mission, et par la date de clôture en haut du formulaire,
+- reste consultable, mais **n'est plus modifiable** et ne peut être ni dupliqué, ni supprimé,
+- empêche la **suppression de la mission** qui le contient.
+
+Pour corriger un contrôle clôturé, contactez directement l'unité par téléphone ou mail : elle pourra le rouvrir.`,
+        for: 'CNSP',
+        title: `CR de contrôle – Clôture des contrôles par les unités`,
+        type: 'NEW_FEATURE'
+      },
+      {
         date: '2026-12-10',
         description: `Suite aux retours sur la co-saisie des CR de contrôle à la débarque (M3) :
 

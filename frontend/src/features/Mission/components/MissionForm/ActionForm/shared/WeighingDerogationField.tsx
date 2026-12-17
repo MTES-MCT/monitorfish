@@ -1,3 +1,4 @@
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { FormikMultiRadio } from '@mtes-mct/monitor-ui'
 import { useFormikContext } from 'formik'
@@ -14,6 +15,7 @@ import { ControlCheckTable } from './ControlCheckTable'
 import type { MissionActionFormValues } from '../../types'
 
 export function WeighingDerogationField() {
+  const isLocked = useIsActionLocked()
   const { setFieldValue, values } = useFormikContext<MissionActionFormValues>()
 
   const hasWeighingDerogation = values.weighingDerogation === MissionAction.ControlCheck.YES
@@ -61,6 +63,7 @@ export function WeighingDerogationField() {
             label="Type de dérogation"
             name="weighingDerogationType"
             options={WEIGHING_DEROGATION_TYPE_AS_OPTIONS}
+            readOnly={isLocked}
             renderMenuItem={renderDerogationTypeLabel}
           />
           {derogationType === MissionAction.WeighingDerogationType.ONBOARD_WEIGHING && (
@@ -72,6 +75,7 @@ export function WeighingDerogationField() {
                 label="Certificat de pesée présent et systèmes de pesée à bord valides"
                 name="weighingCertificateAndSystemsValid"
                 options={YES_NO_CONTROL_CHECK_AS_OPTIONS}
+                readOnly={isLocked}
               />
             </BranchFields>
           )}
@@ -84,6 +88,7 @@ export function WeighingDerogationField() {
                 label="Dérogation valide"
                 name="weighingDerogationValid"
                 options={YES_NO_CONTROL_CHECK_AS_OPTIONS}
+                readOnly={isLocked}
               />
               <FormikMultiRadio
                 isErrorMessageHidden
@@ -92,6 +97,7 @@ export function WeighingDerogationField() {
                 label="Destination de la marchandise"
                 name="goodsDestination"
                 options={GOODS_DESTINATION_AS_OPTIONS}
+                readOnly={isLocked}
               />
             </BranchFields>
           )}

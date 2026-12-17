@@ -4,9 +4,11 @@ import {
   GEAR_MARKING_NOT_APPLICABLE_CATEGORIES,
   HIDDEN_ERROR
 } from '@features/Mission/components/MissionForm/constants'
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { useIsEISREnabled } from '@features/Mission/components/MissionForm/hooks/useIsEISREnabled'
 import { MissionAction } from '@features/Mission/missionAction.types'
 import {
+  Accent,
   FieldError,
   FormikMultiRadio,
   FormikNumberInput,
@@ -15,6 +17,7 @@ import {
   MultiRadio,
   Select,
   SingleTag,
+  Tag,
   usePrevious
 } from '@mtes-mct/monitor-ui'
 import { useField, useFormikContext } from 'formik'
@@ -48,6 +51,7 @@ const WIRE_TYPE_OPTIONS = [
 const WIRE_FIELDS_GEAR_CATEGORIES = new Set(['Chaluts', 'Sennes traînantes'])
 
 export function GearsField() {
+  const isLocked = useIsActionLocked()
   const { values } = useFormikContext<MissionActionFormValues>()
   const isEISREnabled = useIsEISREnabled(values.actionDatetimeUtc, values.isEISR)
   const [input, meta, helper] = useField<MissionActionFormValues['gearOnboard']>('gearOnboard')
@@ -180,9 +184,13 @@ export function GearsField() {
                 style={{ marginTop: index > 0 ? '24px' : 0 }}
               >
                 <RowInnerWrapper>
-                  <SingleTag
-                    onDelete={() => remove(index)}
-                  >{`${gearOnboard.gearCode} - ${gearOnboard.gearName}`}</SingleTag>
+                  {isLocked ? (
+                    <Tag accent={Accent.PRIMARY}>{`${gearOnboard.gearCode} - ${gearOnboard.gearName}`}</Tag>
+                  ) : (
+                    <SingleTag
+                      onDelete={() => remove(index)}
+                    >{`${gearOnboard.gearCode} - ${gearOnboard.gearName}`}</SingleTag>
+                  )}
 
                   <MultiRadio
                     error={typedError?.[index]?.gearWasControlled as unknown as string | undefined}
@@ -193,6 +201,7 @@ export function GearsField() {
                     name={`gearOnboard[${index}].gearWasControlled`}
                     onChange={updateGearWasControlled(index)}
                     options={BOOLEAN_AS_OPTIONS}
+                    readOnly={isLocked}
                     value={gearOnboard.gearWasControlled}
                   />
 
@@ -204,6 +213,7 @@ export function GearsField() {
                       label="Marquage de l'engin conforme"
                       name={`gearOnboard[${index}].gearMarkingIsCompliant`}
                       options={CONTROL_CHECK_OPTIONS}
+                      readOnly={isLocked}
                     />
                   )}
 
@@ -216,6 +226,7 @@ export function GearsField() {
                             isRequired={!!gear?.isMeshRequiredForSegment}
                             label="Maillage déclaré"
                             name={`gearOnboard[${index}].declaredMesh`}
+                            readOnly={isLocked}
                           />
                           <FormikNumberInput
                             disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
@@ -223,6 +234,7 @@ export function GearsField() {
                             isUndefinedWhenDisabled
                             label="Maillage mesuré"
                             name={`gearOnboard[${index}].controlledMesh`}
+                            readOnly={isLocked}
                           />
                         </>
                       )}
@@ -234,6 +246,7 @@ export function GearsField() {
                             isUndefinedWhenDisabled
                             label="Epaisseur moy. de fil"
                             name={`gearOnboard[${index}].averageWireThickness`}
+                            readOnly={isLocked}
                           />
                           <FormikSelect
                             disabled={gearOnboard.gearWasControlled === false}
@@ -242,6 +255,7 @@ export function GearsField() {
                             label="Type de fil"
                             name={`gearOnboard[${index}].wireType`}
                             options={WIRE_TYPE_OPTIONS}
+                            readOnly={isLocked}
                           />
                         </>
                       )}
@@ -257,27 +271,30 @@ export function GearsField() {
                   <FormikTextarea
                     label={`${gearOnboard.gearCode} : autres mesures et dispositifs`}
                     name={`gearOnboard[${index}].comments`}
+                    readOnly={isLocked}
                     rows={2}
                   />
                 </RowInnerWrapper>
               </Row>
             )
           })}
-          <FieldsetGroupSeparator marginBottom={12} />
+          {!isLocked && <FieldsetGroupSeparator marginBottom={12} />}
         </>
       )}
-      <Select
-        key={String(input.value?.length)}
-        error={typeof meta.error === 'string' ? meta.error : undefined}
-        isErrorMessageHidden
-        isRequired={!input.value?.length}
-        label="Ajouter un engin"
-        name="newGear"
-        onChange={add}
-        options={gearsAsOptions}
-        optionValueKey="code"
-        searchable
-      />
+      {!isLocked && (
+        <Select
+          key={String(input.value?.length)}
+          error={typeof meta.error === 'string' ? meta.error : undefined}
+          isErrorMessageHidden
+          isRequired={!input.value?.length}
+          label="Ajouter un engin"
+          name="newGear"
+          onChange={add}
+          options={gearsAsOptions}
+          optionValueKey="code"
+          searchable
+        />
+      )}
 
       {typeof meta.error === 'string' && meta.error !== HIDDEN_ERROR && (
         <StyledFieldError>{meta.error}</StyledFieldError>

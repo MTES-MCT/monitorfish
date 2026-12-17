@@ -2,6 +2,7 @@ import {
   isPortInInnArea,
   isThirdCountryOrFlaglessVessel
 } from '@features/Mission/components/MissionForm/ActionForm/shared/utils'
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { useGetIsInInnAreaQuery } from '@features/Mission/missionActionApi'
 import { FormikMultiRadio } from '@mtes-mct/monitor-ui'
@@ -15,6 +16,7 @@ import { FieldsetGroup } from '../../shared/FieldsetGroup'
 import type { MissionActionFormValues } from '../../types'
 
 export function FormikINNRadio() {
+  const isLocked = useIsActionLocked()
   const { setFieldValue, values } = useFormikContext<MissionActionFormValues>()
 
   const isEligibleVessel = isThirdCountryOrFlaglessVessel(values.flagState)
@@ -56,6 +58,7 @@ export function FormikINNRadio() {
           { label: 'Oui', value: true },
           { label: 'Non', value: false }
         ]}
+        readOnly={isLocked}
       />
       <Helper>
         Un contrôle est considéré comme “INN” s’il est fait sur un navire tiers ou sans pavillon, dans les eaux

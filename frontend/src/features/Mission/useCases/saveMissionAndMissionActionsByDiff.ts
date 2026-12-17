@@ -4,9 +4,9 @@ import { getMissionActionsToCreateUpdateOrDelete } from '@features/Mission/compo
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { missionActionApi } from '@features/Mission/missionActionApi'
 import { monitorfishMissionApi } from '@features/Mission/monitorfishMissionApi'
+import { getMissionActionErrorMessage } from '@features/Mission/useCases/getMissionActionErrorMessage'
 import { saveMission } from '@features/Mission/useCases/saveMission'
-import { addSideWindowBanner } from '@features/SideWindow/useCases/addSideWindowBanner'
-import { Level } from '@mtes-mct/monitor-ui'
+import { addSideWindowErrorBanner } from '@features/SideWindow/useCases/addSideWindowErrorBanner'
 import { assertNotNullish } from '@utils/assertNotNullish'
 import { logSoftError } from '@utils/logSoftError'
 
@@ -40,37 +40,9 @@ export const saveMissionAndMissionActionsByDiff =
         ...deletedMissionActionIds.map(async missionActionId => {
           await dispatch(missionActionApi.endpoints.deleteMissionAction.initiate(missionActionId)).unwrap()
         }),
-        ...createdOrUpdatedMissionActions.map(async missionActionData => {
-          const missionActionDataWithExtraProps = {
-            ...missionActionData,
-            /**
-             * The last haul control is only required for controls at sea or land
-             */
-            isLastHaul:
-              missionActionData.actionType === MissionActionType.SEA_CONTROL ||
-              missionActionData.actionType === MissionActionType.LAND_CONTROL
-                ? missionActionData.isLastHaul
-                : false
-          }
-
-          if (missionActionDataWithExtraProps.id === undefined) {
-            await dispatch(
-              missionActionApi.endpoints.createMissionAction.initiate(missionActionDataWithExtraProps)
-            ).unwrap()
-          } else {
-            await dispatch(
-              missionActionApi.endpoints.updateMissionAction.initiate({
-                ...missionActionDataWithExtraProps,
-                id: missionActionDataWithExtraProps.id,
-                /**
-                 * This field is not used in the backend use-case, we add this property to
-                 * respect the MissionAction type (using `portName` when fetching missions actions).
-                 */
-                portName: undefined
-              })
-            )
-          }
-        })
+        ...createdOrUpdatedMissionActions
+          .filter(({ isLocked }) => !isLocked)
+          .map(missionActionData => dispatch(saveMissionAction(missionActionData)))
       ])
 
       dispatch(missionFormActions.setIsDraftDirty(false))
@@ -80,13 +52,9 @@ export const saveMissionAndMissionActionsByDiff =
       logSoftError({
         callback: () =>
           dispatch(
-            addSideWindowBanner({
-              children: "Une erreur est survenue pendant l'enregistrement de la mission.",
-              closingDelay: 6000,
-              isClosable: true,
-              level: Level.ERROR,
-              withAutomaticClosing: true
-            })
+            addSideWindowErrorBanner(
+              getMissionActionErrorMessage(err, "Une erreur est survenue pendant l'enregistrement de la mission.")
+            )
           ),
         message: '`createOrUpdate()` failed.',
         originalError: err
@@ -94,4 +62,38 @@ export const saveMissionAndMissionActionsByDiff =
 
       return nextMainFormValues
     }
+  }
+
+const saveMissionAction =
+  (missionActionData: MissionAction.MissionActionData): MainAppThunk<Promise<void>> =>
+  async dispatch => {
+    const missionActionDataWithExtraProps = {
+      ...missionActionData,
+      /**
+       * The last haul control is only required for controls at sea or land
+       */
+      isLastHaul:
+        missionActionData.actionType === MissionActionType.SEA_CONTROL ||
+        missionActionData.actionType === MissionActionType.LAND_CONTROL
+          ? missionActionData.isLastHaul
+          : false
+    }
+
+    if (missionActionDataWithExtraProps.id === undefined) {
+      await dispatch(missionActionApi.endpoints.createMissionAction.initiate(missionActionDataWithExtraProps)).unwrap()
+
+      return
+    }
+
+    await dispatch(
+      missionActionApi.endpoints.updateMissionAction.initiate({
+        ...missionActionDataWithExtraProps,
+        id: missionActionDataWithExtraProps.id,
+        /**
+         * This field is not used in the backend use-case, we add this property to
+         * respect the MissionAction type (using `portName` when fetching missions actions).
+         */
+        portName: undefined
+      })
+    ).unwrap()
   }

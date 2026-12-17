@@ -1,4 +1,5 @@
 import { useGetGearsQuery } from '@api/gear'
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { FormikCheckbox, FormikMultiRadio, FormikTextarea } from '@mtes-mct/monitor-ui'
 import { useFormikContext } from 'formik'
 import { useMemo } from 'react'
@@ -23,6 +24,7 @@ function joinReasons(reasons: string[]): string {
 }
 
 export function ControlQualityField({ withLastHaul = false }: ControlQualityFieldProps) {
+  const isLocked = useIsActionLocked()
   const { values } = useFormikContext<MissionActionFormValues>()
   const { data: gears } = useGetGearsQuery()
 
@@ -58,15 +60,17 @@ export function ControlQualityField({ withLastHaul = false }: ControlQualityFiel
             { label: 'Oui', value: true },
             { label: 'Non', value: false }
           ]}
+          readOnly={isLocked}
         />
       )}
       <FormikTextarea
         label="Observations sur le déroulé du contrôle"
         name="controlQualityComments"
         placeholder="Éléments marquants dans vos échanges avec l’unité, problèmes rencontrés..."
+        readOnly={isLocked}
         rows={2}
       />
-      <FormikCheckbox label="Unité sans jauge oméga" name="unitWithoutOmegaGauge" />
+      <FormikCheckbox label="Unité sans jauge oméga" name="unitWithoutOmegaGauge" readOnly={isLocked} />
     </Wrapper>
   )
 }

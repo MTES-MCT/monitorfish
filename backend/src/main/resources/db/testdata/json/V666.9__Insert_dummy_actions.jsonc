@@ -624,6 +624,460 @@
                 "is_from_poseidon": false,
                 "user_trigram": "JKL",
                 "is_deleted": true
+            },
+            // - Mission 35: SEA_CONTROL locked by the control unit, with every field of the e-ISR form filled
+            // - Vessel: SOCRATE (SOCR4T3)
+            // - Status: COMPLETED
+            {
+                "vessel_id": 5,
+                "cfr": "SOCR4T3",
+                "external_immatriculation": "LePhiloFilou",
+                "ircs": "SCRT",
+                "vessel_name": "SOCRATE",
+                "flag_state": "FR",
+                "mission_id": 35,
+                "action_type": "SEA_CONTROL",
+                "action_datetime_utc": "2023-01-01T10:30:00Z",
+                "has_some_gears_seized": true,
+                "has_some_species_seized": true,
+                "species_quantity_seized": 120,
+                "vessel_targeted": "YES",
+                "seizure_and_diversion": true,
+                "seizure_and_diversion_comments": null,
+                "number_of_vessels_flown_over": null,
+                "is_from_poseidon": false,
+                "is_deleted": false,
+                "is_locked": true,
+                "last_lock_datetime_utc": "2023-01-02T10:00:00Z",
+                "completion": "COMPLETED",
+                "user_trigram": "ABC",
+                "completed_by": "DEF",
+                "is_e_isr": true,
+                "facade": "MEMN",
+                "longitude": -5.77,
+                "latitude": 48.34,
+                "port_locode": null,
+                "is_unit_boarded": true,
+                "other_comments": "Contrôle clôturé par l'unité",
+                "vessel_groups:jsonb": [
+                    {
+                        "id": 1,
+                        "name": "Mission Thémis – chaluts de fond",
+                        "color": "#94104A",
+                        "isPriorityGroup": true,
+                        "type": "FIXED"
+                    }
+                ],
+                "trip_reportings:jsonb": [
+                    {
+                        "id": 1,
+                        "type": "INFRACTION_SUSPICION",
+                        "title": "Suspicion d'infraction",
+                        "threats": [
+                            {
+                                "natinfCode": 27724,
+                                "threat": null,
+                                "threatCharacterization": null
+                            }
+                        ]
+                    }
+                ],
+                "gear_onboard:jsonb": [
+                    {
+                        "gearCode": "OTB",
+                        "gearName": "Chaluts de fond à panneaux",
+                        "gearWasControlled": true,
+                        "gearMarkingIsCompliant": "YES",
+                        "declaredMesh": 70.0,
+                        "controlledMesh": 65.5,
+                        "hasUncontrolledMesh": false,
+                        "averageWireThickness": 4.0,
+                        "wireType": "SINGLE",
+                        "comments": "Présence d'un dispositif sélectif conforme"
+                    },
+                    {
+                        "gearCode": "LLS",
+                        "gearName": "Palangres calées",
+                        "gearWasControlled": false,
+                        "gearMarkingIsCompliant": "NOT_APPLICABLE",
+                        "declaredMesh": null,
+                        "controlledMesh": null,
+                        "hasUncontrolledMesh": false,
+                        "comments": "Engin en cale, non contrôlé"
+                    }
+                ],
+                "infractions:jsonb": [
+                    {
+                        "infractionType": "WITH_RECORD",
+                        "natinf": 27724,
+                        "comments": "Infraction constatée par l'unité"
+                    },
+                    {
+                        "infractionType": "WITHOUT_RECORD",
+                        "natinf": 28346,
+                        "threat": "Mesures techniques et de conservation",
+                        "threatCharacterization": "Espèces en sous taille / sous poids",
+                        "comments": "Sous taille de 8cm"
+                    },
+                    {
+                        "infractionType": "PENDING",
+                        "natinf": 23588,
+                        "comments": "En attente de vérification"
+                    }
+                ],
+                "species_onboard:jsonb": [
+                    {
+                        "speciesCode": "HKE",
+                        "declaredWeight": 471.2,
+                        "controlledWeight": 500.0,
+                        "underSized": true,
+                        "underSizedWeight": 12.5,
+                        "presentationCodes": [
+                            "WHL"
+                        ],
+                        "faoZones": [
+                            "27.7.e"
+                        ]
+                    },
+                    {
+                        "speciesCode": "HKE",
+                        "declaredWeight": 80.0,
+                        "controlledWeight": 82.0,
+                        "underSized": false,
+                        "presentationCodes": [
+                            "GUT"
+                        ],
+                        "faoZones": [
+                            "27.7.e",
+                            "27.7.d"
+                        ]
+                    },
+                    {
+                        "speciesCode": "MNZ",
+                        "declaredWeight": 302.5,
+                        "controlledWeight": 310.0,
+                        "underSized": false,
+                        "presentationCodes": [
+                            "GUT"
+                        ],
+                        "faoZones": [
+                            "27.7.d"
+                        ]
+                    }
+                ],
+                "discarded_species:jsonb": [
+                    {
+                        "speciesCode": "HKE",
+                        "rejectedWeight": 15.0,
+                        "discardReason": "DIM",
+                        "faoZones": [
+                            "27.7.e"
+                        ]
+                    },
+                    {
+                        "speciesCode": "MNZ",
+                        "rejectedWeight": 4.5,
+                        "discardReason": "DIS",
+                        "faoZones": [
+                            "27.7.d"
+                        ]
+                    }
+                ],
+                "species_observations": "Espèces correctement triées",
+                "fao_areas": [
+                    "27.7.d",
+                    "27.7.e"
+                ],
+                "segments:jsonb": [
+                    {
+                        "segment": "SWW04",
+                        "segmentName": "Midwater trawls",
+                        "faoAreas": [
+                            "27.8c",
+                            "27.8"
+                        ]
+                    },
+                    {
+                        "segment": "PEL03",
+                        "segmentName": "Polyvalent - Bottom trawl",
+                        "faoAreas": [
+                            "27.3.a",
+                            "27.7",
+                            "27.8",
+                            "27.9"
+                        ]
+                    }
+                ],
+                "emits_vms": "YES",
+                "emits_ais": "NO",
+                "gangway_present_and_compliant": "YES",
+                "logbook_opened_prior_to_control": "YES",
+                "logbook_matches_activity": "NO",
+                "licences_match_activity": "YES",
+                "european_fishing_licence_valid": "YES",
+                "stowage_plan_present": "NOT_APPLICABLE",
+                "onboard_weighing_permit": "YES",
+                "weighing_certificate_and_systems_valid": "YES",
+                "species_weight_controlled": "YES",
+                "species_size_controlled": "NO",
+                "separate_stowage_of_preserved_species": "YES",
+                "under_sized_separate_stowage": "YES",
+                "under_sized_separate_recording": "NO",
+                "propulsion_engine_power_control": "NOT_APPLICABLE",
+                "licences_and_logbook_observations": "Lorem ipsum",
+                "is_last_haul": true,
+                "is_inn_control": false,
+                "unit_without_omega_gauge": true,
+                "control_quality_comments": "Bons échanges avec l'unité",
+                "is_administrative_control": true,
+                "is_compliance_with_water_regulations_control": false,
+                "is_safety_equipment_and_standards_compliance_control": true,
+                "is_seafarers_control": true
+            },
+            // - Mission 35: LAND_CONTROL locked by the control unit, with every field of the e-ISR form filled
+            // - Vessel: SOCRATE (SOCR4T3)
+            // - Status: COMPLETED
+            {
+                "vessel_id": 5,
+                "cfr": "SOCR4T3",
+                "external_immatriculation": "LePhiloFilou",
+                "ircs": "SCRT",
+                "vessel_name": "SOCRATE",
+                "flag_state": "FR",
+                "mission_id": 35,
+                "action_type": "LAND_CONTROL",
+                "action_datetime_utc": "2023-01-01T14:00:00Z",
+                "has_some_gears_seized": true,
+                "has_some_species_seized": true,
+                "species_quantity_seized": 120,
+                "vessel_targeted": "YES",
+                "seizure_and_diversion": true,
+                "seizure_and_diversion_comments": null,
+                "number_of_vessels_flown_over": null,
+                "is_from_poseidon": false,
+                "is_deleted": false,
+                "is_locked": true,
+                "last_lock_datetime_utc": "2023-01-02T10:00:00Z",
+                "completion": "COMPLETED",
+                "user_trigram": "ABC",
+                "completed_by": "DEF",
+                "is_e_isr": true,
+                "facade": "NAMO",
+                "longitude": null,
+                "latitude": null,
+                "port_locode": "FRBES",
+                "other_comments": "Contrôle à la débarque clôturé par l'unité",
+                "vessel_groups:jsonb": [
+                    {
+                        "id": 1,
+                        "name": "Mission Thémis – chaluts de fond",
+                        "color": "#94104A",
+                        "isPriorityGroup": true,
+                        "type": "FIXED"
+                    }
+                ],
+                "trip_reportings:jsonb": [
+                    {
+                        "id": 1,
+                        "type": "INFRACTION_SUSPICION",
+                        "title": "Suspicion d'infraction",
+                        "threats": [
+                            {
+                                "natinfCode": 27724,
+                                "threat": null,
+                                "threatCharacterization": null
+                            }
+                        ]
+                    }
+                ],
+                "gear_onboard:jsonb": [
+                    {
+                        "gearCode": "OTB",
+                        "gearName": "Chaluts de fond à panneaux",
+                        "gearWasControlled": true,
+                        "gearMarkingIsCompliant": "YES",
+                        "declaredMesh": 70.0,
+                        "controlledMesh": 65.5,
+                        "hasUncontrolledMesh": false,
+                        "averageWireThickness": 4.0,
+                        "wireType": "SINGLE",
+                        "comments": "Présence d'un dispositif sélectif conforme"
+                    },
+                    {
+                        "gearCode": "LLS",
+                        "gearName": "Palangres calées",
+                        "gearWasControlled": false,
+                        "gearMarkingIsCompliant": "NOT_APPLICABLE",
+                        "declaredMesh": null,
+                        "controlledMesh": null,
+                        "hasUncontrolledMesh": false,
+                        "comments": "Engin en cale, non contrôlé"
+                    }
+                ],
+                "infractions:jsonb": [
+                    {
+                        "infractionType": "WITH_RECORD",
+                        "natinf": 27724,
+                        "comments": "Infraction constatée par l'unité"
+                    },
+                    {
+                        "infractionType": "WITHOUT_RECORD",
+                        "natinf": 28346,
+                        "threat": "Mesures techniques et de conservation",
+                        "threatCharacterization": "Espèces en sous taille / sous poids",
+                        "comments": "Sous taille de 8cm"
+                    },
+                    {
+                        "infractionType": "PENDING",
+                        "natinf": 23588,
+                        "comments": "En attente de vérification"
+                    }
+                ],
+                "species_onboard:jsonb": [
+                    {
+                        "speciesCode": "HKE",
+                        "declaredWeight": 471.2,
+                        "controlledWeight": 500.0,
+                        "underSized": true,
+                        "underSizedWeight": 12.5,
+                        "presentationCodes": [
+                            "WHL"
+                        ],
+                        "faoZones": [
+                            "27.7.e"
+                        ],
+                        "isNotLanded": false
+                    },
+                    {
+                        "speciesCode": "MNZ",
+                        "declaredWeight": 302.5,
+                        "controlledWeight": 310.0,
+                        "underSized": false,
+                        "presentationCodes": [
+                            "GUT"
+                        ],
+                        "faoZones": [
+                            "27.7.d"
+                        ],
+                        "isNotLanded": true
+                    }
+                ],
+                "species_observations": "Une espèce conservée à bord",
+                "fao_areas": [
+                    "27.7.d",
+                    "27.7.e"
+                ],
+                "segments:jsonb": [
+                    {
+                        "segment": "SWW04",
+                        "segmentName": "Midwater trawls",
+                        "faoAreas": [
+                            "27.8c",
+                            "27.8"
+                        ]
+                    },
+                    {
+                        "segment": "PEL03",
+                        "segmentName": "Polyvalent - Bottom trawl",
+                        "faoAreas": [
+                            "27.3.a",
+                            "27.7",
+                            "27.8",
+                            "27.9"
+                        ]
+                    }
+                ],
+                "emits_vms": "YES",
+                "emits_ais": "YES",
+                "port_entrance_and_landing_authorized": "YES",
+                "logbook_opened_prior_to_control": "NO",
+                "logbook_matches_activity": "YES",
+                "licences_match_activity": "YES",
+                "european_fishing_licence_valid": "YES",
+                "stowage_plan_present": "YES",
+                "weighing_derogation": "YES",
+                "weighing_derogation_type": "WEIGHING_AFTER_TRANSPORT",
+                "weighing_derogation_valid": "YES",
+                "goods_destination": "OTHER_MEMBER_STATE",
+                "species_weight_controlled": "YES",
+                "weight_control_method": "SAMPLING",
+                "species_size_controlled": "YES",
+                "separate_stowage_of_preserved_species": "YES",
+                "under_sized_separate_stowage": "YES",
+                "under_sized_separate_recording": "YES",
+                "hold_controlled_after_unloading": "YES",
+                "approved_weighing_operator_information": "NOT_APPLICABLE",
+                "propulsion_engine_power_control": "NOT_APPLICABLE",
+                "licences_and_logbook_observations": "Dérogation présentée à l'unité",
+                "is_last_haul": false,
+                "is_inn_control": false,
+                "unit_without_omega_gauge": true,
+                "control_quality_comments": "Bons échanges avec l'unité",
+                "is_administrative_control": true,
+                "is_compliance_with_water_regulations_control": false,
+                "is_safety_equipment_and_standards_compliance_control": true,
+                "is_seafarers_control": true
+            },
+            // - Mission 35: AIR_CONTROL locked by the control unit, outside the French EEZ to display the INN field
+            // - Vessel: unknown
+            // - Status: COMPLETED
+            {
+                "vessel_id": -1,
+                "vessel_name": "EL PESCADOR",
+                "flag_state": "VE",
+                "mission_id": 35,
+                "action_type": "AIR_CONTROL",
+                "action_datetime_utc": "2023-01-01T16:00:00Z",
+                "has_some_gears_seized": false,
+                "has_some_species_seized": false,
+                "vessel_targeted": "YES",
+                "seizure_and_diversion": false,
+                "seizure_and_diversion_comments": null,
+                "number_of_vessels_flown_over": null,
+                "is_from_poseidon": false,
+                "is_deleted": false,
+                "is_locked": true,
+                "last_lock_datetime_utc": "2023-01-02T10:00:00Z",
+                "completion": "COMPLETED",
+                "user_trigram": "ABC",
+                "completed_by": "DEF",
+                "facade": "NAMO",
+                "longitude": -7.872,
+                "latitude": 47.084,
+                "other_comments": "Contrôle aérien clôturé par l'unité",
+                "infractions:jsonb": [
+                    {
+                        "infractionType": "WITH_RECORD",
+                        "natinf": 27724,
+                        "comments": "Infraction constatée par l'unité"
+                    }
+                ],
+                "segments:jsonb": [
+                    {
+                        "segment": "SWW04",
+                        "segmentName": "Midwater trawls",
+                        "faoAreas": [
+                            "27.8c",
+                            "27.8"
+                        ]
+                    },
+                    {
+                        "segment": "PEL03",
+                        "segmentName": "Polyvalent - Bottom trawl",
+                        "faoAreas": [
+                            "27.3.a",
+                            "27.7",
+                            "27.8",
+                            "27.9"
+                        ]
+                    }
+                ],
+                "fao_areas": [
+                    "27.7.h"
+                ],
+                "is_inn_control": true,
+                "unit_without_omega_gauge": true,
+                "control_quality_comments": "Bons échanges avec l'unité"
             }
         ]
     }

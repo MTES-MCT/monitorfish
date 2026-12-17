@@ -1,3 +1,4 @@
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { Accent, Button, Icon, Label, Size, THEME } from '@mtes-mct/monitor-ui'
 import { useField, useFormikContext } from 'formik'
@@ -35,6 +36,7 @@ const inactiveStyle = {
 }
 
 export function FormikGangwayField() {
+  const isLocked = useIsActionLocked()
   const [input, , helpers] = useField<MissionActionFormValues['isUnitBoarded']>('isUnitBoarded')
   const { setFieldValue, values } = useFormikContext<MissionActionFormValues>()
   const prevGangway = useRef(values.isUnitBoarded)
@@ -72,6 +74,7 @@ export function FormikGangwayField() {
         <Button
           accent={Accent.PRIMARY}
           data-testid="yes-no-toogle-yes-button"
+          disabled={isLocked}
           Icon={Icon.Confirm}
           onClick={() => helpers.setValue(true)}
           size={Size.NORMAL}
@@ -82,6 +85,7 @@ export function FormikGangwayField() {
         <Button
           accent={Accent.PRIMARY}
           data-testid="yes-no-toogle-no-button"
+          disabled={isLocked}
           Icon={Icon.Reject}
           onClick={() => helpers.setValue(false)}
           size={Size.NORMAL}

@@ -1,5 +1,6 @@
 import { COUNTRIES_AS_ALPHA2_OPTIONS } from '@constants/index'
 import { HIDDEN_ERROR } from '@features/Mission/components/MissionForm/constants'
+import { useIsActionLocked } from '@features/Mission/components/MissionForm/hooks/useIsActionLocked'
 import { showVesselFromLiveData } from '@features/PositionReplay/useCases/showVesselFromLiveData'
 import { ReportingType } from '@features/Reporting/types/ReportingType'
 import { VesselSearch } from '@features/Vessel/components/VesselSearch'
@@ -50,6 +51,7 @@ const toReportingSnapshot = (reporting: ControlledVesselReporting): MissionActio
 })
 
 export function VesselField() {
+  const isLocked = useIsActionLocked()
   const { errors, setFieldValue, setValues, values } = useFormikContext<MissionActionFormValues>()
   const { updateFieldsControlledByVessel } = useGetMissionActionFormikUsecases()
   const dispatch = useMainAppDispatch()
@@ -182,7 +184,7 @@ export function VesselField() {
         <Field>
           <StyledVesselSearch
             baseRef={newWindowContainerRef}
-            disabled={values.vesselId === UNKNOWN_VESSEL.vesselId}
+            disabled={isLocked || values.vesselId === UNKNOWN_VESSEL.vesselId}
             displayedErrorKey={DisplayedErrorKey.MISSION_FORM_ERROR}
             hasError={!!errors.vesselId}
             isVesselIdRequiredFromResults
@@ -197,16 +199,18 @@ export function VesselField() {
             label="Navire inconnu"
             name="isVesselUnknown"
             onChange={handleIsVesselUnknownChange}
+            readOnly={isLocked}
           />
         </Field>
         {values.vesselId === UNKNOWN_VESSEL.vesselId && (
           <Columns>
-            <FormikTextInput isErrorMessageHidden isLight label="Nom du navire" name="vesselName" />
+            <FormikTextInput isErrorMessageHidden isLight label="Nom du navire" name="vesselName" readOnly={isLocked} />
             <FormikSelect
               isLight
               label="Nationalité"
               name="flagState"
               options={COUNTRIES_AS_ALPHA2_OPTIONS}
+              readOnly={isLocked}
               searchable
               virtualized
             />

@@ -38,5 +38,5 @@ LEFT JOIN facade_areas_subdivided f
 WHERE
     bm.stage IN ('INITIAL_ENCOUNTER', 'AT_QUAY', 'FOLLOWING', 'TARGETING_VESSEL')
     AND bm.internal_reference_number IS NOT NULL
-    AND ls.latest_sale_datetime_utc > bm.vessel_status_last_modification_date_utc
+    AND ls.latest_sale_datetime_utc > bm.malfunction_start_date_utc
 ORDER BY bm.id

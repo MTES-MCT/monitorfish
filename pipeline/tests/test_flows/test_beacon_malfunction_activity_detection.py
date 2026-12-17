@@ -2,8 +2,10 @@ from datetime import datetime
 from unittest.mock import call, patch
 
 import pandas as pd
+from sqlalchemy import text
 
 from config import BEACON_MALFUNCTIONS_ENDPOINT
+from src.db_config import create_engine
 from src.entities.alerts import AlertType
 from src.flows.beacon_malfunction_activity_detection import (
     add_malfunction_start_fields,
@@ -191,3 +193,74 @@ def test_flow(reset_test_data):
     ]
     assert sale_alerts.internal_reference_number.tolist() == ["ABC000306959"]
     assert sale_alerts.iloc[0].value["type"] == SALE_ALERT
+
+
+def get_declared_activity_and_sale_alerts() -> set:
+    alerts = read_query(
+        "SELECT alert_config_name, internal_reference_number FROM pending_alerts",
+        db="monitorfish_remote",
+    )
+    alerts = alerts.loc[
+        alerts.alert_config_name.isin([DECLARED_ACTIVITY_ALERT, SALE_ALERT])
+    ]
+    return set(alerts.itertuples(index=False, name=None))
+
+
+def test_flow_keeps_alerts_when_malfunction_is_modified_after_the_activity(
+    reset_test_data,
+):
+    with patch("src.shared_tasks.beacon_malfunctions.requests"):
+        assert beacon_malfunction_activity_detection_flow(
+            return_state=True
+        ).is_completed()
+
+        expected_alerts = {
+            (DECLARED_ACTIVITY_ALERT, "ABC000306959"),
+            (SALE_ALERT, "ABC000306959"),
+        }
+        assert get_declared_activity_and_sale_alerts() == expected_alerts
+
+        with create_engine("monitorfish_remote").begin() as connection:
+            connection.execute(
+                text(
+                    """
+                    UPDATE beacon_malfunctions
+                    SET
+                        vessel_status = 'ACTIVITY_DETECTED',
+                        stage = 'FOLLOWING',
+                        vessel_status_last_modification_date_utc =
+                            (NOW() AT TIME ZONE 'UTC') - INTERVAL '10 minutes'
+                    WHERE id = 5
+                    """
+                )
+            )
+
+        assert beacon_malfunction_activity_detection_flow(
+            return_state=True
+        ).is_completed()
+
+    assert get_declared_activity_and_sale_alerts() == expected_alerts
+
+
+def test_flow_ignores_activity_prior_to_the_malfunction(reset_test_data):
+    with create_engine("monitorfish_remote").begin() as connection:
+        connection.execute(
+            text(
+                """
+                UPDATE beacon_malfunctions
+                SET
+                    malfunction_start_date_utc =
+                        (NOW() AT TIME ZONE 'UTC') - INTERVAL '10 minutes',
+                    vessel_status_last_modification_date_utc =
+                        (NOW() AT TIME ZONE 'UTC') - INTERVAL '5 minutes'
+                WHERE id = 5
+                """
+            )
+        )
+
+    with patch("src.shared_tasks.beacon_malfunctions.requests"):
+        assert beacon_malfunction_activity_detection_flow(
+            return_state=True
+        ).is_completed()
+
+    assert get_declared_activity_and_sale_alerts() == set()

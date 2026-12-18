@@ -5,9 +5,9 @@
 COPY public.fishing_gear_codes (fishing_gear_code, fishing_gear, fishing_gear_category, control_type) FROM stdin;
 MIS	Engin divers	Engin inconnu	GENERIC
 NK	Engin inconnu	Engin inconnu	GENERIC
-FOO	Pêche à pied	"Pas d\047engin"	GENERIC
-FDV	Apnée	"Pas d\047engin"	GENERIC
-NO	"Pas d\047engin"	"Pas d\047engin"	GENERIC
+FOO	Pêche à pied	Pas d\047engin	GENERIC
+FDV	Apnée	Pas d\047engin	GENERIC
+NO	Pas d\047engin	Pas d\047engin	GENERIC
 LA	Filets tournants sans coulisse (lamparo)	Filets tournants	NET
 PS	Sennes coulissantes	Filets tournants	NET
 PS2	Sennes coulissantes manœuvrées par deux navires	Filets tournants	NET
@@ -36,7 +36,7 @@ TBB	Chaluts à perche	Chaluts	TRAWL
 DHS	Drague à main manœuvrée à partir du rivage	Dragues	DREDGE
 DHB	Drague à main manœuvrée à partir du bateau	Dragues	DREDGE
 HMD	Dragues mécanisées incluant les dragues suceuses	Dragues	DREDGE
-DRH	"Dragues à main utilisées à bord d\047un bateau"	Dragues	DREDGE
+DRH	Dragues à main utilisées à bord d\047un bateau	Dragues	DREDGE
 DRB	Dragues remorquées par bateau	Dragues	DREDGE
 LNP	Filets soulevés portatifs	Filets soulevés	NET
 LN	Filets soulevés (non spécifiés)	Filets soulevés	NET
@@ -52,11 +52,11 @@ GNC	Filets maillants encerclants	Filets maillants et filets emmêlants	NET
 GND	Filets maillants dérivants (filets dérivants)	Filets maillants et filets emmêlants	NET
 GNS	Filets maillants calés (ancrés)	Filets maillants et filets emmêlants	NET
 FYK	Verveux	Pièges et casiers	TRAP
-FWR	"Barrages, parcs, bordigues, etc."	Pièges et casiers	TRAP
-FSN	"Filets à l\047étalage (diables)"	Pièges et casiers	TRAP
+FWR	Barrages, parcs, bordigues, etc.	Pièges et casiers	TRAP
+FSN	Filets à l\047étalage (diables)	Pièges et casiers	TRAP
 FPN	Filets pièges-fixes non couverts	Pièges et casiers	TRAP
 FAR	Pièges aériens	Pièges et casiers	TRAP
-FAG	"Balai, Fagot"	Pièges et casiers	TRAP
+FAG	Balai, Fagot	Pièges et casiers	TRAP
 LL	Palangres (non spécifiées)	Palangres	LINE
 FIX	Pièges (non spécifiés)	Pièges et casiers	TRAP
 FPO	Casiers (nasses)	Pièges et casiers	TRAP
@@ -73,7 +73,7 @@ FCN	Eperviers	Engins divers	NET
 HAR	Harpons	Engins divers	GENERIC
 HMX	Engins de récolte (non spécifiés)	Engins de récolte	GENERIC
 HMS	Scoubidou	Engins de récolte	GENERIC
-MHI	"Instruments à main (pinces, râteaux, lances, etc.)"	Engins de récolte	GENERIC
+MHI	Instruments à main (pinces, râteaux, lances, etc.)	Engins de récolte	GENERIC
 RG	Engin de pêche récréative	Engins de pêche récréative	GENERIC
 MPM	Pompes	Engins divers	GENERIC
 MDV	Plongée sous-marine	Engins divers	GENERIC

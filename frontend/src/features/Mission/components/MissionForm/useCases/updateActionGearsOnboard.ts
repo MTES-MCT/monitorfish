@@ -54,7 +54,7 @@ export const updateActionGearsOnboard =
             : undefined,
           gearName: gear.name,
           gearWasControlled: undefined
-        } as MissionAction.GearControl
+        }
       })
 
     setFieldValue('gearOnboard', nextGears)

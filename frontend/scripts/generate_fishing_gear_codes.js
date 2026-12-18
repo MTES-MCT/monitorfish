@@ -80,9 +80,13 @@ function controlTypeFor(gearCode, category, codeMapping, categoryMapping) {
   return codeMapping[gearCode] || categoryMapping[category] || 'GENERIC'
 }
 
-/** Quotes a field for the tab-delimited PostgreSQL `COPY` text format when needed. */
+/** Escapes a field for the tab-delimited PostgreSQL `COPY` text format when needed. */
 function escapeCopyField(value) {
-  return /[",\t\n\r\\]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
+  // `\047` is the octal escape for a single quote in COPY text format; it avoids raw apostrophes
+  // in the generated SQL while preserving the original value when PostgreSQL parses it.
+  const escapedValue = value.replace(/'/g, '\\047')
+
+  return /[",\t\n\r\\]/.test(escapedValue) ? `"${escapedValue.replace(/"/g, '""')}"` : escapedValue
 }
 
 async function run() {

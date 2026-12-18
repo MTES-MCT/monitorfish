@@ -34,6 +34,7 @@ import fr.gouv.cnsp.monitorfish.domain.entities.vessel.Vessel
 import fr.gouv.cnsp.monitorfish.domain.entities.vessel_group.GroupType
 import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendUsageErrorCode
 import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendUsageException
+import fr.gouv.cnsp.monitorfish.domain.exceptions.CodeNotFoundException
 import fr.gouv.cnsp.monitorfish.domain.repositories.GearRepository
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.AddMissionAction
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.DeleteMissionAction
@@ -644,6 +645,52 @@ class MissionActionsControllerITests {
 
         runBlocking {
             Mockito.verify(updateMissionAction).execute(eq(123), any())
+        }
+    }
+
+    @Test
+    fun `Should return NOT_FOUND When updating a mission action with an unknown gear code`() {
+        // Given
+        val dateTime = ZonedDateTime.parse("2022-05-05T03:04:05.000Z")
+        given(gearRepository.findByCode("UNKNOWN"))
+            .willThrow(CodeNotFoundException("Gear: code UNKNOWN not found"))
+
+        val gearControl =
+            GearControlDataInput(
+                gearCode = "UNKNOWN",
+                gearName = null,
+                gearWasControlled = false,
+                comments = null,
+            )
+
+        // When
+        api
+            .perform(
+                put("/bff/v1/mission_actions/123")
+                    .content(
+                        objectMapper.writeValueAsString(
+                            AddMissionActionDataInput(
+                                actionDatetimeUtc = dateTime,
+                                missionId = 2,
+                                vesselId = 2,
+                                actionType = MissionActionType.SEA_CONTROL,
+                                gearOnboard = listOf(gearControl),
+                                hasSomeGearsSeized = false,
+                                hasSomeSpeciesSeized = false,
+                                isFromPoseidon = true,
+                                flagState = CountryCode.FR,
+                                userTrigram = "LTH",
+                                completion = Completion.TO_COMPLETE,
+                            ),
+                        ),
+                    ).contentType(MediaType.APPLICATION_JSON),
+            )
+            // Then
+            .andExpect(status().isNotFound)
+            .andExpect(jsonPath("$.code", equalTo("NOT_FOUND")))
+
+        runBlocking {
+            Mockito.verify(updateMissionAction, Mockito.never()).execute(any(), any())
         }
     }
 

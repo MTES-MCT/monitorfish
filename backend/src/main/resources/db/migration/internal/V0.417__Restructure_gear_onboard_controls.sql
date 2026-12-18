@@ -29,7 +29,8 @@ SET control_type =
         WHEN fishing_gear_category IN ('Dragues') THEN 'DREDGE'
         WHEN fishing_gear_category IN ('Chaluts', 'Sennes traînantes') THEN 'TRAWL'
         ELSE 'GENERIC'
-    END;
+    END
+WHERE fishing_gear_code IS NOT NULL;
 
 UPDATE mission_actions AS ma
 SET gear_onboard =
@@ -43,40 +44,41 @@ SET gear_onboard =
                     || jsonb_build_object('control', with_control.control) AS new_gear
             FROM (
                 SELECT
-                    with_type.ord,
-                    with_type.gear,
-                    with_type.control_type,
-                    CASE with_type.control_type
-                        WHEN 'OTT' THEN
-                            jsonb_build_object(
-                                'port', jsonb_strip_nulls(jsonb_build_object(
-                                    'declaredMeshMm', with_type.gear->'declaredMesh',
-                                    'controlledMeshMm', with_type.gear->'controlledMesh',
-                                    'declaredAverageWireThicknessMm', with_type.gear->'averageWireThickness',
-                                    'declaredWireType', with_type.gear->'wireType'
-                                )),
-                                'starboard', '{}'::jsonb
-                            )
-                        WHEN 'TRAWL' THEN jsonb_strip_nulls(jsonb_build_object(
-                            'declaredMeshMm', with_type.gear->'declaredMesh',
-                            'controlledMeshMm', with_type.gear->'controlledMesh',
-                            'declaredAverageWireThicknessMm', with_type.gear->'averageWireThickness',
-                            'declaredWireType', with_type.gear->'wireType'
-                        ))
-                        WHEN 'NET' THEN jsonb_strip_nulls(jsonb_build_object(
-                            'declaredMeshMm', with_type.gear->'declaredMesh',
-                            'controlledMeshMm', with_type.gear->'controlledMesh'
-                        ))
+                    with_trawl_control.ord,
+                    with_trawl_control.gear,
+                    with_trawl_control.control_type,
+                    CASE with_trawl_control.control_type
+                        WHEN 'OTT' THEN jsonb_build_object(
+                            'port', with_trawl_control.trawl_control,
+                            'starboard', '{}'::jsonb
+                        )
+                        WHEN 'TRAWL' THEN with_trawl_control.trawl_control
+                        WHEN 'NET' THEN
+                            with_trawl_control.trawl_control
+                                - 'declaredAverageWireThicknessMm'
+                                - 'declaredWireType'
                         ELSE '{}'::jsonb
                     END AS control
                 FROM (
                     SELECT
-                        g.ord,
-                        g.gear,
-                        COALESCE(fgc.control_type, 'GENERIC') AS control_type
-                    FROM jsonb_array_elements(ma.gear_onboard) WITH ORDINALITY AS g(gear, ord)
-                    LEFT JOIN fishing_gear_codes fgc ON fgc.fishing_gear_code = g.gear->>'gearCode'
-                ) with_type
+                        with_type.ord,
+                        with_type.gear,
+                        with_type.control_type,
+                        jsonb_strip_nulls(jsonb_build_object(
+                            'declaredMeshMm', with_type.gear->'declaredMesh',
+                            'controlledMeshMm', with_type.gear->'controlledMesh',
+                            'declaredAverageWireThicknessMm', with_type.gear->'averageWireThickness',
+                            'declaredWireType', with_type.gear->'wireType'
+                        )) AS trawl_control
+                    FROM (
+                        SELECT
+                            g.ord,
+                            g.gear,
+                            COALESCE(fgc.control_type, 'GENERIC') AS control_type
+                        FROM jsonb_array_elements(ma.gear_onboard) WITH ORDINALITY AS g(gear, ord)
+                        LEFT JOIN fishing_gear_codes fgc ON fgc.fishing_gear_code = g.gear->>'gearCode'
+                    ) with_type
+                ) with_trawl_control
             ) with_control
         ) shaped
     )
@@ -90,7 +92,16 @@ DROP MATERIALIZED VIEW IF EXISTS analytics_controls_full_data;
 
 CREATE MATERIALIZED VIEW public.analytics_controls_full_data AS
 
-WITH controls_gears AS (
+WITH
+constants AS (
+    SELECT
+        'array' AS json_array_type,
+        'SEA_CONTROL' AS sea_control,
+        'LAND_CONTROL' AS land_control,
+        'AIR_CONTROL' AS air_control
+),
+
+controls_gears AS (
     SELECT
         id,
         array_agg(COALESCE(gear_code, 'Aucun engin')) AS gears,
@@ -99,23 +110,30 @@ WITH controls_gears AS (
     FROM (
         SELECT
             id,
-            gear->>'gearCode' AS gear_code,
-            CASE
-                WHEN gear->>'controlType' = 'OTT' THEN gear->'control'->'port'->>'declaredMeshMm'
-                ELSE gear->'control'->>'declaredMeshMm'
-            END AS declared_mesh,
-            CASE
-                WHEN gear->>'controlType' = 'OTT' THEN gear->'control'->'port'->>'controlledMeshMm'
-                ELSE gear->'control'->>'controlledMeshMm'
-            END AS controlled_mesh
-        FROM mission_actions
-        LEFT JOIN LATERAL jsonb_array_elements(
-            CASE WHEN jsonb_typeof(gear_onboard) = 'array'
-            THEN gear_onboard ELSE '[]'
-            END
-        ) AS gear
-        ON true
-        WHERE action_type IN ('SEA_CONTROL', 'LAND_CONTROL', 'AIR_CONTROL')
+            gear_code,
+            mesh_control->>'declaredMeshMm' AS declared_mesh,
+            mesh_control->>'controlledMeshMm' AS controlled_mesh
+        FROM (
+            SELECT
+                id,
+                gear->>'gearCode' AS gear_code,
+                CASE
+                    WHEN gear->>'controlType' = 'OTT' THEN gear_control->'port'
+                    ELSE gear_control
+                END AS mesh_control
+            FROM mission_actions
+            CROSS JOIN constants
+            LEFT JOIN LATERAL jsonb_array_elements(
+                CASE WHEN jsonb_typeof(gear_onboard) = constants.json_array_type
+                THEN gear_onboard ELSE '[]'
+                END
+            ) AS gear
+            ON true
+            CROSS JOIN LATERAL (
+                SELECT gear->'control' AS gear_control
+            ) AS gear_control_lateral
+            WHERE action_type IN (constants.sea_control, constants.land_control, constants.air_control)
+        ) controls_gears_with_control
     ) controls_gears_mesh
     GROUP BY id
 ),
@@ -125,26 +143,28 @@ controls_species AS (
         id,
         array_agg(COALESCE(species->>'speciesCode', 'Aucune capture')) AS species
     FROM mission_actions
+    CROSS JOIN constants
     LEFT JOIN LATERAL jsonb_array_elements(
-        CASE WHEN jsonb_typeof(species_onboard) = 'array'
+        CASE WHEN jsonb_typeof(species_onboard) = constants.json_array_type
         THEN species_onboard ELSE '[]'
         END
     ) AS species
     ON true
-    WHERE action_type IN ('SEA_CONTROL', 'LAND_CONTROL', 'AIR_CONTROL') GROUP BY id
+    WHERE action_type IN (constants.sea_control, constants.land_control, constants.air_control) GROUP BY id
 ),
 
 action_infractions AS (
     SELECT
         id,
         jsonb_array_elements(
-            CASE WHEN jsonb_typeof(infractions) = 'array' THEN infractions ELSE '[]' END
+            CASE WHEN jsonb_typeof(infractions) = constants.json_array_type THEN infractions ELSE '[]' END
         ) AS mission_infraction
     FROM mission_actions
+    CROSS JOIN constants
     WHERE
-        action_type IN ('SEA_CONTROL', 'LAND_CONTROL', 'AIR_CONTROL') AND
+        action_type IN (constants.sea_control, constants.land_control, constants.air_control) AND
         jsonb_array_length(
-            CASE WHEN jsonb_typeof(infractions) = 'array' THEN infractions ELSE '[]' END
+            CASE WHEN jsonb_typeof(infractions) = constants.json_array_type THEN infractions ELSE '[]' END
         ) > 0
 ),
 
@@ -226,7 +246,10 @@ SELECT
     a.number_of_vessels_flown_over,
     COALESCE(a.flight_goals, '{}'::VARCHAR[]) AS flight_goals
 FROM mission_actions a
-LEFT JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(segments) = 'array' THEN segments ELSE '[]' END) AS segment on true
+CROSS JOIN constants
+LEFT JOIN LATERAL jsonb_array_elements(
+    CASE WHEN jsonb_typeof(segments) = constants.json_array_type THEN segments ELSE '[]' END
+) AS segment on true
 LEFT JOIN controls_infraction_natinfs_array inf ON inf.id = a.id
 LEFT JOIN controls_gears ON controls_gears.id=a.id
 LEFT JOIN controls_species ON controls_species.id=a.id

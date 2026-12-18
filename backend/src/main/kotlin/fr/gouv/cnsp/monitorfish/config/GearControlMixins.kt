@@ -30,13 +30,13 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlDat
         JsonSubTypes.Type(value = GenericData::class, name = "GENERIC"),
     ],
 )
-abstract class GearControlDataMixin
+interface GearControlDataMixin
 
-abstract class GearControlControlMixin {
+interface GearControlControlMixin {
     @get:JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         include = JsonTypeInfo.As.EXTERNAL_PROPERTY,
         property = "controlType",
     )
-    abstract var control: GearControlData?
+    var control: GearControlData?
 }

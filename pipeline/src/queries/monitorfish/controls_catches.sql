@@ -4,18 +4,10 @@ SELECT
     :year AS year,
     fao_area,
     gear->>'gearCode' gear,
-    CASE
-        WHEN gear->>'controlType' = 'OTT' THEN
-            COALESCE(
-                (gear->'control'->'port'->>'controlledMeshMm')::DOUBLE PRECISION,
-                (gear->'control'->'port'->>'declaredMeshMm')::DOUBLE PRECISION
-            )
-        ELSE
-            COALESCE(
-                (gear->'control'->>'controlledMeshMm')::DOUBLE PRECISION,
-                (gear->'control'->>'declaredMeshMm')::DOUBLE PRECISION
-            )
-    END mesh,
+    COALESCE(
+        (gear_control.mesh_control->>'controlledMeshMm')::DOUBLE PRECISION,
+        (gear_control.mesh_control->>'declaredMeshMm')::DOUBLE PRECISION
+    ) mesh,
     spe->>'speciesCode' species,
     species.scip_species_type,
     COALESCE(
@@ -35,6 +27,13 @@ LEFT JOIN LATERAL jsonb_array_elements(
             WHEN gear_onboard IS NULL OR gear_onboard = 'null' THEN '[]'::jsonb
             ELSE gear_onboard
         END) gear ON true
+LEFT JOIN LATERAL (
+    SELECT
+        CASE
+            WHEN gear->>'controlType' = 'OTT' THEN gear->'control'->'port'
+            ELSE gear->'control'
+        END AS mesh_control
+) gear_control ON true
 LEFT JOIN species
 ON species.species_code = spe->>'speciesCode'
 LEFT JOIN vessels v

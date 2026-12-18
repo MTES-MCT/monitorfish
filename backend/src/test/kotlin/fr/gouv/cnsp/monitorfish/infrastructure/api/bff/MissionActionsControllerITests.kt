@@ -695,6 +695,59 @@ class MissionActionsControllerITests {
     }
 
     @Test
+    fun `Should return BAD_REQUEST When updating a mission action with a mismatch between gear code and controlType`() {
+        // Given
+        val dateTime = ZonedDateTime.parse("2022-05-05T03:04:05.000Z")
+        given(gearRepository.findByCode("OTB"))
+            .willReturn(
+                Gear(
+                    code = "OTB",
+                    name = "Chaluts de fond à panneaux",
+                    category = "Chaluts",
+                    controlType = GearControlType.TRAWL,
+                ),
+            )
+
+        val gearControl =
+            GearControlDataInput(
+                gearCode = "OTB",
+                gearName = null,
+                gearWasControlled = false,
+                comments = null,
+                control = objectMapper.readTree("""{"controlType":"NET"}"""),
+            )
+
+        // When
+        api
+            .perform(
+                put("/bff/v1/mission_actions/123")
+                    .content(
+                        objectMapper.writeValueAsString(
+                            AddMissionActionDataInput(
+                                actionDatetimeUtc = dateTime,
+                                missionId = 2,
+                                vesselId = 2,
+                                actionType = MissionActionType.SEA_CONTROL,
+                                gearOnboard = listOf(gearControl),
+                                hasSomeGearsSeized = false,
+                                hasSomeSpeciesSeized = false,
+                                isFromPoseidon = true,
+                                flagState = CountryCode.FR,
+                                userTrigram = "LTH",
+                                completion = Completion.TO_COMPLETE,
+                            ),
+                        ),
+                    ).contentType(MediaType.APPLICATION_JSON),
+            )
+            // Then
+            .andExpect(status().isBadRequest)
+
+        runBlocking {
+            Mockito.verify(updateMissionAction, Mockito.never()).execute(any(), any())
+        }
+    }
+
+    @Test
     fun `Should keep the species onboard tolerance margin When updating a mission action`() {
         // Given
         val dateTime = ZonedDateTime.parse("2022-05-05T03:04:05.000Z")

@@ -160,6 +160,9 @@ const positiveNumber = (label: string) =>
 
 const positiveInteger = (label: string) => positiveNumber(label).integer(`Le champ « ${label} » doit être un entier.`)
 
+const controlTypeValidator = (controlType: GearControlType) =>
+  string().required(HIDDEN_ERROR).oneOf([controlType], HIDDEN_ERROR)
+
 const MESH_REQUIRED_MESSAGE = 'Au moins un maillage déclaré ou contrôlé est requis pour cet engin.'
 
 function isMeshRequiredForGear(gearCode: string): boolean {
@@ -179,6 +182,7 @@ function makeDeclaredMeshSchema(label: string, gearCode: string) {
 
 function makeTrawlControlSchema(gearCode: string) {
   return object({
+    controlType: controlTypeValidator(GearControlType.TRAWL),
     declaredMeshMm: makeDeclaredMeshSchema('Maillage déclaré', gearCode),
     controlledMeshMm: positiveNumber('Maillage mesuré'),
     declaredMeshSMPMm: positiveNumber('Maillage déclaré PMC'),
@@ -189,6 +193,7 @@ function makeTrawlControlSchema(gearCode: string) {
 
 function makeOttControlSchema(gearCode: string) {
   return object({
+    controlType: controlTypeValidator(GearControlType.OTT),
     port: object({
       declaredMeshMm: makeDeclaredMeshSchema('Maillage déclaré', gearCode),
       controlledMeshMm: positiveNumber('Maillage mesuré'),
@@ -208,6 +213,7 @@ function makeOttControlSchema(gearCode: string) {
 
 function makeNetControlSchema(gearCode: string) {
   return object({
+    controlType: controlTypeValidator(GearControlType.NET),
     declaredMeshMm: makeDeclaredMeshSchema('Maillage déclaré', gearCode),
     controlledMeshMm: positiveNumber('Maillage mesuré'),
     declaredLengthM: positiveNumber('Longueur déclarée'),
@@ -219,6 +225,7 @@ function makeNetControlSchema(gearCode: string) {
 
 function makeLineControlSchema() {
   return object({
+    controlType: controlTypeValidator(GearControlType.LINE),
     declaredLengthM: positiveNumber('Longueur déclarée'),
     controlledLengthM: positiveNumber('Longueur mesurée'),
     declaredHooksCount: positiveInteger("Nombre d'hameçons")
@@ -227,6 +234,7 @@ function makeLineControlSchema() {
 
 function makeTrapControlSchema() {
   return object({
+    controlType: controlTypeValidator(GearControlType.TRAP),
     declaredTrapsCount: positiveInteger('Nombre de casiers déclarés'),
     controlledTrapsCount: positiveInteger('Nombre de casiers contrôlés')
   })
@@ -234,6 +242,7 @@ function makeTrapControlSchema() {
 
 function makeDredgeControlSchema() {
   return object({
+    controlType: controlTypeValidator(GearControlType.DREDGE),
     declaredRingsDiameterMm: positiveNumber('Diamètre des anneaux déclaré'),
     controlledRingsDiameterMm: positiveNumber('Diamètre des anneaux mesuré'),
     declaredTeethSpacingCm: positiveNumber('Écartement des dents déclaré'),
@@ -244,7 +253,9 @@ function makeDredgeControlSchema() {
 }
 
 function makeGenericControlSchema() {
-  return object({})
+  return object({
+    controlType: controlTypeValidator(GearControlType.GENERIC)
+  })
 }
 
 function makeControlSchema(controlType: GearControlType, gearCode: string) {
@@ -277,9 +288,10 @@ export function makeGearOnboardSchema(isEISR: boolean) {
     gearWasControlled: boolean().required(HIDDEN_ERROR),
     gearMarkingIsCompliant: isEISR ? string().required(HIDDEN_ERROR) : string().notRequired(),
     control: lazy((_value, options) => {
-      const gear = options.parent as { controlType?: GearControlType; gearCode?: string } | undefined
+      const gearOnboard = options.parent as { gearCode?: string } | undefined
+      const gear = mainStore.getState().gear.gears.find(({ code }) => code === gearOnboard?.gearCode)
 
-      return makeControlSchema(gear?.controlType ?? GearControlType.GENERIC, gear?.gearCode ?? '')
+      return makeControlSchema(gear?.controlType ?? GearControlType.GENERIC, gear?.code ?? '')
     })
   })
 }

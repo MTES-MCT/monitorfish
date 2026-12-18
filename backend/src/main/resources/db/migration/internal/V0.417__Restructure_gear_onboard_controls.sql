@@ -40,8 +40,10 @@ SET gear_onboard =
             SELECT
                 with_control.ord,
                 with_control.gear - '{declaredMesh, controlledMesh, averageWireThickness, wireType, hasUncontrolledMesh}'::text[]
-                    || jsonb_build_object('controlType', with_control.control_type)
-                    || jsonb_build_object('control', with_control.control) AS new_gear
+                    || jsonb_build_object(
+                        'control',
+                        with_control.control || jsonb_build_object('controlType', with_control.control_type)
+                    ) AS new_gear
             FROM (
                 SELECT
                     with_trawl_control.ord,
@@ -118,7 +120,7 @@ controls_gears AS (
                 id,
                 gear->>'gearCode' AS gear_code,
                 CASE
-                    WHEN gear->>'controlType' = 'OTT' THEN gear_control->'port'
+                    WHEN gear_control->>'controlType' = 'OTT' THEN gear_control->'port'
                     ELSE gear_control
                 END AS mesh_control
             FROM mission_actions

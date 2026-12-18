@@ -82,8 +82,8 @@
                         "gearName": "Chaluts de fond à panneaux",
                         "gearWasControlled": false,
                         "gearMarkingIsCompliant": "YES",
-                        "controlType": "TRAWL",
                         "control": {
+                            "controlType": "TRAWL",
                             "declaredMeshMm": 60.0,
                             "controlledMeshMm": null,
                         },
@@ -92,8 +92,8 @@
                         "gearCode": "OTM",
                         "gearName": "Chaluts pélagiques à panneaux",
                         "gearWasControlled": true,
-                        "controlType": "TRAWL",
                         "control": {
+                            "controlType": "TRAWL",
                             "declaredMeshMm": 60.0,
                             "controlledMeshMm": 52.8,
                         },
@@ -310,8 +310,8 @@
                         "gearCode": "OTB",
                         "gearName": "Chaluts de fond à panneaux",
                         "gearWasControlled": true,
-                        "controlType": "TRAWL",
                         "control": {
+                            "controlType": "TRAWL",
                             "declaredMeshMm": 60.0,
                             "controlledMeshMm": 58.9,
                         },
@@ -694,8 +694,8 @@
                         "gearName": "Chaluts de fond à panneaux",
                         "gearWasControlled": true,
                         "gearMarkingIsCompliant": "YES",
-                        "controlType": "TRAWL",
                         "control": {
+                            "controlType": "TRAWL",
                             "declaredMeshMm": 70.0,
                             "controlledMeshMm": 65.5,
                             "declaredAverageWireThicknessMm": 4.0,
@@ -708,8 +708,9 @@
                         "gearName": "Palangres calées",
                         "gearWasControlled": false,
                         "gearMarkingIsCompliant": "NOT_APPLICABLE",
-                        "controlType": "LINE",
-                        "control": {},
+                        "control": {
+                            "controlType": "LINE",
+                        },
                         "comments": "Engin en cale, non contrôlé",
                     },
                 ],
@@ -875,8 +876,8 @@
                         "gearName": "Chaluts de fond à panneaux",
                         "gearWasControlled": true,
                         "gearMarkingIsCompliant": "YES",
-                        "controlType": "TRAWL",
                         "control": {
+                            "controlType": "TRAWL",
                             "declaredMeshMm": 70.0,
                             "controlledMeshMm": 65.5,
                             "declaredAverageWireThicknessMm": 4.0,
@@ -889,8 +890,9 @@
                         "gearName": "Palangres calées",
                         "gearWasControlled": false,
                         "gearMarkingIsCompliant": "NOT_APPLICABLE",
-                        "controlType": "LINE",
-                        "control": {},
+                        "control": {
+                            "controlType": "LINE",
+                        },
                         "comments": "Engin en cale, non contrôlé",
                     },
                 ],

@@ -228,9 +228,9 @@ context('Side Window > Mission Form > Land Control', () => {
               comments: null,
               control: {
                 controlledMeshMm: null,
+                controlType: 'TRAWL',
                 declaredMeshMm: 70
               },
-              controlType: 'TRAWL',
               gearCode: 'OTB',
               gearMarkingIsCompliant: 'YES',
               gearName: 'Chaluts de fond à panneaux',
@@ -238,8 +238,7 @@ context('Side Window > Mission Form > Land Control', () => {
             },
             {
               comments: null,
-              control: {},
-              controlType: 'GENERIC',
+              control: { controlType: 'GENERIC' },
               gearCode: 'MIS',
               gearMarkingIsCompliant: 'NO',
               gearName: 'Engin divers',

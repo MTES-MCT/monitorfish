@@ -47,7 +47,6 @@ export const updateActionGearsOnboard =
         return {
           comments: undefined,
           control: makeEmptyGearControlData(gear.controlType, gear.declaredMeshMm),
-          controlType: gear.controlType,
           gearCode: gear.code,
           gearInWater: undefined,
           gearMarkingIsCompliant: GEAR_MARKING_NOT_APPLICABLE_CATEGORIES.includes(gear.category)

@@ -56,9 +56,9 @@ context('Side Window > Mission Form > Sea Control Edition', () => {
               comments: null,
               control: {
                 controlledMeshMm: null,
+                controlType: 'TRAWL',
                 declaredMeshMm: null
               },
-              controlType: 'TRAWL',
               gearCode: 'PTM',
               gearName: 'Chaluts-bœufs pélagiques',
               gearWasControlled: null
@@ -150,9 +150,9 @@ context('Side Window > Mission Form > Sea Control Edition', () => {
               comments: null,
               control: {
                 controlledMeshMm: null,
+                controlType: 'TRAWL',
                 declaredMeshMm: 70
               },
-              controlType: 'TRAWL',
               gearCode: 'OTB',
               gearName: 'Chaluts de fond à panneaux',
               gearWasControlled: null

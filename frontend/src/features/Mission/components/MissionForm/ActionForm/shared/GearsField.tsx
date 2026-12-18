@@ -55,7 +55,7 @@ function renderGearFields(
   typedError: PartialDeep<MissionAction.GearControl>[] | undefined,
   readOnly: boolean
 ) {
-  switch (gearOnboard.controlType) {
+  switch (gear?.controlType ?? gearOnboard.control.controlType) {
     case GearControlType.NET:
       return (
         <NetFields gear={gear} gearOnboard={gearOnboard} index={index} readOnly={readOnly} typedError={typedError} />
@@ -158,7 +158,6 @@ export function GearsField() {
     const nextGear = {
       comments: undefined,
       control: makeEmptyGearControlData(newGear.controlType),
-      controlType: newGear.controlType,
       gearCode: newGear.code,
       gearInWater: undefined,
       gearMarkingIsCompliant: GEAR_MARKING_NOT_APPLICABLE_CATEGORIES.includes(newGear.category)

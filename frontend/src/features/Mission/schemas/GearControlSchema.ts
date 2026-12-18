@@ -15,7 +15,7 @@ const commonFields = {
 
 const wireTypeField = z.union([z.enum(MissionActionConstants.WireType), z.undefined()])
 
-const trawlControlSchema = z.object({
+const trawlControlFields = z.object({
   controlledMeshMm: numberOrUndefined,
   controlledMeshSMPMm: numberOrUndefined,
   declaredAverageWireThicknessMm: numberOrUndefined,
@@ -24,15 +24,21 @@ const trawlControlSchema = z.object({
   declaredWireType: wireTypeField
 })
 
+const trawlControlSchema = trawlControlFields.extend({
+  controlType: z.literal(GearControlType.TRAWL)
+})
+
 const ottControlSchema = z.object({
-  port: trawlControlSchema,
-  starboard: trawlControlSchema
+  controlType: z.literal(GearControlType.OTT),
+  port: trawlControlFields,
+  starboard: trawlControlFields
 })
 
 const netControlSchema = z.object({
   controlledDropHeightM: numberOrUndefined,
   controlledLengthM: numberOrUndefined,
   controlledMeshMm: numberOrUndefined,
+  controlType: z.literal(GearControlType.NET),
   declaredDropHeightM: numberOrUndefined,
   declaredLengthM: numberOrUndefined,
   declaredMeshMm: numberOrUndefined
@@ -40,60 +46,42 @@ const netControlSchema = z.object({
 
 const lineControlSchema = z.object({
   controlledLengthM: numberOrUndefined,
+  controlType: z.literal(GearControlType.LINE),
   declaredHooksCount: numberOrUndefined,
   declaredLengthM: numberOrUndefined
 })
 
 const trapControlSchema = z.object({
   controlledTrapsCount: numberOrUndefined,
+  controlType: z.literal(GearControlType.TRAP),
   declaredTrapsCount: numberOrUndefined
 })
 
 const dredgeControlSchema = z.object({
   controlledRingsDiameterMm: numberOrUndefined,
   controlledTeethSpacingCm: numberOrUndefined,
+  controlType: z.literal(GearControlType.DREDGE),
   declaredDredgesCount: numberOrUndefined,
   declaredGaffsCount: numberOrUndefined,
   declaredRingsDiameterMm: numberOrUndefined,
   declaredTeethSpacingCm: numberOrUndefined
 })
 
-const genericControlSchema = z.object({})
+const genericControlSchema = z.object({
+  controlType: z.literal(GearControlType.GENERIC)
+})
 
-export const GearControlSchema = z.discriminatedUnion('controlType', [
-  z.object({
-    ...commonFields,
-    control: trawlControlSchema,
-    controlType: z.literal(GearControlType.TRAWL)
-  }),
-  z.object({
-    ...commonFields,
-    control: ottControlSchema,
-    controlType: z.literal(GearControlType.OTT)
-  }),
-  z.object({
-    ...commonFields,
-    control: netControlSchema,
-    controlType: z.literal(GearControlType.NET)
-  }),
-  z.object({
-    ...commonFields,
-    control: lineControlSchema,
-    controlType: z.literal(GearControlType.LINE)
-  }),
-  z.object({
-    ...commonFields,
-    control: trapControlSchema,
-    controlType: z.literal(GearControlType.TRAP)
-  }),
-  z.object({
-    ...commonFields,
-    control: dredgeControlSchema,
-    controlType: z.literal(GearControlType.DREDGE)
-  }),
-  z.object({
-    ...commonFields,
-    control: genericControlSchema,
-    controlType: z.literal(GearControlType.GENERIC)
-  })
+const controlSchema = z.discriminatedUnion('controlType', [
+  trawlControlSchema,
+  ottControlSchema,
+  netControlSchema,
+  lineControlSchema,
+  trapControlSchema,
+  dredgeControlSchema,
+  genericControlSchema
 ])
+
+export const GearControlSchema = z.object({
+  ...commonFields,
+  control: controlSchema
+})

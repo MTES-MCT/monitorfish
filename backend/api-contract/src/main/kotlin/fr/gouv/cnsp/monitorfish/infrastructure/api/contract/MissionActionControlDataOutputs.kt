@@ -12,7 +12,7 @@ data class GearControlDataOutput(
     val gearInWater: Boolean? = null,
     @field:JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
-        include = JsonTypeInfo.As.EXTERNAL_PROPERTY,
+        include = JsonTypeInfo.As.PROPERTY,
         property = "controlType",
     )
     val control: GearControlData? = null,

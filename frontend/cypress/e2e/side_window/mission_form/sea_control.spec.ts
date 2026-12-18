@@ -392,9 +392,9 @@ context('Side Window > Mission Form > Sea Control', () => {
               comments: null,
               control: {
                 controlledMeshMm: null,
+                controlType: 'TRAWL',
                 declaredMeshMm: 50
               },
-              controlType: 'TRAWL',
               gearCode: 'OTB',
               gearMarkingIsCompliant: 'NO',
               gearName: 'Chaluts de fond à panneaux',
@@ -402,8 +402,7 @@ context('Side Window > Mission Form > Sea Control', () => {
             },
             {
               comments: 'Autres mesures.',
-              control: {},
-              controlType: 'GENERIC',
+              control: { controlType: 'GENERIC' },
               gearCode: 'MIS',
               gearMarkingIsCompliant: 'YES',
               gearName: 'Engin divers',
@@ -647,9 +646,9 @@ context('Side Window > Mission Form > Sea Control', () => {
               comments: null,
               control: {
                 controlledMeshMm: null,
+                controlType: 'TRAWL',
                 declaredMeshMm: 70
               },
-              controlType: 'TRAWL',
               gearCode: 'OTB',
               gearName: 'Chaluts de fond à panneaux',
               gearWasControlled: null
@@ -1167,10 +1166,10 @@ context('Side Window > Mission Form > Sea Control', () => {
             {
               control: {
                 controlledLengthM: null,
+                controlType: 'LINE',
                 declaredHooksCount: null,
                 declaredLengthM: null
               },
-              controlType: 'LINE',
               gearCode: 'LLS',
               gearMarkingIsCompliant: 'YES',
               gearWasControlled: true
@@ -1179,12 +1178,12 @@ context('Side Window > Mission Form > Sea Control', () => {
               control: {
                 controlledMeshMm: null,
                 controlledMeshSMPMm: null,
+                controlType: 'TRAWL',
                 declaredAverageWireThicknessMm: 1.5,
                 declaredMeshMm: 60,
                 declaredMeshSMPMm: null,
                 declaredWireType: 'SINGLE'
               },
-              controlType: 'TRAWL',
               gearCode: 'OTB',
               gearMarkingIsCompliant: 'NO',
               gearWasControlled: true

@@ -159,18 +159,17 @@ def _build_gear_control(
         mesh_control["controlledMeshMm"] = float(controlled_mesh)
 
     if control_type == "OTT":
-        control = {"port": mesh_control, "starboard": {}}
+        control = {"controlType": "OTT", "port": mesh_control, "starboard": {}}
     elif control_type in ("TRAWL", "NET"):
-        control = mesh_control
+        control = {"controlType": control_type, **mesh_control}
     else:
-        control = {}
+        control = {"controlType": control_type}
 
     return {
         "gearCode": gear_code,
         "gearWasControlled": (
             None if pd.isna(gear_was_controlled) else bool(gear_was_controlled)
         ),
-        "controlType": control_type,
         "control": control,
     }
 

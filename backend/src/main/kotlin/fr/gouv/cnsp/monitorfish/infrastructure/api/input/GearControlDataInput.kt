@@ -2,6 +2,7 @@ package fr.gouv.cnsp.monitorfish.infrastructure.api.input
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.databind.node.ObjectNode
 import fr.gouv.cnsp.monitorfish.domain.entities.gear.GearControlType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.ControlCheck
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DredgeData
@@ -23,8 +24,8 @@ data class GearControlDataInput(
     val control: JsonNode? = null,
 ) {
     /**
-     * Maps the raw `control` payload into the typed [GearControlData] variant determined by the
-     * server-derived [controlType].
+     * Maps the raw `control` payload into the typed [GearControlData] variant after checking that
+     * its `controlType` discriminator matches the gear's server-derived [controlType].
      */
     fun toGearControl(
         controlType: GearControlType,
@@ -38,14 +39,34 @@ data class GearControlDataInput(
             gearControl.comments = comments
             gearControl.gearInWater = gearInWater
             gearControl.control =
-                control?.let { node ->
+                control?.takeUnless { it.isNull }?.let { node ->
+                    val payloadControlType =
+                        node
+                            .get("controlType")
+                            ?.takeUnless { it.isNull }
+                            ?.asText()
+                            ?: throw IllegalArgumentException(
+                                "Missing controlType in control data for gear code $gearCode",
+                            )
+
+                    if (payloadControlType != controlType.name) {
+                        throw IllegalArgumentException(
+                            "Gear code $gearCode expects controlType ${controlType.name} but got $payloadControlType",
+                        )
+                    }
+
+                    val controlNode =
+                        (node as ObjectNode).deepCopy().apply {
+                            remove("controlType")
+                        }
+
                     when (controlType) {
-                        GearControlType.TRAWL -> mapper.treeToValue(node, TrawlData::class.java)
-                        GearControlType.OTT -> mapper.treeToValue(node, OttData::class.java)
-                        GearControlType.NET -> mapper.treeToValue(node, NetData::class.java)
-                        GearControlType.LINE -> mapper.treeToValue(node, LineData::class.java)
-                        GearControlType.TRAP -> mapper.treeToValue(node, TrapData::class.java)
-                        GearControlType.DREDGE -> mapper.treeToValue(node, DredgeData::class.java)
+                        GearControlType.TRAWL -> mapper.treeToValue(controlNode, TrawlData::class.java)
+                        GearControlType.OTT -> mapper.treeToValue(controlNode, OttData::class.java)
+                        GearControlType.NET -> mapper.treeToValue(controlNode, NetData::class.java)
+                        GearControlType.LINE -> mapper.treeToValue(controlNode, LineData::class.java)
+                        GearControlType.TRAP -> mapper.treeToValue(controlNode, TrapData::class.java)
+                        GearControlType.DREDGE -> mapper.treeToValue(controlNode, DredgeData::class.java)
                         GearControlType.GENERIC -> GenericData
                     }
                 }

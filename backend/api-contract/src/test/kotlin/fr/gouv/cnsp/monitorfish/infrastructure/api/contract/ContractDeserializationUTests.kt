@@ -33,7 +33,7 @@ class ContractDeserializationUTests {
           "actionDatetimeUtc": "2026-06-10T08:42:00Z",
           "emitsVms": "YES",
           "infractions": [{ "infractionType": "WITH_RECORD", "natinf": 27689, "threat": "Obligations déclaratives" }],
-          "gearOnboard": [{ "gearCode": "OTB", "controlType": "TRAWL", "control": { "declaredWireType": "SINGLE" } }],
+          "gearOnboard": [{ "gearCode": "OTB", "control": { "controlType": "TRAWL", "declaredWireType": "SINGLE" } }],
           "speciesOnboard": [{ "speciesCode": "SOL", "isNotLanded": true }],
           "discardedSpecies": [{ "speciesCode": "HKE", "discardReason": "DIM", "discardReasonName": "de minimis" }],
           "segments": [{ "segment": "NWW01", "segmentName": "Chalutiers" }],

@@ -17,7 +17,7 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlDat
  *
  * They live in the infrastructure layer (registered in [MapperConfiguration]) so that the domain
  * entities stay free of Jackson annotations, per clean architecture. The `controlType` JSON property
- * derives from `control`'s runtime type, which is resolved server-side from the gear code.
+ * is written inside the `control` object and derives from `control`'s runtime type.
  */
 @JsonSubTypes(
     value = [
@@ -35,7 +35,7 @@ interface GearControlDataMixin
 interface GearControlControlMixin {
     @get:JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
-        include = JsonTypeInfo.As.EXTERNAL_PROPERTY,
+        include = JsonTypeInfo.As.PROPERTY,
         property = "controlType",
     )
     var control: GearControlData?

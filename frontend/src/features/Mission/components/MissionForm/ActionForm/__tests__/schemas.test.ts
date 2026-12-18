@@ -137,7 +137,7 @@ describe('ActionForm/schemas', () => {
     it('should fail validation with a message When no mesh is filled for a gear requiring a mesh for its segment', () => {
       expect(() =>
         makeGearOnboardSchema(false).validateSync({
-          control: { controlType: GearControlType.OTT, port: {}, starboard: {} },
+          control: { port: {}, starboard: {}, type: GearControlType.OTT },
           gearCode: 'OTT',
           gearWasControlled: true
         })
@@ -147,7 +147,7 @@ describe('ActionForm/schemas', () => {
     it('should pass validation When only the controlled mesh is filled for a gear requiring a mesh for its segment', () => {
       expect(
         makeGearOnboardSchema(false).isValidSync({
-          control: { controlType: GearControlType.OTT, port: { controlledMeshMm: 80 }, starboard: {} },
+          control: { port: { controlledMeshMm: 80 }, starboard: {}, type: GearControlType.OTT },
           gearCode: 'OTT',
           gearWasControlled: true
         })
@@ -157,7 +157,7 @@ describe('ActionForm/schemas', () => {
     it('should pass validation When no mesh is filled for a gear not requiring a mesh for its segment', () => {
       expect(
         makeGearOnboardSchema(false).isValidSync({
-          control: { controlType: GearControlType.TRAWL },
+          control: { type: GearControlType.TRAWL },
           gearCode: 'OTB',
           gearWasControlled: true
         })
@@ -167,17 +167,17 @@ describe('ActionForm/schemas', () => {
     it('should pass validation When no mesh is filled for a gear without mesh', () => {
       expect(
         makeGearOnboardSchema(false).isValidSync({
-          control: { controlType: GearControlType.LINE },
+          control: { type: GearControlType.LINE },
           gearCode: 'LLS',
           gearWasControlled: true
         })
       ).toBe(true)
     })
 
-    it('should fail validation When the controlType does not match the gear code controlType', () => {
+    it('should fail validation When the type does not match the gear control type', () => {
       expect(
         makeGearOnboardSchema(false).isValidSync({
-          control: { controlType: GearControlType.LINE },
+          control: { type: GearControlType.LINE },
           gearCode: 'OTB',
           gearWasControlled: true
         })
@@ -193,7 +193,7 @@ describe('ActionForm/schemas', () => {
       emitsVms: MissionAction.ControlCheck.YES,
       gearOnboard: [
         {
-          control: { controlType: GearControlType.TRAWL, declaredMeshMm: 70 },
+          control: { declaredMeshMm: 70, type: GearControlType.TRAWL },
           gearCode: 'OTB',
           gearWasControlled: true
         }
@@ -236,7 +236,7 @@ describe('ActionForm/schemas', () => {
           ...eisrFields,
           gearOnboard: [
             {
-              control: { controlType: GearControlType.TRAWL, declaredMeshMm: 70 },
+              control: { declaredMeshMm: 70, type: GearControlType.TRAWL },
               gearCode: 'OTB',
               gearMarkingIsCompliant: MissionAction.ControlCheck.YES,
               gearWasControlled: true
@@ -269,7 +269,7 @@ describe('ActionForm/schemas', () => {
       emitsVms: MissionAction.ControlCheck.NOT_APPLICABLE,
       gearOnboard: [
         {
-          control: { controlType: GearControlType.TRAWL, declaredMeshMm: 70 },
+          control: { declaredMeshMm: 70, type: GearControlType.TRAWL },
           gearCode: 'OTB',
           gearWasControlled: true
         }
@@ -311,7 +311,7 @@ describe('ActionForm/schemas', () => {
 
     const gearOnboardWithEISR = [
       {
-        control: { controlType: GearControlType.TRAWL, declaredMeshMm: 70 },
+        control: { declaredMeshMm: 70, type: GearControlType.TRAWL },
         gearCode: 'OTB',
         gearMarkingIsCompliant: MissionAction.ControlCheck.YES,
         gearWasControlled: true

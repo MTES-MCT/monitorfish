@@ -49,7 +49,7 @@ class MapperConfigurationUTests {
     }
 
     @Test
-    fun `objectMapper Should serialize the gear controlType discriminator inside the control object`() {
+    fun `objectMapper Should serialize the gear type discriminator inside the control object`() {
         // Given
         val gearControl =
             GearControl().also {
@@ -62,17 +62,17 @@ class MapperConfigurationUTests {
 
         // Then
         val tree = mapper.readTree(json)
-        assertThat(tree.get("controlType")).isNull()
-        assertThat(tree.path("control").path("controlType").asText()).isEqualTo("TRAWL")
+        assertThat(tree.get("type")).isNull()
+        assertThat(tree.path("control").path("type").asText()).isEqualTo("TRAWL")
         assertThat(tree.path("control").path("declaredMeshMm").asDouble()).isEqualTo(80.0)
     }
 
     @Test
-    fun `objectMapper Should deserialize the gear control field from its controlType discriminator`() {
+    fun `objectMapper Should deserialize the gear control field from its type discriminator`() {
         // Given
         val json =
             """{"gearCode":"OTB","control":""" +
-                """{"controlType":"TRAWL","declaredMeshMm":80.0,"controlledMeshMm":82.0}}"""
+                """{"type":"TRAWL","declaredMeshMm":80.0,"controlledMeshMm":82.0}}"""
 
         // When
         val gearControl = mapper.readValue(json, GearControl::class.java)

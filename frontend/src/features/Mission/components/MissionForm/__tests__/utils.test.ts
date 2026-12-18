@@ -43,11 +43,11 @@ describe('features/Mission/components/MissionForm/utils', () => {
             control: {
               controlledMeshMm: undefined,
               controlledMeshSMPMm: undefined,
-              controlType: GearControlType.TRAWL as const,
               declaredAverageWireThicknessMm: undefined,
               declaredMeshMm: 70.0,
               declaredMeshSMPMm: undefined,
-              declaredWireType: undefined
+              declaredWireType: undefined,
+              type: GearControlType.TRAWL as const
             },
             gearCode: 'OTB',
             gearInWater: undefined,
@@ -148,11 +148,11 @@ describe('features/Mission/components/MissionForm/utils', () => {
             control: {
               controlledMeshMm: undefined,
               controlledMeshSMPMm: undefined,
-              controlType: GearControlType.TRAWL as const,
               declaredAverageWireThicknessMm: undefined,
               declaredMeshMm: 70.0,
               declaredMeshSMPMm: undefined,
-              declaredWireType: undefined
+              declaredWireType: undefined,
+              type: GearControlType.TRAWL as const
             },
             gearCode: 'OTB',
             gearInWater: undefined,
@@ -287,11 +287,11 @@ describe('features/Mission/components/MissionForm/utils', () => {
             control: {
               controlledMeshMm: undefined,
               controlledMeshSMPMm: undefined,
-              controlType: GearControlType.TRAWL as const,
               declaredAverageWireThicknessMm: undefined,
               declaredMeshMm: 70.0,
               declaredMeshSMPMm: undefined,
-              declaredWireType: undefined
+              declaredWireType: undefined,
+              type: GearControlType.TRAWL as const
             },
             gearCode: 'OTB',
             gearInWater: undefined,
@@ -396,11 +396,11 @@ describe('features/Mission/components/MissionForm/utils', () => {
             control: {
               controlledMeshMm: undefined,
               controlledMeshSMPMm: undefined,
-              controlType: GearControlType.TRAWL as const,
               declaredAverageWireThicknessMm: undefined,
               declaredMeshMm: 70.0,
               declaredMeshSMPMm: undefined,
-              declaredWireType: undefined
+              declaredWireType: undefined,
+              type: GearControlType.TRAWL as const
             },
             gearCode: 'OTB',
             gearInWater: undefined,

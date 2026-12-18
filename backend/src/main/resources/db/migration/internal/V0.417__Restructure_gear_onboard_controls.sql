@@ -1,5 +1,5 @@
 -- Restructure the `gear_onboard` JSONB array from its flat shape into a discriminated union: each gear
--- gets a `controlType` discriminator and a nested `control` object holding only the measurement fields
+-- gets a `type` discriminator and a nested `control` object holding only the measurement fields
 -- relevant to that gear's category.
 --
 -- Only the measurement fields that actually exist on master are migrated: `declaredMesh`, `controlledMesh`,
@@ -13,7 +13,7 @@
 --     `controlledMesh` fields. These are currently dropped because the correct target among the new
 --     dedicated `declaredRingsDiameterMm`/`declaredTeethSpacingCm` fields is still to be confirmed (TODO).
 --
--- The `controlType` is read from `fishing_gear_codes.control_type`, which is backfilled below (and
+-- The `type` is read from `fishing_gear_codes.control_type`, which is backfilled below (and
 -- seeded from `pipeline/src/data/fishing_gear_control_types.csv` going forward).
 
 ALTER TABLE fishing_gear_codes ADD COLUMN IF NOT EXISTS control_type VARCHAR;
@@ -42,7 +42,7 @@ SET gear_onboard =
                 with_control.gear - '{declaredMesh, controlledMesh, averageWireThickness, wireType, hasUncontrolledMesh}'::text[]
                     || jsonb_build_object(
                         'control',
-                        with_control.control || jsonb_build_object('controlType', with_control.control_type)
+                        with_control.control || jsonb_build_object('type', with_control.control_type)
                     ) AS new_gear
             FROM (
                 SELECT
@@ -120,7 +120,7 @@ controls_gears AS (
                 id,
                 gear->>'gearCode' AS gear_code,
                 CASE
-                    WHEN gear_control->>'controlType' = 'OTT' THEN gear_control->'port'
+                    WHEN gear_control->>'type' = 'OTT' THEN gear_control->'port'
                     ELSE gear_control
                 END AS mesh_control
             FROM mission_actions

@@ -25,53 +25,53 @@ const trawlControlFields = z.object({
 })
 
 const trawlControlSchema = trawlControlFields.extend({
-  controlType: z.literal(GearControlType.TRAWL)
+  type: z.literal(GearControlType.TRAWL)
 })
 
 const ottControlSchema = z.object({
-  controlType: z.literal(GearControlType.OTT),
   port: trawlControlFields,
-  starboard: trawlControlFields
+  starboard: trawlControlFields,
+  type: z.literal(GearControlType.OTT)
 })
 
 const netControlSchema = z.object({
   controlledDropHeightM: numberOrUndefined,
   controlledLengthM: numberOrUndefined,
   controlledMeshMm: numberOrUndefined,
-  controlType: z.literal(GearControlType.NET),
   declaredDropHeightM: numberOrUndefined,
   declaredLengthM: numberOrUndefined,
-  declaredMeshMm: numberOrUndefined
+  declaredMeshMm: numberOrUndefined,
+  type: z.literal(GearControlType.NET)
 })
 
 const lineControlSchema = z.object({
   controlledLengthM: numberOrUndefined,
-  controlType: z.literal(GearControlType.LINE),
   declaredHooksCount: numberOrUndefined,
-  declaredLengthM: numberOrUndefined
+  declaredLengthM: numberOrUndefined,
+  type: z.literal(GearControlType.LINE)
 })
 
 const trapControlSchema = z.object({
   controlledTrapsCount: numberOrUndefined,
-  controlType: z.literal(GearControlType.TRAP),
-  declaredTrapsCount: numberOrUndefined
+  declaredTrapsCount: numberOrUndefined,
+  type: z.literal(GearControlType.TRAP)
 })
 
 const dredgeControlSchema = z.object({
   controlledRingsDiameterMm: numberOrUndefined,
   controlledTeethSpacingCm: numberOrUndefined,
-  controlType: z.literal(GearControlType.DREDGE),
   declaredDredgesCount: numberOrUndefined,
   declaredGaffsCount: numberOrUndefined,
   declaredRingsDiameterMm: numberOrUndefined,
-  declaredTeethSpacingCm: numberOrUndefined
+  declaredTeethSpacingCm: numberOrUndefined,
+  type: z.literal(GearControlType.DREDGE)
 })
 
 const genericControlSchema = z.object({
-  controlType: z.literal(GearControlType.GENERIC)
+  type: z.literal(GearControlType.GENERIC)
 })
 
-const controlSchema = z.discriminatedUnion('controlType', [
+const controlSchema = z.discriminatedUnion('type', [
   trawlControlSchema,
   ottControlSchema,
   netControlSchema,

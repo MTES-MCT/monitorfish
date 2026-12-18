@@ -695,7 +695,7 @@ class MissionActionsControllerITests {
     }
 
     @Test
-    fun `Should return BAD_REQUEST When updating a mission action with a mismatch between gear code and controlType`() {
+    fun `Should return BAD_REQUEST When updating a mission action with a mismatch between gear code and control type`() {
         // Given
         val dateTime = ZonedDateTime.parse("2022-05-05T03:04:05.000Z")
         given(gearRepository.findByCode("OTB"))
@@ -714,7 +714,7 @@ class MissionActionsControllerITests {
                 gearName = null,
                 gearWasControlled = false,
                 comments = null,
-                control = objectMapper.readTree("""{"controlType":"NET"}"""),
+                control = objectMapper.readTree("""{"type":"NET"}"""),
             )
 
         // When

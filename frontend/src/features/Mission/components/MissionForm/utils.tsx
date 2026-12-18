@@ -180,13 +180,13 @@ export function makeEmptyGearControlData(
 ): MissionAction.GearControl['control'] {
   switch (controlType) {
     case GearControlType.TRAWL:
-      return { ...emptyTrawlData(), controlType: GearControlType.TRAWL, declaredMeshMm }
+      return { ...emptyTrawlData(), declaredMeshMm, type: GearControlType.TRAWL }
 
     case GearControlType.OTT:
       return {
-        controlType: GearControlType.OTT,
         port: { ...emptyTrawlData(), declaredMeshMm },
-        starboard: emptyTrawlData()
+        starboard: emptyTrawlData(),
+        type: GearControlType.OTT
       }
 
     case GearControlType.NET:
@@ -194,40 +194,40 @@ export function makeEmptyGearControlData(
         controlledDropHeightM: undefined,
         controlledLengthM: undefined,
         controlledMeshMm: undefined,
-        controlType: GearControlType.NET,
         declaredDropHeightM: undefined,
         declaredLengthM: undefined,
-        declaredMeshMm
+        declaredMeshMm,
+        type: GearControlType.NET
       }
 
     case GearControlType.LINE:
       return {
         controlledLengthM: undefined,
-        controlType: GearControlType.LINE,
         declaredHooksCount: undefined,
-        declaredLengthM: undefined
+        declaredLengthM: undefined,
+        type: GearControlType.LINE
       }
 
     case GearControlType.TRAP:
       return {
         controlledTrapsCount: undefined,
-        controlType: GearControlType.TRAP,
-        declaredTrapsCount: undefined
+        declaredTrapsCount: undefined,
+        type: GearControlType.TRAP
       }
 
     case GearControlType.DREDGE:
       return {
         controlledRingsDiameterMm: undefined,
         controlledTeethSpacingCm: undefined,
-        controlType: GearControlType.DREDGE,
         declaredDredgesCount: undefined,
         declaredGaffsCount: undefined,
         declaredRingsDiameterMm: undefined,
-        declaredTeethSpacingCm: undefined
+        declaredTeethSpacingCm: undefined,
+        type: GearControlType.DREDGE
       }
 
     default:
-      return { controlType: GearControlType.GENERIC }
+      return { type: GearControlType.GENERIC }
   }
 }
 
@@ -265,7 +265,7 @@ export function getGearControlMeshMeasurements(gearControl: MissionAction.GearCo
     return { controlledMesh: undefined, declaredMesh: undefined }
   }
 
-  switch (gearControl.control.controlType) {
+  switch (gearControl.control.type) {
     case GearControlType.TRAWL:
     case GearControlType.NET:
       return {

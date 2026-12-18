@@ -55,7 +55,7 @@ function renderGearFields(
   typedError: PartialDeep<MissionAction.GearControl>[] | undefined,
   readOnly: boolean
 ) {
-  switch (gear?.controlType ?? gearOnboard.control.controlType) {
+  switch (gear?.controlType ?? gearOnboard.control.type) {
     case GearControlType.NET:
       return (
         <NetFields gear={gear} gearOnboard={gearOnboard} index={index} readOnly={readOnly} typedError={typedError} />

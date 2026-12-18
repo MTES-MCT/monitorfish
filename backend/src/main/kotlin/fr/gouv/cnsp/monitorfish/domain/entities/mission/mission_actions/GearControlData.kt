@@ -5,7 +5,7 @@ package fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions
  *
  * The concrete subclass is the discriminator: Kotlin code branches on the type
  * directly (`when (control) { is TrawlData -> … }`), while Jackson uses the
- * `controlType` JSON property (written inside the `control` object) to
+ * `type` JSON property (written inside the `control` object) to
  * (de)serialize the right variant into the `gear_onboard` JSONB column.
  */
 sealed class GearControlData

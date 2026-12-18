@@ -25,7 +25,7 @@ data class GearControlDataInput(
 ) {
     /**
      * Maps the raw `control` payload into the typed [GearControlData] variant after checking that
-     * its `controlType` discriminator matches the gear's server-derived [controlType].
+     * its `type` discriminator matches the gear's server-derived [controlType].
      */
     fun toGearControl(
         controlType: GearControlType,
@@ -42,22 +42,22 @@ data class GearControlDataInput(
                 control?.takeUnless { it.isNull }?.let { node ->
                     val payloadControlType =
                         node
-                            .get("controlType")
+                            .get("type")
                             ?.takeUnless { it.isNull }
                             ?.asText()
                             ?: throw IllegalArgumentException(
-                                "Missing controlType in control data for gear code $gearCode",
+                                "Missing type in control data for gear code $gearCode",
                             )
 
                     if (payloadControlType != controlType.name) {
                         throw IllegalArgumentException(
-                            "Gear code $gearCode expects controlType ${controlType.name} but got $payloadControlType",
+                            "Gear code $gearCode expects type ${controlType.name} but got $payloadControlType",
                         )
                     }
 
                     val controlNode =
                         (node as ObjectNode).deepCopy().apply {
-                            remove("controlType")
+                            remove("type")
                         }
 
                     when (controlType) {

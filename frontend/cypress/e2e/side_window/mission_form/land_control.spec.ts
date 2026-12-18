@@ -228,8 +228,8 @@ context('Side Window > Mission Form > Land Control', () => {
               comments: null,
               control: {
                 controlledMeshMm: null,
-                controlType: 'TRAWL',
-                declaredMeshMm: 70
+                declaredMeshMm: 70,
+                type: 'TRAWL'
               },
               gearCode: 'OTB',
               gearMarkingIsCompliant: 'YES',
@@ -238,7 +238,7 @@ context('Side Window > Mission Form > Land Control', () => {
             },
             {
               comments: null,
-              control: { controlType: 'GENERIC' },
+              control: { type: 'GENERIC' },
               gearCode: 'MIS',
               gearMarkingIsCompliant: 'NO',
               gearName: 'Engin divers',

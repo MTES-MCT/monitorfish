@@ -12,11 +12,11 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrapData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlData
 
 /**
- * Jackson mix-ins declaring the `controlType` polymorphism for the domain `GearControl` family, which
+ * Jackson mix-ins declaring the `type` polymorphism for the domain `GearControl` family, which
  * is persisted as JSONB in the `gear_onboard` column.
  *
  * They live in the infrastructure layer (registered in [MapperConfiguration]) so that the domain
- * entities stay free of Jackson annotations, per clean architecture. The `controlType` JSON property
+ * entities stay free of Jackson annotations, per clean architecture. The `type` JSON property
  * is written inside the `control` object and derives from `control`'s runtime type.
  */
 @JsonSubTypes(
@@ -32,11 +32,11 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlDat
 )
 interface GearControlDataMixin
 
-interface GearControlControlMixin {
+interface GearControlMixin {
     @get:JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         include = JsonTypeInfo.As.PROPERTY,
-        property = "controlType",
+        property = "type",
     )
     var control: GearControlData?
 }

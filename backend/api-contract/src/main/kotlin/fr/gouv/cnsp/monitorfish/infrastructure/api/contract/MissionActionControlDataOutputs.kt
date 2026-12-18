@@ -13,7 +13,7 @@ data class GearControlDataOutput(
     @field:JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         include = JsonTypeInfo.As.PROPERTY,
-        property = "controlType",
+        property = "type",
     )
     val control: GearControlData? = null,
 )

@@ -59,11 +59,11 @@ class MapperConfiguration {
 
         registerReportingsSubType(mapper, ReportingTypeMapping::class.java)
 
-        // Gear control polymorphism: the `controlType` discriminator is serialized inside the `control`
+        // Gear control polymorphism: the `type` discriminator is serialized inside the `control`
         // object and is handled entirely by Jackson (it derives from `control`'s runtime type, which is
         // resolved server-side from the gear code).
         mapper.addMixIn(GearControlData::class.java, GearControlDataMixin::class.java)
-        mapper.addMixIn(GearControl::class.java, GearControlControlMixin::class.java)
+        mapper.addMixIn(GearControl::class.java, GearControlMixin::class.java)
 
         return mapper
     }

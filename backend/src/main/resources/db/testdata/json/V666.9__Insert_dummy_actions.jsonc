@@ -83,7 +83,7 @@
                         "gearWasControlled": false,
                         "gearMarkingIsCompliant": "YES",
                         "control": {
-                            "controlType": "TRAWL",
+                            "type": "TRAWL",
                             "declaredMeshMm": 60.0,
                             "controlledMeshMm": null,
                         },
@@ -93,7 +93,7 @@
                         "gearName": "Chaluts pélagiques à panneaux",
                         "gearWasControlled": true,
                         "control": {
-                            "controlType": "TRAWL",
+                            "type": "TRAWL",
                             "declaredMeshMm": 60.0,
                             "controlledMeshMm": 52.8,
                         },
@@ -311,7 +311,7 @@
                         "gearName": "Chaluts de fond à panneaux",
                         "gearWasControlled": true,
                         "control": {
-                            "controlType": "TRAWL",
+                            "type": "TRAWL",
                             "declaredMeshMm": 60.0,
                             "controlledMeshMm": 58.9,
                         },
@@ -695,7 +695,7 @@
                         "gearWasControlled": true,
                         "gearMarkingIsCompliant": "YES",
                         "control": {
-                            "controlType": "TRAWL",
+                            "type": "TRAWL",
                             "declaredMeshMm": 70.0,
                             "controlledMeshMm": 65.5,
                             "declaredAverageWireThicknessMm": 4.0,
@@ -709,7 +709,7 @@
                         "gearWasControlled": false,
                         "gearMarkingIsCompliant": "NOT_APPLICABLE",
                         "control": {
-                            "controlType": "LINE",
+                            "type": "LINE",
                         },
                         "comments": "Engin en cale, non contrôlé",
                     },
@@ -877,7 +877,7 @@
                         "gearWasControlled": true,
                         "gearMarkingIsCompliant": "YES",
                         "control": {
-                            "controlType": "TRAWL",
+                            "type": "TRAWL",
                             "declaredMeshMm": 70.0,
                             "controlledMeshMm": 65.5,
                             "declaredAverageWireThicknessMm": 4.0,
@@ -891,7 +891,7 @@
                         "gearWasControlled": false,
                         "gearMarkingIsCompliant": "NOT_APPLICABLE",
                         "control": {
-                            "controlType": "LINE",
+                            "type": "LINE",
                         },
                         "comments": "Engin en cale, non contrôlé",
                     },

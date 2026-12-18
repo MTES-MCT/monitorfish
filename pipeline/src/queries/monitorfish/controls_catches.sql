@@ -33,7 +33,7 @@ LEFT JOIN LATERAL (
 LEFT JOIN LATERAL (
     SELECT
         CASE
-            WHEN gear_control.control_node->>'controlType' = 'OTT' THEN gear_control.control_node->'port'
+            WHEN gear_control.control_node->>'type' = 'OTT' THEN gear_control.control_node->'port'
             ELSE gear_control.control_node
         END AS mesh_control
 ) gear_mesh_control ON true

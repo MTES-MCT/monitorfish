@@ -416,7 +416,7 @@ expected_loaded_mission_actions_df = (
                             "gearCode": "LHM",
                             "gearWasControlled": False,
                             "control": {
-                                "controlType": "LINE",
+                                "type": "LINE",
                             },
                         }
                     ],
@@ -425,7 +425,7 @@ expected_loaded_mission_actions_df = (
                             "gearCode": "DRB",
                             "gearWasControlled": None,
                             "control": {
-                                "controlType": "DREDGE",
+                                "type": "DREDGE",
                             },
                         }
                     ],
@@ -434,7 +434,7 @@ expected_loaded_mission_actions_df = (
                             "gearCode": "GND",
                             "gearWasControlled": False,
                             "control": {
-                                "controlType": "NET",
+                                "type": "NET",
                             },
                         }
                     ],
@@ -443,7 +443,7 @@ expected_loaded_mission_actions_df = (
                             "gearCode": "NO",
                             "gearWasControlled": False,
                             "control": {
-                                "controlType": "GENERIC",
+                                "type": "GENERIC",
                             },
                         }
                     ],
@@ -452,7 +452,7 @@ expected_loaded_mission_actions_df = (
                             "gearCode": "GTR",
                             "gearWasControlled": True,
                             "control": {
-                                "controlType": "NET",
+                                "type": "NET",
                                 "declaredMeshMm": 100.0,
                                 "controlledMeshMm": 105.0,
                             },
@@ -461,7 +461,7 @@ expected_loaded_mission_actions_df = (
                             "gearCode": "GNS",
                             "gearWasControlled": True,
                             "control": {
-                                "controlType": "NET",
+                                "type": "NET",
                                 "declaredMeshMm": 100.0,
                                 "controlledMeshMm": 104.0,
                             },
@@ -470,7 +470,7 @@ expected_loaded_mission_actions_df = (
                             "gearCode": "GNS",
                             "gearWasControlled": True,
                             "control": {
-                                "controlType": "NET",
+                                "type": "NET",
                                 "declaredMeshMm": 90.0,
                                 "controlledMeshMm": 93.0,
                             },
@@ -481,7 +481,7 @@ expected_loaded_mission_actions_df = (
                             "gearCode": "PTM",
                             "gearWasControlled": True,
                             "control": {
-                                "controlType": "TRAWL",
+                                "type": "TRAWL",
                                 "declaredMeshMm": 40.0,
                                 "controlledMeshMm": 38.5,
                             },
@@ -490,7 +490,7 @@ expected_loaded_mission_actions_df = (
                             "gearCode": "OTT",
                             "gearWasControlled": False,
                             "control": {
-                                "controlType": "OTT",
+                                "type": "OTT",
                                 "port": {},
                                 "starboard": {},
                             },
@@ -501,7 +501,7 @@ expected_loaded_mission_actions_df = (
                             "gearCode": "OTT",
                             "gearWasControlled": True,
                             "control": {
-                                "controlType": "OTT",
+                                "type": "OTT",
                                 "port": {
                                     "declaredMeshMm": 80.0,
                                     "controlledMeshMm": 85.2,
@@ -513,7 +513,7 @@ expected_loaded_mission_actions_df = (
                             "gearCode": "OTT",
                             "gearWasControlled": True,
                             "control": {
-                                "controlType": "OTT",
+                                "type": "OTT",
                                 "port": {
                                     "declaredMeshMm": 80.0,
                                     "controlledMeshMm": 85.2,
@@ -526,13 +526,13 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "GNS",
                             "gearWasControlled": False,
-                            "control": {"controlType": "NET", "declaredMeshMm": 90.0},
+                            "control": {"type": "NET", "declaredMeshMm": 90.0},
                         },
                         {
                             "gearCode": "TBN",
                             "gearWasControlled": False,
                             "control": {
-                                "controlType": "TRAWL",
+                                "type": "TRAWL",
                             },
                         },
                     ],
@@ -542,7 +542,7 @@ expected_loaded_mission_actions_df = (
                             "gearCode": "OTM",
                             "gearWasControlled": False,
                             "control": {
-                                "controlType": "TRAWL",
+                                "type": "TRAWL",
                             },
                         }
                     ],

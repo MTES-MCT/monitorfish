@@ -3,11 +3,11 @@
 -- fishing_gear_control_types.csv) and execute 'make generate-test-data'.
 
 COPY public.fishing_gear_codes (fishing_gear_code, fishing_gear, fishing_gear_category, control_type) FROM stdin;
-MIS	Engin divers	Engin inconnu	GENERIC
-NK	Engin inconnu	Engin inconnu	GENERIC
-FOO	Pêche à pied	Pas d\047engin	GENERIC
-FDV	Apnée	Pas d\047engin	GENERIC
-NO	Pas d\047engin	Pas d\047engin	GENERIC
+MIS	Engin divers	Engin inconnu	EMPTY
+NK	Engin inconnu	Engin inconnu	EMPTY
+FOO	Pêche à pied	Pas d\047engin	EMPTY
+FDV	Apnée	Pas d\047engin	EMPTY
+NO	Pas d\047engin	Pas d\047engin	EMPTY
 LA	Filets tournants sans coulisse (lamparo)	Filets tournants	NET
 PS	Sennes coulissantes	Filets tournants	NET
 PS2	Sennes coulissantes manœuvrées par deux navires	Filets tournants	NET
@@ -68,24 +68,24 @@ LLD	Palangres dérivantes	Palangres	LINE
 LLS	Palangres calées	Palangres	LINE
 LHM	Lignes à main et  à cannes (mécanisées)	Lignes et hameçons	LINE
 LHP	Lignes à main et  à cannes (manœuvrées à la main)	Lignes et hameçons	LINE
-FG	Autres engins retombants (non spécifiés)	Engins divers	GENERIC
+FG	Autres engins retombants (non spécifiés)	Engins divers	EMPTY
 FCN	Eperviers	Engins divers	NET
-HAR	Harpons	Engins divers	GENERIC
-HMX	Engins de récolte (non spécifiés)	Engins de récolte	GENERIC
-HMS	Scoubidou	Engins de récolte	GENERIC
-MHI	Instruments à main (pinces, râteaux, lances, etc.)	Engins de récolte	GENERIC
-RG	Engin de pêche récréative	Engins de pêche récréative	GENERIC
-MPM	Pompes	Engins divers	GENERIC
-MDV	Plongée sous-marine	Engins divers	GENERIC
+HAR	Harpons	Engins divers	EMPTY
+HMX	Engins de récolte (non spécifiés)	Engins de récolte	EMPTY
+HMS	Scoubidou	Engins de récolte	EMPTY
+MHI	Instruments à main (pinces, râteaux, lances, etc.)	Engins de récolte	EMPTY
+RG	Engin de pêche récréative	Engins de pêche récréative	EMPTY
+MPM	Pompes	Engins divers	EMPTY
+MDV	Plongée sous-marine	Engins divers	EMPTY
 MDR	Filets de rabattage	Engins divers	NET
-MSP	Epuisette	Engins divers	GENERIC
-MPN	Pushnets (haveneau à crevettes)	Engins divers	GENERIC
-MEL	Pêche électrique	Engins divers	GENERIC
+MSP	Epuisette	Engins divers	EMPTY
+MPN	Pushnets (haveneau à crevettes)	Engins divers	EMPTY
+MEL	Pêche électrique	Engins divers	EMPTY
 OTP	Chaluts à panneaux multiples	Chaluts	TRAWL
-NS	Non spécifié	Engin inconnu	GENERIC
+NS	Non spécifié	Engin inconnu	EMPTY
 DRM	Dragues mécanisées	Dragues	DREDGE
-OTS	Inconnu FAO	Engin inconnu	GENERIC
+OTS	Inconnu FAO	Engin inconnu	EMPTY
 SUX	Filets tournants (non spécifié)	Filets tournants	NET
-PSX	Navire auxiliaire à la campagne thon rouge	Engins divers	GENERIC
-FAD	Dispositif de concentration de poissons (DCP)	Engins divers	GENERIC
+PSX	Navire auxiliaire à la campagne thon rouge	Engins divers	EMPTY
+FAD	Dispositif de concentration de poissons (DCP)	Engins divers	EMPTY
 \.

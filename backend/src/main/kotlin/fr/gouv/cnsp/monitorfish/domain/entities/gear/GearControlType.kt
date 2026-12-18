@@ -14,5 +14,5 @@ enum class GearControlType {
     LINE,
     TRAP,
     DREDGE,
-    GENERIC,
+    EMPTY,
 }

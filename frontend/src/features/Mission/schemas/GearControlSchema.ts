@@ -67,8 +67,8 @@ const dredgeControlSchema = z.object({
   type: z.literal(GearControlType.DREDGE)
 })
 
-const genericControlSchema = z.object({
-  type: z.literal(GearControlType.GENERIC)
+const emptyControlSchema = z.object({
+  type: z.literal(GearControlType.EMPTY)
 })
 
 const controlSchema = z.discriminatedUnion('type', [
@@ -78,7 +78,7 @@ const controlSchema = z.discriminatedUnion('type', [
   lineControlSchema,
   trapControlSchema,
   dredgeControlSchema,
-  genericControlSchema
+  emptyControlSchema
 ])
 
 export const GearControlSchema = z.object({

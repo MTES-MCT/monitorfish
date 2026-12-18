@@ -227,7 +227,7 @@ export function makeEmptyGearControlData(
       }
 
     default:
-      return { type: GearControlType.GENERIC }
+      return { type: GearControlType.EMPTY }
   }
 }
 

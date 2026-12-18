@@ -7,5 +7,5 @@ class GearControl {
     var gearMarkingIsCompliant: ControlCheck? = null
     var gearInWater: Boolean? = null
     var comments: String? = null
-    var control: GearControlData? = null
+    var control: GearControlData = EmptyData
 }

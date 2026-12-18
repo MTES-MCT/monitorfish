@@ -539,6 +539,7 @@ class MissionActionsControllerITests {
                 gearName = null,
                 gearWasControlled = false,
                 comments = null,
+                control = objectMapper.readTree("""{"type":"TRAWL"}"""),
             )
         // When
         api
@@ -661,6 +662,7 @@ class MissionActionsControllerITests {
                 gearName = null,
                 gearWasControlled = false,
                 comments = null,
+                control = objectMapper.readTree("""{"type":"TRAWL"}"""),
             )
 
         // When

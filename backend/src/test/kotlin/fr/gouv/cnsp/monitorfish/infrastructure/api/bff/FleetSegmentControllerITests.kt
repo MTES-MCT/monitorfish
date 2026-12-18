@@ -134,6 +134,7 @@ class FleetSegmentControllerITests {
                                             gearName = null,
                                             gearWasControlled = null,
                                             comments = null,
+                                            control = objectMapper.readTree("""{"type":"TRAWL"}"""),
                                         ),
                                     ),
                                 species =

@@ -74,10 +74,10 @@ function toObjects(rows) {
 /**
  * Derives a gear's `control_type` with the same precedence as
  * `add_control_type` in `pipeline/src/flows/fishing_gear_codes.py`: a code-level override wins,
- * then the category mapping, then `GENERIC`.
+ * then the category mapping, then `EMPTY`.
  */
 function controlTypeFor(gearCode, category, codeMapping, categoryMapping) {
-  return codeMapping[gearCode] || categoryMapping[category] || 'GENERIC'
+  return codeMapping[gearCode] || categoryMapping[category] || 'EMPTY'
 }
 
 /** Escapes a field for the tab-delimited PostgreSQL `COPY` text format. */

@@ -6,5 +6,5 @@ export enum GearControlType {
   LINE = 'LINE',
   TRAP = 'TRAP',
   DREDGE = 'DREDGE',
-  GENERIC = 'GENERIC'
+  EMPTY = 'EMPTY'
 }

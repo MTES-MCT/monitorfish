@@ -3,8 +3,8 @@ package fr.gouv.cnsp.monitorfish.config
 import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DredgeData
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.EmptyData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControlData
-import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GenericData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.LineData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.NetData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.OttData
@@ -27,7 +27,7 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlDat
         JsonSubTypes.Type(value = LineData::class, name = "LINE"),
         JsonSubTypes.Type(value = TrapData::class, name = "TRAP"),
         JsonSubTypes.Type(value = DredgeData::class, name = "DREDGE"),
-        JsonSubTypes.Type(value = GenericData::class, name = "GENERIC"),
+        JsonSubTypes.Type(value = EmptyData::class, name = "EMPTY"),
     ],
 )
 interface GearControlDataMixin
@@ -38,5 +38,5 @@ interface GearControlMixin {
         include = JsonTypeInfo.As.PROPERTY,
         property = "type",
     )
-    var control: GearControlData?
+    var control: GearControlData
 }

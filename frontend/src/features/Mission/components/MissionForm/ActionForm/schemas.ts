@@ -252,9 +252,9 @@ function makeDredgeControlSchema() {
   })
 }
 
-function makeGenericControlSchema() {
+function makeEmptyControlSchema() {
   return object({
-    type: controlTypeValidator(GearControlType.GENERIC)
+    type: controlTypeValidator(GearControlType.EMPTY)
   })
 }
 
@@ -279,7 +279,7 @@ function makeControlSchema(controlType: GearControlType, gearCode: string) {
       return makeDredgeControlSchema()
 
     default:
-      return makeGenericControlSchema()
+      return makeEmptyControlSchema()
   }
 }
 
@@ -291,7 +291,7 @@ export function makeGearOnboardSchema(isEISR: boolean) {
       const gearOnboard = options.parent as { gearCode?: string } | undefined
       const gear = mainStore.getState().gear.gears.find(({ code }) => code === gearOnboard?.gearCode)
 
-      return makeControlSchema(gear?.controlType ?? GearControlType.GENERIC, gear?.code ?? '')
+      return makeControlSchema(gear?.controlType ?? GearControlType.EMPTY, gear?.code ?? '')
     })
   })
 }

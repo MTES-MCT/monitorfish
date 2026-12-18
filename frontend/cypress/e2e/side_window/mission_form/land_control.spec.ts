@@ -238,7 +238,7 @@ context('Side Window > Mission Form > Land Control', () => {
             },
             {
               comments: null,
-              control: { type: 'GENERIC' },
+              control: { type: 'EMPTY' },
               gearCode: 'MIS',
               gearMarkingIsCompliant: 'NO',
               gearName: 'Engin divers',

@@ -402,7 +402,7 @@ context('Side Window > Mission Form > Sea Control', () => {
             },
             {
               comments: 'Autres mesures.',
-              control: { type: 'GENERIC' },
+              control: { type: 'EMPTY' },
               gearCode: 'MIS',
               gearMarkingIsCompliant: 'YES',
               gearName: 'Engin divers',

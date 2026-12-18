@@ -53,4 +53,4 @@ data class DredgeData(
     val declaredDredgesCount: Int? = null,
 ) : GearControlData()
 
-data object GenericData : GearControlData()
+data object EmptyData : GearControlData()

@@ -2,10 +2,10 @@ package fr.gouv.cnsp.monitorfish.infrastructure.api.outputs
 
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DiscardedSpeciesControl
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DredgeData
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.EmptyData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.FleetSegment
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControlData
-import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GenericData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.LineData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.NetData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.OttData
@@ -18,8 +18,8 @@ import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.MissionActionFleetSe
 import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.SpeciesOnboardControlDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.utils.toContract
 import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.DredgeData as ContractDredgeData
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.EmptyData as ContractEmptyData
 import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.GearControlData as ContractGearControlData
-import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.GenericData as ContractGenericData
 import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.LineData as ContractLineData
 import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.NetData as ContractNetData
 import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.OttData as ContractOttData
@@ -34,7 +34,7 @@ fun GearControl.toGearControlDataOutput() =
         gearMarkingIsCompliant = gearMarkingIsCompliant?.toContract(),
         comments = comments,
         gearInWater = gearInWater,
-        control = control?.toContractData(),
+        control = control.toContractData(),
     )
 
 private fun GearControlData.toContractData(): ContractGearControlData =
@@ -80,7 +80,7 @@ private fun GearControlData.toContractData(): ContractGearControlData =
                 declaredDredgesCount = declaredDredgesCount,
             )
 
-        is GenericData -> ContractGenericData
+        is EmptyData -> ContractEmptyData
     }
 
 private fun TrawlData.toContractData(): ContractTrawlData =

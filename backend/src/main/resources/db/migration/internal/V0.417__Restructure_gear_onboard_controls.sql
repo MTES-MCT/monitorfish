@@ -28,7 +28,7 @@ SET control_type =
         WHEN fishing_gear_category IN ('Pièges et casiers') THEN 'TRAP'
         WHEN fishing_gear_category IN ('Dragues') THEN 'DREDGE'
         WHEN fishing_gear_category IN ('Chaluts', 'Sennes traînantes') THEN 'TRAWL'
-        ELSE 'GENERIC'
+        ELSE 'EMPTY'
     END
 WHERE fishing_gear_code IS NOT NULL;
 
@@ -76,7 +76,7 @@ SET gear_onboard =
                         SELECT
                             g.ord,
                             g.gear,
-                            COALESCE(fgc.control_type, 'GENERIC') AS control_type
+                            COALESCE(fgc.control_type, 'EMPTY') AS control_type
                         FROM jsonb_array_elements(ma.gear_onboard) WITH ORDINALITY AS g(gear, ord)
                         LEFT JOIN fishing_gear_codes fgc ON fgc.fishing_gear_code = g.gear->>'gearCode'
                     ) with_type

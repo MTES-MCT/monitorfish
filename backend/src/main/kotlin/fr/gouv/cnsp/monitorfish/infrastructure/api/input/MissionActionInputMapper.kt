@@ -33,6 +33,6 @@ class MissionActionInputMapper(
                 )
             }
 
-        return input.toGearControl(gear.controlType ?: GearControlType.GENERIC, mapper)
+        return input.toGearControl(gear.controlType ?: GearControlType.EMPTY, mapper)
     }
 }

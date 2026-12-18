@@ -443,7 +443,7 @@ expected_loaded_mission_actions_df = (
                             "gearCode": "NO",
                             "gearWasControlled": False,
                             "control": {
-                                "type": "GENERIC",
+                                "type": "EMPTY",
                             },
                         }
                     ],

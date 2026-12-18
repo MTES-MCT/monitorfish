@@ -15,7 +15,7 @@ data class GearControlDataOutput(
         include = JsonTypeInfo.As.PROPERTY,
         property = "type",
     )
-    val control: GearControlData? = null,
+    val control: GearControlData,
 )
 
 data class SpeciesOnboardControlDataOutput(

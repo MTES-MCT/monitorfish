@@ -17,7 +17,7 @@ import com.fasterxml.jackson.annotation.JsonSubTypes
         JsonSubTypes.Type(value = LineData::class, name = "LINE"),
         JsonSubTypes.Type(value = TrapData::class, name = "TRAP"),
         JsonSubTypes.Type(value = DredgeData::class, name = "DREDGE"),
-        JsonSubTypes.Type(value = GenericData::class, name = "GENERIC"),
+        JsonSubTypes.Type(value = EmptyData::class, name = "EMPTY"),
     ],
 )
 sealed class GearControlData
@@ -65,4 +65,4 @@ data class DredgeData(
     val declaredDredgesCount: Int? = null,
 ) : GearControlData()
 
-data object GenericData : GearControlData()
+data object EmptyData : GearControlData()

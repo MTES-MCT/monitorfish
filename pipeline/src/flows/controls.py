@@ -150,7 +150,7 @@ def _build_gear_control(
     Builds a gear control dictionary in the `gear_onboard` JSONB discriminated union
     shape, mirroring the format migrated by the backend.
     """
-    control_type = gear_control_types.get(gear_code, "GENERIC")
+    control_type = gear_control_types.get(gear_code, "EMPTY")
 
     mesh_control = {}
     if pd.notna(declared_mesh):

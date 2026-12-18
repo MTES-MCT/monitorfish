@@ -46,7 +46,7 @@ def get_gear_control_type_mapping(
         row["fishing_gear_code"]: (
             code_mapping.get(row["fishing_gear_code"])
             or category_mapping.get(row["fishing_gear_category"])
-            or "GENERIC"
+            or "EMPTY"
         )
         for _, row in fishing_gear_codes.iterrows()
     }

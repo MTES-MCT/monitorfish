@@ -19,7 +19,7 @@ data class GearDataOutput(
                 category = gear.category,
                 groupId = gear.groupId,
                 isMeshRequiredForSegment = gear.isMeshRequiredForSegment ?: false,
-                controlType = gear.controlType ?: GearControlType.GENERIC,
+                controlType = gear.controlType ?: GearControlType.EMPTY,
             )
     }
 }

@@ -1127,6 +1127,8 @@ context('Side Window > Mission Form > Sea Control', () => {
 
     cy.fill('Engin contrôlé', 'Oui', { index: 0 })
     cy.fill("Marquage de l'engin conforme", 'Non', { index: 0 })
+    cy.fill("Engin à l'eau", true, { index: 0 })
+    cy.get('[name="gearOnboard[0].gearInWater"]').should('be.checked')
     cy.fill('Maillage déclaré', 60, { index: 0 })
     cy.fill('Epaisseur moy. de fil', 1.5)
     cy.fill('Type de fil', 'Simple')
@@ -1185,6 +1187,7 @@ context('Side Window > Mission Form > Sea Control', () => {
                 type: 'TRAWL'
               },
               gearCode: 'OTB',
+              gearInWater: true,
               gearMarkingIsCompliant: 'NO',
               gearWasControlled: true
             }

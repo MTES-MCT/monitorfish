@@ -87,6 +87,8 @@ context('Side Window > Mission Form > Land Control', () => {
     cy.fill('Ajouter un engin', 'MIS')
     cy.fill('Engin contrôlé', 'Oui')
     cy.fill("Marquage de l'engin conforme", 'Oui')
+    cy.fill("Engin à l'eau", true, { index: 0 })
+    cy.get('[name="gearOnboard[0].gearInWater"]').should('be.checked')
     cy.get('[name="gearOnboard[1].gearWasControlled"]').eq(1).click()
     cy.fill("Marquage de l'engin conforme", 'Non', { index: 1 })
 
@@ -232,6 +234,7 @@ context('Side Window > Mission Form > Land Control', () => {
                 type: 'TRAWL'
               },
               gearCode: 'OTB',
+              gearInWater: true,
               gearMarkingIsCompliant: 'YES',
               gearName: 'Chaluts de fond à panneaux',
               gearWasControlled: true

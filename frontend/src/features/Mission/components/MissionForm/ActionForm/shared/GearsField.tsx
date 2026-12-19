@@ -9,8 +9,8 @@ import { useIsEISREnabled } from '@features/Mission/components/MissionForm/hooks
 import { MissionAction } from '@features/Mission/missionAction.types'
 import {
   Accent,
-  Checkbox,
   FieldError,
+  FormikCheckbox,
   FormikMultiRadio,
   FormikTextarea,
   MultiRadio,
@@ -342,7 +342,7 @@ const StyledFieldError = styled(FieldError)`
   margin: 0;
 `
 
-const GearInWaterCheckbox = styled(Checkbox)`
+const GearInWaterCheckbox = styled(FormikCheckbox)`
   margin-left: 16px;
   /*
     The negative margin is needed because the MultiRadio is cut vertically thus the checkbox is not aligned with it.

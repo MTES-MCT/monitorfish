@@ -1,5 +1,6 @@
 package fr.gouv.cnsp.monitorfish.config
 
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.EmptyData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlData
 import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.PatchableMissionActionDataInput
@@ -65,6 +66,30 @@ class MapperConfigurationUTests {
         assertThat(tree.get("type")).isNull()
         assertThat(tree.path("control").path("type").asText()).isEqualTo("TRAWL")
         assertThat(tree.path("control").path("declaredMeshMm").asDouble()).isEqualTo(80.0)
+    }
+
+    @Test
+    fun `objectMapper Should serialize and deserialize an EmptyData gear control`() {
+        // Given
+        val gearControl =
+            GearControl().also {
+                it.gearCode = "MIS"
+                it.control = EmptyData
+            }
+
+        // When
+        val json = mapper.writeValueAsString(gearControl)
+
+        // Then
+        val tree = mapper.readTree(json)
+        assertThat(tree.path("control").path("type").asText()).isEqualTo("EMPTY")
+        assertThat(tree.path("control").size()).isEqualTo(1)
+
+        // When
+        val deserialized = mapper.readValue(json, GearControl::class.java)
+
+        // Then
+        assertThat(deserialized.control).isEqualTo(EmptyData)
     }
 
     @Test

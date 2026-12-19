@@ -3,6 +3,7 @@ package fr.gouv.cnsp.monitorfish.infrastructure.database.repositories
 import com.neovisionaries.i18n.CountryCode
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Completion
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.ControlCheck
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.EmptyData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GoodsDestination
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.InfractionType
@@ -217,6 +218,32 @@ class JpaMissionActionRepositoryITests : AbstractDBTests() {
         val loadedControl = loadedGear.control as TrawlData
         assertThat(loadedControl.declaredAverageWireThicknessMm).isEqualTo(1.5)
         assertThat(loadedControl.declaredWireType).isEqualTo(WireType.SINGLE)
+    }
+
+    @Test
+    @Transactional
+    fun `save Should persist EmptyData gear control and round-trip it correctly`() {
+        // Given
+        val dateTime = ZonedDateTime.now(ZoneId.of("UTC"))
+        val gearControl =
+            GearControl().also {
+                it.gearCode = "MIS"
+                it.gearName = "Engin divers"
+                it.gearWasControlled = false
+                it.gearMarkingIsCompliant = ControlCheck.NO
+                it.control = EmptyData
+            }
+        val newMission = getDummyMissionAction(dateTime).copy(gearOnboard = listOf(gearControl))
+
+        // When
+        val saved = jpaMissionActionsRepository.save(newMission)
+        val loaded = jpaMissionActionsRepository.findById(saved.id!!)
+
+        // Then
+        assertThat(loaded.gearOnboard).hasSize(1)
+        val loadedGear = loaded.gearOnboard.first()
+        assertThat(loadedGear.gearCode).isEqualTo("MIS")
+        assertThat(loadedGear.control).isEqualTo(EmptyData)
     }
 
     @Test

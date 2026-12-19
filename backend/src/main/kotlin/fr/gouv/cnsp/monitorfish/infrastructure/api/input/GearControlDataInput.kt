@@ -1,5 +1,6 @@
 package fr.gouv.cnsp.monitorfish.infrastructure.api.input
 
+import com.fasterxml.jackson.core.JsonProcessingException
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.node.ObjectNode
@@ -43,8 +44,14 @@ data class GearControlDataInput(
                 rawControl?.takeUnless { it.isNull }
                     ?: throw IllegalArgumentException("Missing control data for gear code $gearCode")
 
+            val controlObject =
+                node as? ObjectNode
+                    ?: throw IllegalArgumentException(
+                        "Control data must be an object for gear code $gearCode",
+                    )
+
             val payloadControlType =
-                node
+                controlObject
                     .get("type")
                     ?.takeUnless { it.isNull }
                     ?.asText()
@@ -58,23 +65,24 @@ data class GearControlDataInput(
                 )
             }
 
-            val controlNode =
-                (node as? ObjectNode)
-                    ?.deepCopy()
-                    ?.apply { remove("type") }
-                    ?: throw IllegalArgumentException(
-                        "Control data must be an object for gear code $gearCode",
-                    )
+            val controlNode = controlObject.deepCopy().apply { remove("type") }
 
             gearControl.control =
-                when (controlType) {
-                    GearControlType.TRAWL -> mapper.treeToValue(controlNode, TrawlData::class.java)
-                    GearControlType.OTT -> mapper.treeToValue(controlNode, OttData::class.java)
-                    GearControlType.NET -> mapper.treeToValue(controlNode, NetData::class.java)
-                    GearControlType.LINE -> mapper.treeToValue(controlNode, LineData::class.java)
-                    GearControlType.TRAP -> mapper.treeToValue(controlNode, TrapData::class.java)
-                    GearControlType.DREDGE -> mapper.treeToValue(controlNode, DredgeData::class.java)
-                    GearControlType.EMPTY -> EmptyData
+                try {
+                    when (controlType) {
+                        GearControlType.TRAWL -> mapper.treeToValue(controlNode, TrawlData::class.java)
+                        GearControlType.OTT -> mapper.treeToValue(controlNode, OttData::class.java)
+                        GearControlType.NET -> mapper.treeToValue(controlNode, NetData::class.java)
+                        GearControlType.LINE -> mapper.treeToValue(controlNode, LineData::class.java)
+                        GearControlType.TRAP -> mapper.treeToValue(controlNode, TrapData::class.java)
+                        GearControlType.DREDGE -> mapper.treeToValue(controlNode, DredgeData::class.java)
+                        GearControlType.EMPTY -> EmptyData
+                    }
+                } catch (e: JsonProcessingException) {
+                    throw IllegalArgumentException(
+                        "Invalid control data for gear code $gearCode: ${e.originalMessage}",
+                        e,
+                    )
                 }
         }
 }

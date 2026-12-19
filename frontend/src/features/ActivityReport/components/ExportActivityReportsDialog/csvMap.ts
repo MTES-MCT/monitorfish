@@ -1,4 +1,5 @@
 import { CoordinatesFormat, WSG84_PROJECTION } from '@features/Map/constants'
+import { getGearControlMesh } from '@features/Mission/components/MissionForm/utils'
 import { customDayjs, getCoordinates } from '@mtes-mct/monitor-ui'
 import { toAlpha3 } from 'i18n-iso-countries'
 
@@ -83,8 +84,7 @@ export const JDP_CSV_MAP_BASE: DownloadAsCsvMap<ActivityReportWithId> = {
   },
   meshSize: {
     label: 'MESH_SIZE',
-    transform: activity =>
-      activity.action.gearOnboard[0]?.controlledMesh ?? activity.action.gearOnboard[0]?.declaredMesh ?? ''
+    transform: activity => getGearControlMesh(activity.action.gearOnboard[0]) ?? ''
   },
   faoArea: {
     label: 'FAO_AREA_CODE',
@@ -186,8 +186,7 @@ export const MED_JDP_CSV_MAP: DownloadAsCsvMap<ActivityReportWithId> = {
   },
   meshSize: {
     label: 'MESH_SIZE',
-    transform: activity =>
-      activity.action.gearOnboard[0]?.controlledMesh ?? activity.action.gearOnboard[0]?.declaredMesh ?? ''
+    transform: activity => getGearControlMesh(activity.action.gearOnboard[0]) ?? ''
   },
   fleetSegment: {
     label: 'FLEET_SEGMENT',

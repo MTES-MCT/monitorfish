@@ -16,6 +16,8 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import fr.gouv.cnsp.monitorfish.domain.entities.alerts.type.AlertType
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookFishingCatch
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.ProtectedSpeciesCatch
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControlData
 import fr.gouv.cnsp.monitorfish.infrastructure.database.serialization.IHasImplementation
 import fr.gouv.cnsp.monitorfish.infrastructure.database.serialization.ReportingTypeMapping
 import org.n52.jackson2.datatype.jts.JtsModule
@@ -56,6 +58,12 @@ class MapperConfiguration {
         mapper.registerSubtypes(NamedType(GearLogbook::class.java, "gear"))
 
         registerReportingsSubType(mapper, ReportingTypeMapping::class.java)
+
+        // Gear control polymorphism: the `type` discriminator is serialized inside the `control`
+        // object and is handled entirely by Jackson (it derives from `control`'s runtime type, which is
+        // resolved server-side from the gear code).
+        mapper.addMixIn(GearControlData::class.java, GearControlDataMixin::class.java)
+        mapper.addMixIn(GearControl::class.java, GearControlMixin::class.java)
 
         return mapper
     }

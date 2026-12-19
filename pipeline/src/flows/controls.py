@@ -5,7 +5,7 @@ import pandas as pd
 from prefect import flow, get_run_logger, task
 from sqlalchemy import DDL
 
-from config import POSEIDON_CONTROL_ID_TO_MONITORENV_MISSION_ID_SHIFT
+from config import LIBRARY_LOCATION, POSEIDON_CONTROL_ID_TO_MONITORENV_MISSION_ID_SHIFT
 from src.db_config import create_engine
 from src.entities.missions import (
     InfractionType,
@@ -13,6 +13,7 @@ from src.entities.missions import (
     MissionOrigin,
     MissionType,
 )
+from src.flows.fishing_gear_codes import get_gear_control_type_mapping
 from src.generic_tasks import extract, load
 from src.helpers.controls import make_infractions
 from src.helpers.fao_areas import remove_redundant_fao_area_codes
@@ -92,7 +93,7 @@ def extract_fao_areas() -> gpd.GeoDataFrame:
     Extracts FAO areas as a `GeoDataFrame`.
 
     Returns:
-        gpd.GeoDataFrame : GeoDataFrame of FAO areas.
+        gpd.GeoDataFrame: GeoDataFrame of FAO areas.
     """
     return extract(
         db_name="monitorfish_remote",
@@ -101,6 +102,20 @@ def extract_fao_areas() -> gpd.GeoDataFrame:
         geom_col="geometry",
         crs=4326,
     )
+
+
+@task
+def extract_gear_control_types() -> dict:
+    """
+    Returns a mapping from fishing gear code to control type, built from the fishing
+    gear referential CSVs (the single source of truth).
+    """
+    fishing_gear_codes = pd.read_csv(LIBRARY_LOCATION / "data/fishing_gear_codes.csv")
+    fishing_gear_control_types = pd.read_csv(
+        LIBRARY_LOCATION / "data/fishing_gear_control_types.csv"
+    )
+
+    return get_gear_control_type_mapping(fishing_gear_codes, fishing_gear_control_types)
 
 
 @task
@@ -124,8 +139,43 @@ def transform_catch_controls(catch_controls: pd.DataFrame) -> pd.DataFrame:
     return catch_controls
 
 
+def _build_gear_control(
+    gear_code: str,
+    gear_was_controlled,
+    declared_mesh,
+    controlled_mesh,
+    gear_control_types: dict,
+) -> dict:
+    """
+    Builds a gear control dictionary in the `gear_onboard` JSONB discriminated union
+    shape, mirroring the format migrated by the backend.
+    """
+    control_type = gear_control_types.get(gear_code, "EMPTY")
+
+    mesh_control = {}
+    if pd.notna(declared_mesh):
+        mesh_control["declaredMeshMm"] = float(declared_mesh)
+    if pd.notna(controlled_mesh):
+        mesh_control["controlledMeshMm"] = float(controlled_mesh)
+
+    if control_type == "OTT":
+        control = {"type": "OTT", "port": mesh_control, "starboard": {}}
+    elif control_type in ("TRAWL", "NET"):
+        control = {"type": control_type, **mesh_control}
+    else:
+        control = {"type": control_type}
+
+    return {
+        "gearCode": gear_code,
+        "gearWasControlled": (
+            None if pd.isna(gear_was_controlled) else bool(gear_was_controlled)
+        ),
+        "control": control,
+    }
+
+
 @task
-def transform_controls(controls: pd.DataFrame):
+def transform_controls(controls: pd.DataFrame, gear_control_types: dict):
     controls = controls.copy(deep=True)
     logger = get_run_logger()
 
@@ -157,8 +207,8 @@ def transform_controls(controls: pd.DataFrame):
             "column_names_to_json_keys": {
                 "gear_1_code": "gearCode",
                 "gear_1_was_controlled": "gearWasControlled",
-                "declared_mesh_1": "declaredMesh",
-                "controlled_mesh_1": "controlledMesh",
+                "declared_mesh_1": "declaredMeshMm",
+                "controlled_mesh_1": "controlledMeshMm",
             },
             "result_col": "gear_1",
         },
@@ -166,8 +216,8 @@ def transform_controls(controls: pd.DataFrame):
             "column_names_to_json_keys": {
                 "gear_2_code": "gearCode",
                 "gear_2_was_controlled": "gearWasControlled",
-                "declared_mesh_2": "declaredMesh",
-                "controlled_mesh_2": "controlledMesh",
+                "declared_mesh_2": "declaredMeshMm",
+                "controlled_mesh_2": "controlledMeshMm",
             },
             "result_col": "gear_2",
         },
@@ -175,8 +225,8 @@ def transform_controls(controls: pd.DataFrame):
             "column_names_to_json_keys": {
                 "gear_3_code": "gearCode",
                 "gear_3_was_controlled": "gearWasControlled",
-                "declared_mesh_3": "declaredMesh",
-                "controlled_mesh_3": "controlledMesh",
+                "declared_mesh_3": "declaredMeshMm",
+                "controlled_mesh_3": "controlledMeshMm",
             },
             "result_col": "gear_3",
         },
@@ -185,12 +235,22 @@ def transform_controls(controls: pd.DataFrame):
     for col_map in col_maps:
         gear_data_df = controls[col_map["column_names_to_json_keys"].keys()]
         gear_data_df = gear_data_df.rename(columns=col_map["column_names_to_json_keys"])
-        gear_data_df["hasUncontrolledMesh"] = gear_data_df.controlledMesh.isna()
+        gear_data_df = gear_data_df.dropna(subset=["gearCode"])
 
-        gear_data_series = df_to_dict_series(
-            df=gear_data_df.dropna(subset=["gearCode"]),
-            result_colname=col_map["result_col"],
-        )
+        if len(gear_data_df) > 0:
+            gear_data_series = gear_data_df.apply(
+                lambda row: _build_gear_control(
+                    row["gearCode"],
+                    row["gearWasControlled"],
+                    row["declaredMeshMm"],
+                    row["controlledMeshMm"],
+                    gear_control_types,
+                ),
+                axis=1,
+            )
+        else:
+            gear_data_series = pd.Series(dtype="object")
+        gear_data_series.name = col_map["result_col"]
 
         controls = controls.join(gear_data_series)
         controls = controls.drop(columns=col_map["column_names_to_json_keys"].keys())
@@ -221,10 +281,10 @@ def transform_controls(controls: pd.DataFrame):
     logger.info("Creating infractions")
     if len(controls) > 0:
         controls["infractions"] = controls.apply(
-            lambda row: make_infractions(
-                row["infraction_natinfs"], row["infraction_type"]
-            )
-            or None,
+            lambda row: (
+                make_infractions(row["infraction_natinfs"], row["infraction_type"])
+                or None
+            ),
             axis=1,
         )
     else:
@@ -669,13 +729,14 @@ def controls_flow(
     """
     # Extract
     controls = extract_controls(number_of_months=number_of_months)
+    gear_control_types = extract_gear_control_types()
     fao_areas = extract_fao_areas()
     facade_areas = extract_facade_areas()
     ports = extract_ports()
     catch_controls = extract_catch_controls()
 
     # Transform
-    controls = transform_controls(controls)
+    controls = transform_controls(controls, gear_control_types)
     catch_controls = transform_catch_controls(catch_controls)
     controls_fao_areas = compute_controls_fao_areas(controls, fao_areas, ports)
     controls_facade = compute_controls_facade(controls, facade_areas, ports)

@@ -11,6 +11,7 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearCont
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Infraction
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionAction
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionType
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlData
 import fr.gouv.cnsp.monitorfish.domain.entities.rapportnav.Inquiry
 import fr.gouv.cnsp.monitorfish.domain.entities.rapportnav.InquiryService
 import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendInternalException
@@ -112,9 +113,7 @@ class GetVesselControlsUTests {
             val gearControl = GearControl()
             gearControl.gearWasControlled = true
             gearControl.gearCode = "OTB"
-            gearControl.declaredMesh = 60.0
-            gearControl.controlledMesh = 58.6
-            gearControl.hasUncontrolledMesh = false
+            gearControl.control = TrawlData(declaredMeshMm = 60.0, controlledMeshMm = 58.6)
             val gearControls = listOf(gearControl)
 
             val infraction = Infraction(natinf = 12345)

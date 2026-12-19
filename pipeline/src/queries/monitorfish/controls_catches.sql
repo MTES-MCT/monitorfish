@@ -5,9 +5,9 @@ SELECT
     fao_area,
     gear->>'gearCode' gear,
     COALESCE(
-        (gear->>'controlledMesh')::DOUBLE PRECISION,
-        (gear->>'declaredMesh')::DOUBLE PRECISION
-     ) mesh,
+        (gear_mesh_control.mesh_control->>'controlledMeshMm')::DOUBLE PRECISION,
+        (gear_mesh_control.mesh_control->>'declaredMeshMm')::DOUBLE PRECISION
+    ) mesh,
     spe->>'speciesCode' species,
     species.scip_species_type,
     COALESCE(
@@ -27,6 +27,16 @@ LEFT JOIN LATERAL jsonb_array_elements(
             WHEN gear_onboard IS NULL OR gear_onboard = 'null' THEN '[]'::jsonb
             ELSE gear_onboard
         END) gear ON true
+LEFT JOIN LATERAL (
+    SELECT gear->'control' AS control_node
+) gear_control ON true
+LEFT JOIN LATERAL (
+    SELECT
+        CASE
+            WHEN gear_control.control_node->>'type' = 'OTT' THEN gear_control.control_node->'port'
+            ELSE gear_control.control_node
+        END AS mesh_control
+) gear_mesh_control ON true
 LEFT JOIN species
 ON species.species_code = spe->>'speciesCode'
 LEFT JOIN vessels v

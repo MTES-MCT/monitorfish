@@ -414,118 +414,136 @@ expected_loaded_mission_actions_df = (
                     [
                         {
                             "gearCode": "LHM",
-                            "declaredMesh": None,
-                            "controlledMesh": None,
                             "gearWasControlled": False,
-                            "hasUncontrolledMesh": True,
+                            "control": {
+                                "type": "LINE",
+                            },
                         }
                     ],
                     [
                         {
                             "gearCode": "DRB",
-                            "declaredMesh": 96.0,
-                            "controlledMesh": 96.0,
                             "gearWasControlled": None,
-                            "hasUncontrolledMesh": False,
+                            "control": {
+                                "type": "DREDGE",
+                            },
                         }
                     ],
                     [
                         {
                             "gearCode": "GND",
-                            "declaredMesh": None,
-                            "controlledMesh": None,
                             "gearWasControlled": False,
-                            "hasUncontrolledMesh": True,
+                            "control": {
+                                "type": "NET",
+                            },
                         }
                     ],
                     [
                         {
                             "gearCode": "NO",
-                            "declaredMesh": None,
-                            "controlledMesh": None,
                             "gearWasControlled": False,
-                            "hasUncontrolledMesh": True,
+                            "control": {
+                                "type": "EMPTY",
+                            },
                         }
                     ],
                     [
                         {
                             "gearCode": "GTR",
-                            "declaredMesh": 100.0,
-                            "controlledMesh": 105.0,
                             "gearWasControlled": True,
-                            "hasUncontrolledMesh": False,
+                            "control": {
+                                "type": "NET",
+                                "declaredMeshMm": 100.0,
+                                "controlledMeshMm": 105.0,
+                            },
                         },
                         {
                             "gearCode": "GNS",
-                            "declaredMesh": 100.0,
-                            "controlledMesh": 104.0,
                             "gearWasControlled": True,
-                            "hasUncontrolledMesh": False,
+                            "control": {
+                                "type": "NET",
+                                "declaredMeshMm": 100.0,
+                                "controlledMeshMm": 104.0,
+                            },
                         },
                         {
                             "gearCode": "GNS",
-                            "declaredMesh": 90.0,
-                            "controlledMesh": 93.0,
                             "gearWasControlled": True,
-                            "hasUncontrolledMesh": False,
+                            "control": {
+                                "type": "NET",
+                                "declaredMeshMm": 90.0,
+                                "controlledMeshMm": 93.0,
+                            },
                         },
                     ],
                     [
                         {
                             "gearCode": "PTM",
-                            "declaredMesh": 40.0,
-                            "controlledMesh": 38.5,
                             "gearWasControlled": True,
-                            "hasUncontrolledMesh": False,
+                            "control": {
+                                "type": "TRAWL",
+                                "declaredMeshMm": 40.0,
+                                "controlledMeshMm": 38.5,
+                            },
                         },
                         {
                             "gearCode": "OTT",
-                            "declaredMesh": None,
-                            "controlledMesh": None,
                             "gearWasControlled": False,
-                            "hasUncontrolledMesh": True,
+                            "control": {
+                                "type": "OTT",
+                                "port": {},
+                                "starboard": {},
+                            },
                         },
                     ],
                     [
                         {
                             "gearCode": "OTT",
-                            "declaredMesh": 80.0,
-                            "controlledMesh": 85.2,
                             "gearWasControlled": True,
-                            "hasUncontrolledMesh": False,
+                            "control": {
+                                "type": "OTT",
+                                "port": {
+                                    "declaredMeshMm": 80.0,
+                                    "controlledMeshMm": 85.2,
+                                },
+                                "starboard": {},
+                            },
                         },
                         {
                             "gearCode": "OTT",
-                            "declaredMesh": 80.0,
-                            "controlledMesh": 85.2,
                             "gearWasControlled": True,
-                            "hasUncontrolledMesh": False,
+                            "control": {
+                                "type": "OTT",
+                                "port": {
+                                    "declaredMeshMm": 80.0,
+                                    "controlledMeshMm": 85.2,
+                                },
+                                "starboard": {},
+                            },
                         },
                     ],
                     [
                         {
                             "gearCode": "GNS",
-                            "declaredMesh": 90.0,
-                            "controlledMesh": None,
                             "gearWasControlled": False,
-                            "hasUncontrolledMesh": True,
+                            "control": {"type": "NET", "declaredMeshMm": 90.0},
                         },
                         {
                             "gearCode": "TBN",
-                            "declaredMesh": None,
-                            "controlledMesh": None,
                             "gearWasControlled": False,
-                            "hasUncontrolledMesh": True,
+                            "control": {
+                                "type": "TRAWL",
+                            },
                         },
                     ],
                     [],
                     [
                         {
                             "gearCode": "OTM",
-                            "declaredMesh": None,
-                            "controlledMesh": None,
                             "gearWasControlled": False,
-                            "hasUncontrolledMesh": True,
+                            "control": {
+                                "type": "TRAWL",
+                            },
                         }
                     ],
                 ],
@@ -1196,4 +1214,4 @@ def test_flow(
 
 def test_transform_empty_controls(empty_controls):
     with disable_run_logger():
-        transform_controls.fn(empty_controls)
+        transform_controls.fn(empty_controls, {})

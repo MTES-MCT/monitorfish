@@ -1,5 +1,8 @@
 package fr.gouv.cnsp.monitorfish.config
 
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.EmptyData
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlData
 import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.PatchableMissionActionDataInput
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -44,5 +47,65 @@ class MapperConfigurationUTests {
         assertThat(input.isLocked).isEqualTo(Optional.of(true))
         assertThat(input.lastLockDatetimeUtc).isEqualTo(Optional.empty<ZonedDateTime>())
         assertThat(input.observationsByUnit).isNull()
+    }
+
+    @Test
+    fun `objectMapper Should serialize the gear type discriminator inside the control object`() {
+        // Given
+        val gearControl =
+            GearControl().also {
+                it.gearCode = "OTB"
+                it.control = TrawlData(declaredMeshMm = 80.0, controlledMeshMm = 82.0)
+            }
+
+        // When
+        val json = mapper.writeValueAsString(gearControl)
+
+        // Then
+        val tree = mapper.readTree(json)
+        assertThat(tree.get("type")).isNull()
+        assertThat(tree.path("control").path("type").asText()).isEqualTo("TRAWL")
+        assertThat(tree.path("control").path("declaredMeshMm").asDouble()).isEqualTo(80.0)
+    }
+
+    @Test
+    fun `objectMapper Should serialize and deserialize an EmptyData gear control`() {
+        // Given
+        val gearControl =
+            GearControl().also {
+                it.gearCode = "MIS"
+                it.control = EmptyData
+            }
+
+        // When
+        val json = mapper.writeValueAsString(gearControl)
+
+        // Then
+        val tree = mapper.readTree(json)
+        assertThat(tree.path("control").path("type").asText()).isEqualTo("EMPTY")
+        assertThat(tree.path("control").size()).isEqualTo(1)
+
+        // When
+        val deserialized = mapper.readValue(json, GearControl::class.java)
+
+        // Then
+        assertThat(deserialized.control).isEqualTo(EmptyData)
+    }
+
+    @Test
+    fun `objectMapper Should deserialize the gear control field from its type discriminator`() {
+        // Given
+        val json =
+            """{"gearCode":"OTB","control":""" +
+                """{"type":"TRAWL","declaredMeshMm":80.0,"controlledMeshMm":82.0}}"""
+
+        // When
+        val gearControl = mapper.readValue(json, GearControl::class.java)
+
+        // Then
+        assertThat(gearControl.control).isInstanceOf(TrawlData::class.java)
+        val trawl = gearControl.control as TrawlData
+        assertThat(trawl.declaredMeshMm).isEqualTo(80.0)
+        assertThat(trawl.controlledMeshMm).isEqualTo(82.0)
     }
 }

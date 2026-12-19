@@ -6,8 +6,8 @@ authors = ["Vincent <vincent.chery@m4x.org>"]
 readme = "README.md"
 
 [tool.poetry.dependencies]
-python = "3.14.7"
-pandas = {extras = ["postgresql"], version = "^2.3.3"}
+python = ">=3.14.7,<3.15"
+pandas = { extras = ["postgresql"], version = "^2.3.3" }
 black = "^26.5.1"
 isort = "^6.0.1"
 coverage = "^7.15.0"
@@ -32,7 +32,7 @@ h3 = "^4.5.0"
 pypdf = "^6.14.2"
 clickhouse-connect = "^0.15.1"
 pyarrow = "^22.0.0"
-prefect = {version = "3.6.9", extras = ["docker"]}
+prefect = { version = "3.6.9", extras = ["docker"] }
 # Prefect is pinned to 3.6.9 (must match the deployed Prefect server) and only
 # constrains fastapi as >=0.111,<1. FastAPI's include_router internals were
 # rewritten around 0.136 (_IncludedRouter / effective_candidates), which
@@ -88,6 +88,4 @@ source = ['.']
 omit = ['src/utils/*', 'tests/*']
 
 [tool.pytest.ini_options]
-env_files = [
-    ".env.test"
-]
+env_files = [".env.test"]

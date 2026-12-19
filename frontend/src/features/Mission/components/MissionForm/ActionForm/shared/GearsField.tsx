@@ -10,9 +10,8 @@ import { MissionAction } from '@features/Mission/missionAction.types'
 import {
   Accent,
   FieldError,
+  FormikCheckbox,
   FormikMultiRadio,
-  FormikNumberInput,
-  FormikSelect,
   FormikTextarea,
   MultiRadio,
   Select,
@@ -20,17 +19,23 @@ import {
   Tag,
   usePrevious
 } from '@mtes-mct/monitor-ui'
+import { GearControlType } from 'domain/types/GearControlType'
 import { useField, useFormikContext } from 'formik'
 import { isEqual } from 'lodash-es'
 import { remove as ramdaRemove, update as ramdaUpdate } from 'ramda'
 import { useEffect, useMemo } from 'react'
 import styled from 'styled-components'
 
+import { DredgesFields } from './GearCategoryFields/DredgesFields'
+import { LinesFields } from './GearCategoryFields/LinesFields'
+import { MeshFields } from './GearCategoryFields/MeshFields'
+import { NetFields } from './GearCategoryFields/NetFields'
+import { TrapsFields } from './GearCategoryFields/TrapsFields'
 import { useGetMissionActionFormikUsecases } from '../../hooks/useGetMissionActionFormikUsecases'
 import { FieldGroup } from '../../shared/FieldGroup'
 import { FieldsetGroup, FieldsetGroupSpinner } from '../../shared/FieldsetGroup'
 import { FieldsetGroupSeparator } from '../../shared/FieldsetGroupSeparator'
-import { hasGearMesh } from '../../utils'
+import { makeEmptyGearControlData } from '../../utils'
 
 import type { MissionActionFormValues } from '../../types'
 import type { Option } from '@mtes-mct/monitor-ui'
@@ -43,12 +48,61 @@ const CONTROL_CHECK_OPTIONS = [
   { label: 'N/A', value: MissionAction.ControlCheck.NOT_APPLICABLE }
 ]
 
-const WIRE_TYPE_OPTIONS = [
-  { label: 'Simple', value: MissionAction.WireType.SINGLE },
-  { label: 'Multiple', value: MissionAction.WireType.MANY }
-]
+function renderGearFields(
+  gear: Gear | undefined,
+  gearOnboard: MissionAction.GearControl,
+  index: number,
+  typedError: PartialDeep<MissionAction.GearControl>[] | undefined,
+  readOnly: boolean
+) {
+  switch (gear?.controlType ?? gearOnboard.control.type) {
+    case GearControlType.NET:
+      return (
+        <NetFields gear={gear} gearOnboard={gearOnboard} index={index} readOnly={readOnly} typedError={typedError} />
+      )
 
-const WIRE_FIELDS_GEAR_CATEGORIES = new Set(['Chaluts', 'Sennes traînantes'])
+    case GearControlType.LINE:
+      return <LinesFields gearOnboard={gearOnboard} index={index} readOnly={readOnly} typedError={typedError} />
+
+    case GearControlType.TRAP:
+      return <TrapsFields gearOnboard={gearOnboard} index={index} readOnly={readOnly} typedError={typedError} />
+
+    case GearControlType.DREDGE:
+      return <DredgesFields gearOnboard={gearOnboard} index={index} readOnly={readOnly} typedError={typedError} />
+
+    case GearControlType.OTT:
+      return (
+        <>
+          <MeshFields
+            basePath="control.port"
+            gear={gear}
+            gearOnboard={gearOnboard}
+            index={index}
+            label="Chalut bâbord"
+            readOnly={readOnly}
+            typedError={typedError}
+          />
+          <MeshFields
+            basePath="control.starboard"
+            gear={gear}
+            gearOnboard={gearOnboard}
+            index={index}
+            label="Chalut tribord"
+            readOnly={readOnly}
+            typedError={typedError}
+          />
+        </>
+      )
+
+    case GearControlType.TRAWL:
+      return (
+        <MeshFields gear={gear} gearOnboard={gearOnboard} index={index} readOnly={readOnly} typedError={typedError} />
+      )
+
+    default:
+      return null
+  }
+}
 
 export function GearsField() {
   const isLocked = useIsActionLocked()
@@ -101,23 +155,19 @@ export function GearsField() {
       return
     }
 
-    const nextGears: MissionAction.GearControl[] = [
-      ...(input.value ?? []),
-      {
-        averageWireThickness: undefined,
-        comments: undefined,
-        controlledMesh: undefined,
-        declaredMesh: undefined,
-        gearCode: newGear.code,
-        gearMarkingIsCompliant: GEAR_MARKING_NOT_APPLICABLE_CATEGORIES.includes(newGear.category)
-          ? MissionAction.ControlCheck.NOT_APPLICABLE
-          : undefined,
-        gearName: newGear.name,
-        gearWasControlled: undefined,
-        hasUncontrolledMesh: false,
-        wireType: undefined
-      }
-    ]
+    const nextGear = {
+      comments: undefined,
+      control: makeEmptyGearControlData(newGear.controlType),
+      gearCode: newGear.code,
+      gearInWater: undefined,
+      gearMarkingIsCompliant: GEAR_MARKING_NOT_APPLICABLE_CATEGORIES.includes(newGear.category)
+        ? MissionAction.ControlCheck.NOT_APPLICABLE
+        : undefined,
+      gearName: newGear.name,
+      gearWasControlled: undefined
+    } as MissionAction.GearControl
+
+    const nextGears: MissionAction.GearControl[] = [...(input.value ?? []), nextGear]
 
     updateSegments({
       ...values,
@@ -173,8 +223,6 @@ export function GearsField() {
           {input.value.map((gearOnboard, index) => {
             const gear = gearsAsOptions.find(o => o.value.code === gearOnboard.gearCode)?.value
             const gearCategory = gear?.category ?? ''
-            const hasMeshFields = hasGearMesh(gearOnboard.gearCode, gearCategory)
-            const hasWireFields = isEISREnabled && WIRE_FIELDS_GEAR_CATEGORIES.has(gearCategory)
 
             return (
               <Row
@@ -192,18 +240,25 @@ export function GearsField() {
                     >{`${gearOnboard.gearCode} - ${gearOnboard.gearName}`}</SingleTag>
                   )}
 
-                  <MultiRadio
-                    error={typedError?.[index]?.gearWasControlled as unknown as string | undefined}
-                    isErrorMessageHidden
-                    isInline
-                    isRequired
-                    label="Engin contrôlé"
-                    name={`gearOnboard[${index}].gearWasControlled`}
-                    onChange={updateGearWasControlled(index)}
-                    options={BOOLEAN_AS_OPTIONS}
-                    readOnly={isLocked}
-                    value={gearOnboard.gearWasControlled}
-                  />
+                  <FieldGroup isInline>
+                    <MultiRadio
+                      error={typedError?.[index]?.gearWasControlled as unknown as string | undefined}
+                      isErrorMessageHidden
+                      isInline
+                      isRequired
+                      label="Engin contrôlé"
+                      name={`gearOnboard[${index}].gearWasControlled`}
+                      onChange={updateGearWasControlled(index)}
+                      options={BOOLEAN_AS_OPTIONS}
+                      readOnly={isLocked}
+                      value={gearOnboard.gearWasControlled}
+                    />
+                    <GearInWaterCheckbox
+                      label="Engin à l'eau"
+                      name={`gearOnboard[${index}].gearInWater`}
+                      readOnly={isLocked}
+                    />
+                  </FieldGroup>
 
                   {isEISREnabled && !GEAR_MARKING_NOT_APPLICABLE_CATEGORIES.includes(gearCategory) && (
                     <FormikMultiRadio
@@ -217,56 +272,7 @@ export function GearsField() {
                     />
                   )}
 
-                  {(hasMeshFields || hasWireFields) && (
-                    <StyledFieldGroup isInline>
-                      {hasMeshFields && (
-                        <>
-                          <FormikNumberInput
-                            isErrorMessageHidden
-                            isRequired={!!gear?.isMeshRequiredForSegment}
-                            label="Maillage déclaré"
-                            name={`gearOnboard[${index}].declaredMesh`}
-                            readOnly={isLocked}
-                          />
-                          <FormikNumberInput
-                            disabled={!gearOnboard.gearWasControlled || gearOnboard.hasUncontrolledMesh}
-                            isErrorMessageHidden
-                            isUndefinedWhenDisabled
-                            label="Maillage mesuré"
-                            name={`gearOnboard[${index}].controlledMesh`}
-                            readOnly={isLocked}
-                          />
-                        </>
-                      )}
-                      {hasWireFields && (
-                        <>
-                          <FormikNumberInput
-                            disabled={gearOnboard.gearWasControlled === false}
-                            isErrorMessageHidden
-                            isUndefinedWhenDisabled
-                            label="Epaisseur moy. de fil"
-                            name={`gearOnboard[${index}].averageWireThickness`}
-                            readOnly={isLocked}
-                          />
-                          <FormikSelect
-                            disabled={gearOnboard.gearWasControlled === false}
-                            isErrorMessageHidden
-                            isUndefinedWhenDisabled
-                            label="Type de fil"
-                            name={`gearOnboard[${index}].wireType`}
-                            options={WIRE_TYPE_OPTIONS}
-                            readOnly={isLocked}
-                          />
-                        </>
-                      )}
-                    </StyledFieldGroup>
-                  )}
-                  {hasMeshFields && typedError && typedError[index]?.declaredMesh && (
-                    <FieldError>{typedError[index]?.declaredMesh}</FieldError>
-                  )}
-                  {hasMeshFields && typedError && typedError[index]?.controlledMesh && (
-                    <FieldError>{typedError[index]?.controlledMesh}</FieldError>
-                  )}
+                  {renderGearFields(gear, gearOnboard, index, typedError, isLocked)}
 
                   <FormikTextarea
                     label={`${gearOnboard.gearCode} : autres mesures et dispositifs`}
@@ -328,28 +334,19 @@ const RowInnerWrapper = styled.div`
   }
 `
 
-const StyledFieldGroup = styled(FieldGroup)`
-  justify-content: flex-start;
-  margin-top: 8px !important;
-
-  > .Field-NumberInput {
-    margin-right: 16px;
-
-    > input {
-      width: 150px;
-    }
-  }
-
-  > div:last-child {
-    margin-bottom: 0;
-    width: 150px;
-  }
-`
-
 const StyledFieldError = styled(FieldError)`
   /*
     For some unknown reason, there is a shadow "spacing" between the <Select /> and this <p />.
     The expected margin-top is 4px.
   */
   margin: 0;
+`
+
+const GearInWaterCheckbox = styled(FormikCheckbox)`
+  margin-left: 16px;
+  /*
+    The negative margin is needed because the MultiRadio is cut vertically thus the checkbox is not aligned with it.
+    Furthermore, the radio options text is not vertically aligned with the options pickers. Need to investigate monitor-ui.
+  */
+  margin-bottom: -4px !important;
 `

@@ -1,13 +1,9 @@
 import { FormError, FormErrorCode } from '@libs/FormError'
 import { validateRequiredFormValues } from '@utils/validateRequiredFormValues'
+import { GearControlType } from 'domain/types/GearControlType'
 import { difference, omit } from 'lodash-es'
 
-import {
-  GEAR_CATEGORIES_WITHOUT_LAST_HAUL,
-  GEAR_CATEGORIES_WITHOUT_MESH,
-  GEAR_CODES_WITH_MESH,
-  MISSION_ACTION_FORM_VALUES_SKELETON
-} from './constants'
+import { GEAR_CATEGORIES_WITHOUT_LAST_HAUL, MISSION_ACTION_FORM_VALUES_SKELETON } from './constants'
 import { Mission } from '../../mission.types'
 import { MissionAction } from '../../missionAction.types'
 
@@ -15,6 +11,7 @@ import type { MissionActionFormValues, MissionMainFormValues } from './types'
 import type { LegacyControlUnit } from '@features/ControlUnit/legacyControlUnit'
 import type { Undefine } from '@mtes-mct/monitor-ui'
 import type { Gear } from 'domain/types/Gear'
+import type { PartialDeep } from 'type-fest'
 
 import MissionActionType = MissionAction.MissionActionType
 
@@ -164,11 +161,137 @@ export function getValidMissionDataControlUnit(
   return validMissionDataControlUnit
 }
 
+const emptyTrawlData = () => ({
+  controlledMeshMm: undefined,
+  controlledMeshSMPMm: undefined,
+  declaredAverageWireThicknessMm: undefined,
+  declaredMeshMm: undefined,
+  declaredMeshSMPMm: undefined,
+  declaredWireType: undefined
+})
+
 /**
- * Whether the "Maillage déclaré" and "Maillage mesuré" fields apply to this gear.
+ * Builds the empty (all-`undefined`) `control` object for a given gear control type, optionally
+ * pre-filling the declared mesh (used when hydrating gears from the vessel's logbook data).
  */
-export function hasGearMesh(gearCode: string, gearCategory: string | undefined): boolean {
-  return !GEAR_CATEGORIES_WITHOUT_MESH.includes(gearCategory ?? '') || GEAR_CODES_WITH_MESH.includes(gearCode)
+export function makeEmptyGearControlData(
+  controlType: GearControlType,
+  declaredMeshMm: number | undefined = undefined
+): MissionAction.GearControl['control'] {
+  switch (controlType) {
+    case GearControlType.TRAWL:
+      return { ...emptyTrawlData(), declaredMeshMm, type: GearControlType.TRAWL }
+
+    case GearControlType.OTT:
+      return {
+        port: { ...emptyTrawlData(), declaredMeshMm },
+        starboard: emptyTrawlData(),
+        type: GearControlType.OTT
+      }
+
+    case GearControlType.NET:
+      return {
+        controlledDropHeightM: undefined,
+        controlledLengthM: undefined,
+        controlledMeshMm: undefined,
+        declaredDropHeightM: undefined,
+        declaredLengthM: undefined,
+        declaredMeshMm,
+        type: GearControlType.NET
+      }
+
+    case GearControlType.LINE:
+      return {
+        controlledLengthM: undefined,
+        declaredHooksCount: undefined,
+        declaredLengthM: undefined,
+        type: GearControlType.LINE
+      }
+
+    case GearControlType.TRAP:
+      return {
+        controlledTrapsCount: undefined,
+        declaredTrapsCount: undefined,
+        type: GearControlType.TRAP
+      }
+
+    case GearControlType.DREDGE:
+      return {
+        controlledRingsDiameterMm: undefined,
+        controlledTeethSpacingCm: undefined,
+        declaredDredgesCount: undefined,
+        declaredGaffsCount: undefined,
+        declaredRingsDiameterMm: undefined,
+        declaredTeethSpacingCm: undefined,
+        type: GearControlType.DREDGE
+      }
+
+    default:
+      return { type: GearControlType.EMPTY }
+  }
+}
+
+/**
+ * Reads a string validation error located at a dot-separated `path` inside a gear's error object.
+ *
+ * `typedError` is the Formik array of per-gear error objects (mirroring the form value shape), so the
+ * path is relative to a single gear (e.g. `control.declaredMeshMm` or `control.port.declaredMeshMm`).
+ */
+export function getGearControlError(
+  typedError: PartialDeep<MissionAction.GearControl>[] | undefined,
+  index: number,
+  path: string
+): string | undefined {
+  const gearError = (typedError?.[index] ?? {}) as Record<string, unknown>
+  const value = path
+    .split('.')
+    .reduce<unknown>(
+      (acc, key) => (acc != null && typeof acc === 'object' ? (acc as Record<string, unknown>)[key] : undefined),
+      gearError
+    )
+
+  return typeof value === 'string' ? value : undefined
+}
+
+/**
+ * Returns the declared and controlled mesh of a gear control, reading the relevant `control` variant
+ * (for OTT the port side, matching the pre-union "primary" mesh fields).
+ */
+export function getGearControlMeshMeasurements(gearControl: MissionAction.GearControl | undefined): {
+  controlledMesh: number | undefined
+  declaredMesh: number | undefined
+} {
+  if (!gearControl) {
+    return { controlledMesh: undefined, declaredMesh: undefined }
+  }
+
+  switch (gearControl.control.type) {
+    case GearControlType.TRAWL:
+    case GearControlType.NET:
+      return {
+        controlledMesh: gearControl.control.controlledMeshMm,
+        declaredMesh: gearControl.control.declaredMeshMm
+      }
+
+    case GearControlType.OTT:
+      return {
+        controlledMesh: gearControl.control.port.controlledMeshMm,
+        declaredMesh: gearControl.control.port.declaredMeshMm
+      }
+
+    default:
+      return { controlledMesh: undefined, declaredMesh: undefined }
+  }
+}
+
+/**
+ * Returns the effective mesh of a gear control (controlled, falling back to declared), mirroring the
+ * backend `GearControl.mesh()` helper used for fleet segment calculation.
+ */
+export function getGearControlMesh(gearControl: MissionAction.GearControl | undefined): number | undefined {
+  const { controlledMesh, declaredMesh } = getGearControlMeshMeasurements(gearControl)
+
+  return controlledMesh ?? declaredMesh
 }
 
 /**

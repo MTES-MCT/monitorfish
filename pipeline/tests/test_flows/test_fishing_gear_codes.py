@@ -20,6 +20,23 @@ def test_fishing_gear_codes_flow(reset_test_data):
     expected_fishing_gear_codes = pd.read_csv(
         LIBRARY_LOCATION / "data/fishing_gear_codes.csv"
     )
+    fishing_gear_control_types = pd.read_csv(
+        LIBRARY_LOCATION / "data/fishing_gear_control_types.csv"
+    )
+    code_mapping = fishing_gear_control_types[
+        fishing_gear_control_types["scope"] == "code"
+    ].set_index("value")["control_type"]
+    category_mapping = fishing_gear_control_types[
+        fishing_gear_control_types["scope"] == "category"
+    ].set_index("value")["control_type"]
+    expected_fishing_gear_codes["control_type"] = expected_fishing_gear_codes.apply(
+        lambda row: (
+            code_mapping.get(row["fishing_gear_code"])
+            or category_mapping.get(row["fishing_gear_category"])
+            or "EMPTY"
+        ),
+        axis=1,
+    )
     expected_fishing_gear_codes_groups = pd.read_csv(
         LIBRARY_LOCATION / "data/fishing_gear_codes_groups.csv"
     )

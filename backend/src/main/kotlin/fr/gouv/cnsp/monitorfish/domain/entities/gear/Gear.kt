@@ -6,4 +6,5 @@ data class Gear(
     val category: String? = null,
     val groupId: Int? = null,
     val isMeshRequiredForSegment: Boolean? = null,
+    val controlType: GearControlType? = null,
 )

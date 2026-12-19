@@ -1,4 +1,5 @@
 import { MissionAction } from '@features/Mission/missionAction.types'
+import { GearControlType } from 'domain/types/GearControlType'
 
 import MissionActionType = MissionAction.MissionActionType
 import CompletionStatus = MissionAction.CompletionStatus
@@ -25,16 +26,21 @@ export const dummyAction = {
   gangwayPresentAndCompliant: undefined,
   gearOnboard: [
     {
-      averageWireThickness: undefined,
       comments: undefined,
-      controlledMesh: undefined,
-      declaredMesh: 70.0,
+      control: {
+        controlledMeshMm: undefined,
+        controlledMeshSMPMm: undefined,
+        declaredAverageWireThicknessMm: undefined,
+        declaredMeshMm: 70.0,
+        declaredMeshSMPMm: undefined,
+        declaredWireType: undefined,
+        type: GearControlType.TRAWL as const
+      },
       gearCode: 'OTB',
+      gearInWater: undefined,
       gearMarkingIsCompliant: undefined,
       gearName: 'Chaluts de fond à panneaux',
-      gearWasControlled: undefined,
-      hasUncontrolledMesh: false,
-      wireType: undefined
+      gearWasControlled: undefined
     }
   ],
   goodsDestination: undefined,

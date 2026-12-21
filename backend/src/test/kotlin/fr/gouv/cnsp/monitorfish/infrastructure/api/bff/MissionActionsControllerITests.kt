@@ -18,6 +18,7 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Discarde
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.FleetSegment
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.InfractionType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionAction
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionLock
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionReporting
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionReportingThreat
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionType
@@ -36,6 +37,7 @@ import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.AddMiss
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.DeleteMissionAction
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.GetActivityReports
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.GetMissionActions
+import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.GetMissionActionsLocks
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.GetVesselControls
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.IsPointInInnArea
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.UpdateMissionAction
@@ -102,6 +104,9 @@ class MissionActionsControllerITests {
 
     @MockitoBean
     private lateinit var isPointInInnArea: IsPointInInnArea
+
+    @MockitoBean
+    private lateinit var getMissionActionsLocks: GetMissionActionsLocks
 
     @Autowired
     private lateinit var objectMapper: ObjectMapper
@@ -750,6 +755,33 @@ class MissionActionsControllerITests {
             // Then
             .andExpect(status().isBadRequest)
             .andExpect(jsonPath("$.code", equalTo("MISSION_ACTION_LOCKED")))
+    }
+
+    @Test
+    fun `Should get the lock state of the actions of a mission`() {
+        // Given
+        given(getMissionActionsLocks.execute(35)).willReturn(
+            listOf(
+                MissionActionLock(
+                    id = 1,
+                    isLocked = true,
+                    lastLockDatetimeUtc = ZonedDateTime.parse("2023-01-02T10:00:00Z"),
+                ),
+                MissionActionLock(id = 2, isLocked = false, lastLockDatetimeUtc = null),
+            ),
+        )
+
+        // When
+        api
+            .perform(get("/bff/v1/mission_actions/locks?missionId=35"))
+            // Then
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.length()", equalTo(2)))
+            .andExpect(jsonPath("$[0].id", equalTo(1)))
+            .andExpect(jsonPath("$[0].isLocked", equalTo(true)))
+            .andExpect(jsonPath("$[0].lastLockDatetimeUtc", equalTo("2023-01-02T10:00:00Z")))
+            .andExpect(jsonPath("$[1].isLocked", equalTo(false)))
+            .andExpect(jsonPath("$[1].lastLockDatetimeUtc").doesNotExist())
     }
 
     @Test

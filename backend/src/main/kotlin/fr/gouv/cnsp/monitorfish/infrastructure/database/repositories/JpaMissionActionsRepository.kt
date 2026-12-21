@@ -2,6 +2,7 @@ package fr.gouv.cnsp.monitorfish.infrastructure.database.repositories
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionAction
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionLock
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionType
 import fr.gouv.cnsp.monitorfish.domain.repositories.MissionActionsRepository
 import fr.gouv.cnsp.monitorfish.infrastructure.database.entities.MissionActionEntity
@@ -30,6 +31,9 @@ class JpaMissionActionsRepository(
                 mapper,
             )
         }
+
+    override fun findLocksByMissionId(missionId: Int): List<MissionActionLock> =
+        dbMissionActionsRepository.findLocksByMissionId(missionId).map { it.toMissionActionLock() }
 
     override fun findMissionActionsIn(missionIds: List<Int>): List<MissionAction> =
         dbMissionActionsRepository.findAllByMissionIdInAndIsDeletedIsFalse(missionIds).map { action ->

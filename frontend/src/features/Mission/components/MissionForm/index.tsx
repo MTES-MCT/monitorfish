@@ -82,6 +82,7 @@ export function MissionForm() {
     addAction,
     duplicateAction,
     editedActionIndex,
+    editedActionLockChangeCount,
     isAutoSaveEnabled,
     mainFormInitialValues,
     mainFormValues,
@@ -112,6 +113,7 @@ export function MissionForm() {
     formikEditedActionFormValuesRef.current,
     actionsFormValues,
     editedActionIndex,
+    editedActionLockChangeCount,
     nextActionFormValues => {
       formikEditedActionFormValuesRef.current = nextActionFormValues
       setActionFormKey(key => key + 1)

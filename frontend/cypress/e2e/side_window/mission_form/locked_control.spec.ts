@@ -94,4 +94,52 @@ context('Side Window > Mission Form > Locked Control', () => {
     cy.getDataCy('mission-deletion-blocked-dialog').should('not.exist')
     cy.get('@deleteMission').should('not.have.been.called')
   })
+
+  it('Should unlock the edited control When the unit unlocks it while the form is open', () => {
+    editSideWindowMissionListMissionWithId(35, SeafrontGroup.MEMN)
+
+    cy.getDataCy('action-list-item').contains('Contrôle en mer').click()
+    cy.getDataCy('action-locked-text').should('be.visible')
+    cy.get('textarea[name="otherComments"]').should('have.attr', 'readonly')
+
+    cy.intercept('GET', '/bff/v1/mission_actions/locks?missionId=35', request => {
+      request.continue(response => {
+        response.body = response.body.map(lock => ({ ...lock, isLocked: false }))
+      })
+    }).as('getMissionActionsLocks')
+    cy.wait('@getMissionActionsLocks', { timeout: 40000 })
+
+    cy.getDataCy('action-locked').should('not.exist')
+    cy.getDataCy('action-locked-text').should('not.exist')
+    cy.get('[title="Supprimer l’action"]').should('have.length', 3).and('be.enabled')
+    cy.get('textarea[name="otherComments"]').should('not.have.attr', 'readonly')
+  })
+
+  it('Should lock the edited control When the unit locks it while the form is open', () => {
+    cy.intercept('PUT', '/bff/v1/mission_actions/*', cy.spy().as('updateMissionAction'))
+
+    editSideWindowMissionListMissionWithId(4, SeafrontGroup.MEMN)
+
+    cy.getDataCy('action-list-item').contains('Contrôle en mer').click()
+    cy.getDataCy('action-locked-text').should('not.exist')
+
+    cy.intercept('GET', '/bff/v1/mission_actions/locks?missionId=4', request => {
+      request.continue(response => {
+        response.body = response.body.map(lock => ({
+          ...lock,
+          isLocked: true,
+          lastLockDatetimeUtc: '2023-01-02T10:00:00Z'
+        }))
+      })
+    }).as('getMissionActionsLocks')
+    cy.wait('@getMissionActionsLocks', { timeout: 40000 })
+
+    cy.getDataCy('action-locked').should('exist')
+    cy.getDataCy('action-locked-text').should(
+      'contain.text',
+      'L’unité a clôturé le contrôle le 02/01/2023, il n’est plus éditable'
+    )
+    cy.get('textarea[name="otherComments"]').should('have.attr', 'readonly')
+    cy.get('@updateMissionAction').should('not.have.been.called')
+  })
 })

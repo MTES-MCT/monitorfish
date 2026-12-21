@@ -211,7 +211,7 @@ function makeOttControlSchema(gearCode: string) {
       declaredAverageWireThicknessMillimeters: positiveNumber('Épaisseur moyenne de fil')
     }),
     starboard: object({
-      declaredMeshMillimeters: positiveNumber('Maillage déclaré tribord'),
+      declaredMeshMillimeters: makeDeclaredMeshSchema('Maillage déclaré tribord', gearCode),
       controlledMeshMillimeters: positiveNumber('Maillage mesuré tribord'),
       declaredMeshSquareMeshPanelMillimeters: positiveNumber('Maillage déclaré PMC tribord'),
       controlledMeshSquareMeshPanelMillimeters: positiveNumber('Maillage mesuré PMC tribord'),

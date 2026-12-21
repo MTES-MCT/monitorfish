@@ -150,10 +150,24 @@ describe('ActionForm/schemas', () => {
       ).toThrow('Au moins un maillage déclaré ou contrôlé est requis pour cet engin.')
     })
 
-    it('should pass validation When only the controlled mesh is filled for a gear requiring a mesh for its segment', () => {
+    it('should fail validation When only one side mesh is filled for an OTT gear requiring a mesh for its segment', () => {
       expect(
         makeGearOnboardSchema(false).isValidSync({
           control: { port: { controlledMeshMillimeters: 80 }, starboard: {}, type: GearControlType.OTT },
+          gearCode: 'OTT',
+          gearWasControlled: true
+        })
+      ).toBe(false)
+    })
+
+    it('should pass validation When a mesh is filled for both sides of an OTT gear requiring a mesh for its segment', () => {
+      expect(
+        makeGearOnboardSchema(false).isValidSync({
+          control: {
+            port: { controlledMeshMillimeters: 80 },
+            starboard: { declaredMeshMillimeters: 70 },
+            type: GearControlType.OTT
+          },
           gearCode: 'OTT',
           gearWasControlled: true
         })

@@ -73,11 +73,12 @@ export function PositionReplayBanner() {
       <Wrapper $top={topOffset} data-cy="position-replay-banner" onKeyDown={stepWithKeyboard} tabIndex={-1}>
         <Texts>
           <Title>
-            Vous êtes en mode rejeu des positions de navires. Les heures sont en UTC.
+            Vous êtes en mode rejeu des positions de navires.
             <Icon.Info
               size={17}
               title="Les extractions de données aux fins judiciaires doivent faire l’objet d’une demande auprès du CNSP."
             />
+            Les heures sont en UTC.
           </Title>
           {IS_AIS_VESSELS_FEATURE_ENABLED && (
             <Note>NB : il n’y a pas de positions AIS de plus d’un mois dans MonitorFish.</Note>

@@ -3,6 +3,7 @@ import { BannerStack } from '@features/MainWindow/components/BannerStack'
 import { useMainWindowDataLoading } from '@features/MainWindow/hooks/useMainWindowDataLoading'
 import { MainMap } from '@features/Map/components/MainMap'
 import { PositionReplayBanner } from '@features/PositionReplay/components/PositionReplayBanner'
+import { PositionReplayOnboarding } from '@features/PositionReplay/components/PositionReplayOnboarding'
 import { useReplayedDateTimeInUrl } from '@features/PositionReplay/hooks/useReplayedDateTimeInUrl'
 import { IUUReportingMapForm } from '@features/Reporting/components/IUUReportingMapForm'
 import { SideWindowStatus } from '@features/SideWindow/constants'
@@ -79,6 +80,7 @@ export function MainWindow() {
 
         <VesselFiltersHeadband />
         <PositionReplayBanner />
+        <PositionReplayOnboarding />
 
         <LegacyRsuiteComponentsWrapper>
           <MapButtons />

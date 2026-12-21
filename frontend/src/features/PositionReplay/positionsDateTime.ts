@@ -24,6 +24,10 @@ export function formatSignalDateTime(dateTime: string | number, positionsDateTim
     return formatAgeAtPositionsDate(dateTime, positionsDateTime)
   }
 
+  return formatUtcDateTime(dateTime)
+}
+
+export function formatUtcDateTime(dateTime: string | number): string {
   return customDayjs.utc(dateTime).format('DD/MM/YYYY à HH[h]mm [UTC]')
 }
 

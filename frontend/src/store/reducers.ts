@@ -16,6 +16,7 @@ import { missionFormReducer } from '@features/Mission/components/MissionForm/sli
 import { missionListReducer, type MissionListState } from '@features/Mission/components/MissionList/slice'
 import { newFeaturesReducer, type NewFeaturesState } from '@features/NewFeatures/slice'
 import { liveVesselConfirmationReducer } from '@features/PositionReplay/liveVesselConfirmationSlice'
+import { positionReplayOnboardingReducer } from '@features/PositionReplay/onboardingSlice'
 import { positionReplayReducer } from '@features/PositionReplay/slice'
 import { priorNotificationReducer, type PriorNotificationState } from '@features/PriorNotification/slice'
 import { backofficePriorNotificationReducer } from '@features/PriorNotification/slice.backoffice'
@@ -149,6 +150,7 @@ export const mainReducer = {
     newFeaturesReducer
   ),
   positionReplay: positionReplayReducer,
+  positionReplayOnboarding: positionReplayOnboardingReducer,
   priorNotification: persistReducerTyped(
     {
       ...getCommonPersistReducerConfig<PriorNotificationState>('mainPersistorPriorNotification', ['listFilterValues'])

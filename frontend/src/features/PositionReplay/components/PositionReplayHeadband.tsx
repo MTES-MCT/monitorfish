@@ -1,4 +1,5 @@
-import { selectIsPositionReplayActive } from '@features/PositionReplay/selectors'
+import { formatUtcDateTime } from '@features/PositionReplay/positionsDateTime'
+import { selectPositionsDateTime } from '@features/PositionReplay/selectors'
 import { quitPositionReplay } from '@features/PositionReplay/useCases/quitPositionReplay'
 import { useMainAppDispatch } from '@hooks/useMainAppDispatch'
 import { useMainAppSelector } from '@hooks/useMainAppSelector'
@@ -10,9 +11,9 @@ type PositionReplayHeadbandProps = Readonly<{
 }>
 export function PositionReplayHeadband({ className }: PositionReplayHeadbandProps) {
   const dispatch = useMainAppDispatch()
-  const isDisplayed = useMainAppSelector(selectIsPositionReplayActive)
+  const positionsDateTime = useMainAppSelector(selectPositionsDateTime)
 
-  if (!isDisplayed) {
+  if (!positionsDateTime) {
     return null
   }
 
@@ -20,7 +21,7 @@ export function PositionReplayHeadband({ className }: PositionReplayHeadbandProp
     <Banner className={className} isCollapsible isFixed level={Level.WARNING} top="0">
       {/* `Banner` doesn't forward `data-cy` */}
       <span data-cy="position-replay-headband">
-        Vous affichez les pistes des navires dans le passé.{' '}
+        {`Vous affichez les pistes des navires le ${formatUtcDateTime(positionsDateTime)}. `}
         <InlineLinkButton onClick={() => dispatch(quitPositionReplay())}>
           Quitter le mode rejeu des positions
         </InlineLinkButton>

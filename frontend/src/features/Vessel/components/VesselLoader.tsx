@@ -1,5 +1,6 @@
 import { addMainWindowBanner } from '@features/MainWindow/useCases/addMainWindowBanner'
 import { selectAreReplayedPositionsLoading } from '@features/PositionReplay/replayedPositionsQueries'
+import { selectIsPositionReplayActive } from '@features/PositionReplay/selectors'
 import { useDisplayedVessels } from '@features/Vessel/hooks/useDisplayedVessels'
 import { VesselFeature } from '@features/Vessel/types/vessel'
 import { saveActiveVesselsAndDisplayLastPositions } from '@features/Vessel/useCases/saveActiveVesselsAndDisplayLastPositions'
@@ -17,6 +18,7 @@ export function VesselLoader() {
 
   const loadingPositions = useMainAppSelector(state => state.vessel.loadingPositions)
   const areReplayedPositionsLoading = useMainAppSelector(selectAreReplayedPositionsLoading)
+  const isPositionReplayActive = useMainAppSelector(selectIsPositionReplayActive)
   const selectedBaseLayer = useMainAppSelector(state => state.map.selectedBaseLayer)
   const updateLoaderColor = VesselFeature.iconIsLight(selectedBaseLayer) ? THEME.color.white : THEME.color.charcoal
   const { data: vessels, error, isError, isFetching } = useDisplayedVessels()
@@ -25,7 +27,8 @@ export function VesselLoader() {
 
   useEffect(() => {
     if (isError || !vessels) {
-      if (error) {
+      // While replaying, the error is displayed under the replay banner, with a retry button
+      if (error && !isPositionReplayActive) {
         dispatch(
           addMainWindowBanner({
             children: (error as Error).message,
@@ -42,7 +45,7 @@ export function VesselLoader() {
     }
 
     dispatch(saveActiveVesselsAndDisplayLastPositions(vessels))
-  }, [dispatch, vessels, isError, error])
+  }, [dispatch, vessels, isError, error, isPositionReplayActive])
 
   useEffect(() => {
     if (vessels && !isAppLoaded) {

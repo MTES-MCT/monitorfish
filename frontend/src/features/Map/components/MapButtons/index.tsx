@@ -13,6 +13,7 @@ import { VesselListMapButton } from '@features/Vessel/components/VesselListMapBu
 import { VesselLoader } from '@features/Vessel/components/VesselLoader'
 import { VesselSidebar } from '@features/Vessel/components/VesselSidebar/components'
 import { VesselSidebarHeader } from '@features/Vessel/components/VesselSidebar/components/VesselSidebarHeader'
+import { IS_AIS_VESSELS_FEATURE_ENABLED } from '@features/Vessel/constants'
 import { VesselGroupMapButton } from '@features/VesselGroup/components/VesselGroupMapButton'
 import { useGetTopOffset } from '@hooks/useGetTopOffset'
 import { useMainAppSelector } from '@hooks/useMainAppSelector'
@@ -151,7 +152,7 @@ export function MapButtons() {
       </LeftMenu>
       <TopBar $isRightMenuOpen={rightMenuIsOpen} $top={top}>
         <VesselLoader />
-        {import.meta.env.FRONTEND_AIS_VESSELS_ENABLED === 'true' && <AISVesselsButton />}
+        {IS_AIS_VESSELS_FEATURE_ENABLED && <AISVesselsButton />}
         {isVesselSearchDisplayed && <VesselSidebarHeader />}
         <VesselSearchButton />
       </TopBar>

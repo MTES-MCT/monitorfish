@@ -28,6 +28,8 @@ import type { VesselLocation } from '@features/Vessel/types/vessel'
 
 const ACTIVE_VESSELS_SAMPLE_SIZE = 100
 
+const GET_AIS_VESSELS_ERROR_MESSAGE = "Nous n'avons pas pu récupérer les positions des navires AIS."
+const GET_VESSELS_ERROR_MESSAGE = "Nous n'avons pas pu récupérer les positions des navires."
 const GET_VESSEL_ERROR_MESSAGE = "Nous n'avons pas pu récupérer les informations de ce navire."
 const GET_VESSEL_REPORTINGS_ERROR_MESSAGE = "Nous n'avons pas pu récupérer les signalements de ce navire."
 const SEARCH_VESSELS_ERROR_MESSAGE = "Nous n'avons pas pu récupérer les navires correspondants à cette recherche."
@@ -48,6 +50,7 @@ export const vesselApi = monitorfishApi.injectEndpoints({
     getActiveVessels: builder.query<Vessel.ActiveVessel[], void>({
       providesTags: () => [{ type: RtkCacheTagType.ActiveVessels }],
       query: () => `/vessels`,
+      transformErrorResponse: response => new FrontendApiError(GET_VESSELS_ERROR_MESSAGE, response),
       /**
        * Thousands of vessels, to be processed without freezing the page on slow computers:
        * - only a sample is validated
@@ -63,12 +66,14 @@ export const vesselApi = monitorfishApi.injectEndpoints({
 
     getAISVessels: builder.query<AISVessel.AISVessel[], VesselLocation | undefined>({
       query: vesselLocation => getUrlOrPathWithQueryParams('/vessels/ais', { vesselLocation }),
+      transformErrorResponse: response => new FrontendApiError(GET_AIS_VESSELS_ERROR_MESSAGE, response),
       transformResponse: (baseQueryReturnValue: AISVessel.AISVessel[]) =>
         parseOrReturn<AISVessel.AISVessel>(baseQueryReturnValue, AISVesselSchema, true)
     }),
 
     getAISVesselsAtDateTime: builder.query<AISVessel.AISVessel[], string>({
       query: dateTime => getUrlOrPathWithQueryParams('/vessels/ais/replay', { dateTime }),
+      transformErrorResponse: response => new FrontendApiError(GET_AIS_VESSELS_ERROR_MESSAGE, response),
       transformResponse: (baseQueryReturnValue: AISVessel.AISVessel[]) =>
         parseOrReturn<AISVessel.AISVessel>(baseQueryReturnValue, AISVesselSchema, true)
     }),
@@ -239,6 +244,7 @@ export const vesselApi = monitorfishApi.injectEndpoints({
 
     getVesselsAtDateTime: builder.query<Vessel.ReplayedVessel[], string>({
       query: dateTime => getUrlOrPathWithQueryParams('/vessels/replay', { dateTime }),
+      transformErrorResponse: response => new FrontendApiError(GET_VESSELS_ERROR_MESSAGE, response),
       transformResponse: (baseQueryReturnValue: ReplayedVesselData[]) =>
         parseSampleOrReturn<ReplayedVesselData>(
           baseQueryReturnValue,

@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals'
 import {
   formatAgeAtPositionsDate,
   formatSignalDateTime,
+  formatUtcDateTime,
   getOpacityReducedEpochMilli,
   getSignalLabel
 } from '../positionsDateTime'
@@ -28,6 +29,10 @@ describe('PositionReplay/positionsDateTime', () => {
     const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
 
     expect(formatSignalDateTime(twoDaysAgo, undefined)).toEqual('il y a 2 jours')
+  })
+
+  it('formatUtcDateTime() Should display the date in UTC', () => {
+    expect(formatUtcDateTime('2026-12-17T16:23:45.000+01:00')).toEqual('17/12/2026 à 15h23 UTC')
   })
 
   it('getOpacityReducedEpochMilli() Should be relative to the replayed date When replaying', () => {

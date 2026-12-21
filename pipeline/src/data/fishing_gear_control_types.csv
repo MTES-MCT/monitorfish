@@ -1,3 +1,9 @@
+# ⚠️ Gear codes/control types are deployed manually to live environments: when changing this file
+# (or `fishing_gear_codes.csv`), update staging and production by running the
+# `fishing_gear_codes_flow` flow/deployment so each environment's `fishing_gear_codes` table
+# (and its `control_type` column) matches this mapping.
+# Changing a control type/category mapping may also require a database migration for existing
+# `mission_actions.gear_onboard` controls. See pipeline/src/data/README.md and V0.417.
 scope,value,control_type
 code,OTT,OTT
 code,FCN,NET

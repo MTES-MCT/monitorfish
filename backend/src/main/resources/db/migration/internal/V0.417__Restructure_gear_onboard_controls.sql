@@ -13,8 +13,11 @@
 --     `controlledMesh` fields. These are currently dropped because the correct target among the new
 --     dedicated `declaredRingsDiameterMm`/`declaredTeethSpacingCm` fields is still to be confirmed (TODO).
 --
--- The `type` is read from `fishing_gear_codes.control_type`, which is backfilled below (and
--- seeded from `pipeline/src/data/fishing_gear_control_types.csv` going forward).
+-- ⚠️ FROZEN SNAPSHOT: the `control_type` CASE backfill below mirrors
+-- `pipeline/src/data/fishing_gear_control_types.csv` at the time this migration was written.
+-- Existing migrations are immutable once released: do NOT update this CASE when the CSV mapping
+-- changes later. Any mapping change must ship with a new migration and the updated CSV (whose
+-- generated testdata is kept in sync by `npm run check:testdata` / `make generate-test-data`).
 
 ALTER TABLE fishing_gear_codes ADD COLUMN IF NOT EXISTS control_type VARCHAR;
 
@@ -31,6 +34,10 @@ SET control_type =
         ELSE 'EMPTY'
     END
 WHERE fishing_gear_code IS NOT NULL;
+
+-- Ensure future manual gear referential deployments provide a control_type for every gear code.
+ALTER TABLE fishing_gear_codes
+    ALTER COLUMN control_type SET NOT NULL;
 
 UPDATE mission_actions AS ma
 SET gear_onboard =

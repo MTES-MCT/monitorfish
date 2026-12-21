@@ -19,6 +19,8 @@ on:
       - "infra/docker/app/**"
       - "infra/docker/database/**"
       - "**.sql"
+      - "pipeline/src/data/fishing_gear_codes.csv"
+      - "pipeline/src/data/fishing_gear_control_types.csv"
       - "backend/pom.xml"
       - "backend/build.gradle.kts"
       - "backend/settings.gradle.kts"
@@ -95,6 +97,10 @@ jobs:
 
       - name: Install Node.js dependencies
         run: npm ci
+        working-directory: ./frontend
+
+      - name: Check generated testdata is up to date
+        run: npm run check:testdata
         working-directory: ./frontend
 
       - name: Lint Frontend

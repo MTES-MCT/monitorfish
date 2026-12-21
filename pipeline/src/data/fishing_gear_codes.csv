@@ -1,3 +1,7 @@
+# ⚠️ Gear codes are deployed manually to live environments: when changing this file, update
+# staging and production by running the `fishing_gear_codes_flow` flow/deployment.
+# Changing a gear category/control type mapping may also require a database migration for existing
+# `mission_actions.gear_onboard` controls. See pipeline/src/data/README.md and V0.417.
 fishing_gear_code,fishing_gear,fishing_gear_category
 MIS,Engin divers,Engin inconnu
 NK,Engin inconnu,Engin inconnu

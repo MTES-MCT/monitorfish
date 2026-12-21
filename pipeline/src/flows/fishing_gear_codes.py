@@ -8,7 +8,7 @@ from src.sentry import report_flow_failure_to_sentry
 
 @task
 def extract_fishing_gear_codes():
-    return pd.read_csv(LIBRARY_LOCATION / "data/fishing_gear_codes.csv")
+    return pd.read_csv(LIBRARY_LOCATION / "data/fishing_gear_codes.csv", comment="#")
 
 
 @task
@@ -18,7 +18,9 @@ def extract_fishing_gear_codes_groups():
 
 @task
 def extract_fishing_gear_control_types():
-    return pd.read_csv(LIBRARY_LOCATION / "data/fishing_gear_control_types.csv")
+    return pd.read_csv(
+        LIBRARY_LOCATION / "data/fishing_gear_control_types.csv", comment="#"
+    )
 
 
 def get_gear_control_type_mapping(

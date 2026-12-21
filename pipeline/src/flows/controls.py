@@ -110,9 +110,11 @@ def extract_gear_control_types() -> dict:
     Returns a mapping from fishing gear code to control type, built from the fishing
     gear referential CSVs (the single source of truth).
     """
-    fishing_gear_codes = pd.read_csv(LIBRARY_LOCATION / "data/fishing_gear_codes.csv")
+    fishing_gear_codes = pd.read_csv(
+        LIBRARY_LOCATION / "data/fishing_gear_codes.csv", comment="#"
+    )
     fishing_gear_control_types = pd.read_csv(
-        LIBRARY_LOCATION / "data/fishing_gear_control_types.csv"
+        LIBRARY_LOCATION / "data/fishing_gear_control_types.csv", comment="#"
     )
 
     return get_gear_control_type_mapping(fishing_gear_codes, fishing_gear_control_types)

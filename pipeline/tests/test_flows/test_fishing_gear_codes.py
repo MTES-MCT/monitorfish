@@ -18,10 +18,10 @@ def test_fishing_gear_codes_flow(reset_test_data):
     )
 
     expected_fishing_gear_codes = pd.read_csv(
-        LIBRARY_LOCATION / "data/fishing_gear_codes.csv"
+        LIBRARY_LOCATION / "data/fishing_gear_codes.csv", comment="#"
     )
     fishing_gear_control_types = pd.read_csv(
-        LIBRARY_LOCATION / "data/fishing_gear_control_types.csv"
+        LIBRARY_LOCATION / "data/fishing_gear_control_types.csv", comment="#"
     )
     code_mapping = fishing_gear_control_types[
         fishing_gear_control_types["scope"] == "code"

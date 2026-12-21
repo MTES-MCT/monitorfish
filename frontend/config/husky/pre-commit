@@ -13,6 +13,15 @@ if [ -n "$pipeline_files" ]; then
   (cd pipeline && poetry run pre-commit run --config .pre-commit-config.yaml --files $pipeline_files)
 fi
 
+# Test data: keep the generated fishing gear codes testdata in sync with the CSV referentials.
+if git diff --cached --name-only --diff-filter=ACMR -- \
+  'pipeline/src/data/fishing_gear_codes.csv' \
+  'pipeline/src/data/fishing_gear_control_types.csv' \
+  'frontend/scripts/generate_fishing_gear_codes.js' \
+  'backend/src/main/resources/db/testdata/V666.4__Insert_fishing_gear_codes.sql' | grep -q .; then
+  (cd ./frontend && npm run check:testdata)
+fi
+
 # Backend: format staged Kotlin files via the standalone ktlint CLI (fast, per-file), re-staged
 # by lint-staged. Skipped entirely when no Kotlin file is staged, so commits stay fast (< 20s).
 if git diff --cached --name-only --diff-filter=ACMR -- '*.kt' '*.kts' | grep -q .; then

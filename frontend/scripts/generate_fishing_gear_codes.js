@@ -1,5 +1,10 @@
 /* eslint-disable no-restricted-syntax */
 
+/**
+ * ⚠️ Changing control categories/control types in the CSVs may require a database migration for
+ * existing `mission_actions.gear_onboard` controls. See `pipeline/src/data/README.md`.
+ */
+
 import { promises as fs } from 'fs'
 import { join } from 'path'
 
@@ -11,10 +16,8 @@ const CONTROL_TYPES_CSV_PATH = join(
   import.meta.url,
   '../../../pipeline/src/data/fishing_gear_control_types.csv'
 ).replace('file:', '')
-const OUTPUT_PATH = join(
-  import.meta.url,
-  '../../../backend/src/main/resources/db/testdata/V666.4__Insert_fishing_gear_codes.sql'
-).replace('file:', '')
+const OUTPUT_RELATIVE_PATH = 'backend/src/main/resources/db/testdata/V666.4__Insert_fishing_gear_codes.sql'
+const OUTPUT_PATH = join(import.meta.url, '../../../', OUTPUT_RELATIVE_PATH).replace('file:', '')
 
 /**
  * Parses a CSV string into an array of row objects keyed by the header row.
@@ -65,6 +68,13 @@ function parseCsv(text) {
   return rows
 }
 
+function stripCommentLines(text) {
+  return text
+    .split(/\r?\n/)
+    .filter(line => !line.trimStart().startsWith('#'))
+    .join('\n')
+}
+
 function toObjects(rows) {
   const [header, ...dataRows] = rows
 
@@ -98,7 +108,7 @@ async function run() {
 
   const codeMapping = {}
   const categoryMapping = {}
-  for (const row of toObjects(parseCsv(controlTypesCsv.replace(/^\uFEFF/, '')))) {
+  for (const row of toObjects(parseCsv(stripCommentLines(controlTypesCsv.replace(/^\uFEFF/, ''))))) {
     if (row.scope === 'code') {
       codeMapping[row.value] = row.control_type
     } else if (row.scope === 'category') {
@@ -106,7 +116,7 @@ async function run() {
     }
   }
 
-  const gears = toObjects(parseCsv(gearCodesCsv.replace(/^\uFEFF/, '')))
+  const gears = toObjects(parseCsv(stripCommentLines(gearCodesCsv.replace(/^\uFEFF/, ''))))
 
   // Mirror the drift guard of `add_control_type`: a mapped category that no longer exists in the
   // referential means the two files have drifted and must be reconciled by hand.
@@ -133,9 +143,27 @@ async function run() {
   }
   lines.push('\\.')
 
-  await fs.writeFile(OUTPUT_PATH, `${lines.join('\n')}\n`, 'utf8')
+  const generatedContent = `${lines.join('\n')}\n`
 
-  console.info(`[Test Data Generator] Fishing gear codes SQL generated at ${OUTPUT_PATH}`)
+  if (process.argv.includes('--check')) {
+    const currentContent = await fs.readFile(OUTPUT_PATH, 'utf8')
+
+    if (currentContent !== generatedContent) {
+      console.error(
+        `[Test Data Generator] ${OUTPUT_RELATIVE_PATH} is out of date. ` +
+          "Run 'make generate-test-data' (or 'npm run generate:testdata') and commit the generated file."
+      )
+      process.exit(1)
+    }
+
+    console.info(`[Test Data Generator] ${OUTPUT_RELATIVE_PATH} is up to date.`)
+
+    return
+  }
+
+  await fs.writeFile(OUTPUT_PATH, generatedContent, 'utf8')
+
+  console.info(`[Test Data Generator] Fishing gear codes SQL generated at ${OUTPUT_RELATIVE_PATH}`)
 }
 
 run().catch(err => {

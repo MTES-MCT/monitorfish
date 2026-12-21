@@ -101,11 +101,11 @@ class UtilsUTests {
                 },
                 GearControl().also {
                     it.gearCode = "OTB"
-                    it.control = TrawlData(declaredMeshMm = 80.0)
+                    it.control = TrawlData(declaredMeshMillimeters = 80.0)
                 },
                 GearControl().also {
                     it.gearCode = "OTM"
-                    it.control = TrawlData(controlledMeshMm = 80.0)
+                    it.control = TrawlData(controlledMeshMillimeters = 80.0)
                 },
             )
         val species =
@@ -586,7 +586,7 @@ class UtilsUTests {
             listOf(
                 GearControl().also {
                     it.gearCode = "GES"
-                    it.control = NetData(declaredMeshMm = 20.0)
+                    it.control = NetData(declaredMeshMillimeters = 20.0)
                 },
             )
         val expectedResults =
@@ -624,7 +624,7 @@ class UtilsUTests {
             listOf(
                 GearControl().also {
                     it.gearCode = "DRB"
-                    it.control = DredgeData(declaredRingsDiameterMm = 100.0)
+                    it.control = DredgeData(declaredRingsDiameterMillimeters = 100.0)
                 },
             )
 

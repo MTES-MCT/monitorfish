@@ -84,8 +84,8 @@
                         "gearMarkingIsCompliant": "YES",
                         "control": {
                             "type": "TRAWL",
-                            "declaredMeshMm": 60.0,
-                            "controlledMeshMm": null,
+                            "declaredMeshMillimeters": 60.0,
+                            "controlledMeshMillimeters": null,
                         },
                     },
                     {
@@ -94,8 +94,8 @@
                         "gearWasControlled": true,
                         "control": {
                             "type": "TRAWL",
-                            "declaredMeshMm": 60.0,
-                            "controlledMeshMm": 52.8,
+                            "declaredMeshMillimeters": 60.0,
+                            "controlledMeshMillimeters": 52.8,
                         },
                     },
                 ],
@@ -312,8 +312,8 @@
                         "gearWasControlled": true,
                         "control": {
                             "type": "TRAWL",
-                            "declaredMeshMm": 60.0,
-                            "controlledMeshMm": 58.9,
+                            "declaredMeshMillimeters": 60.0,
+                            "controlledMeshMillimeters": 58.9,
                         },
                     },
                 ],
@@ -696,9 +696,9 @@
                         "gearMarkingIsCompliant": "YES",
                         "control": {
                             "type": "TRAWL",
-                            "declaredMeshMm": 70.0,
-                            "controlledMeshMm": 65.5,
-                            "declaredAverageWireThicknessMm": 4.0,
+                            "declaredMeshMillimeters": 70.0,
+                            "controlledMeshMillimeters": 65.5,
+                            "declaredAverageWireThicknessMillimeters": 4.0,
                             "declaredWireType": "SINGLE",
                         },
                         "comments": "Présence d'un dispositif sélectif conforme",
@@ -878,9 +878,9 @@
                         "gearMarkingIsCompliant": "YES",
                         "control": {
                             "type": "TRAWL",
-                            "declaredMeshMm": 70.0,
-                            "controlledMeshMm": 65.5,
-                            "declaredAverageWireThicknessMm": 4.0,
+                            "declaredMeshMillimeters": 70.0,
+                            "controlledMeshMillimeters": 65.5,
+                            "declaredAverageWireThicknessMillimeters": 4.0,
                             "declaredWireType": "SINGLE",
                         },
                         "comments": "Présence d'un dispositif sélectif conforme",

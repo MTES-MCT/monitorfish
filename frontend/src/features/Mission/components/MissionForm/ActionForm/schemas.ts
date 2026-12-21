@@ -187,16 +187,16 @@ function makeDeclaredMeasurementSchema(
 }
 
 function makeDeclaredMeshSchema(label: string, gearCode: string) {
-  return makeDeclaredMeasurementSchema(label, gearCode, 'controlledMeshMm', MESH_REQUIRED_MESSAGE)
+  return makeDeclaredMeasurementSchema(label, gearCode, 'controlledMeshMillimeters', MESH_REQUIRED_MESSAGE)
 }
 
 function makeTrawlControlSchema(gearCode: string) {
   return object({
-    declaredMeshMm: makeDeclaredMeshSchema('Maillage déclaré', gearCode),
-    controlledMeshMm: positiveNumber('Maillage mesuré'),
-    declaredMeshSMPMm: positiveNumber('Maillage déclaré PMC'),
-    controlledMeshSMPMm: positiveNumber('Maillage mesuré PMC'),
-    declaredAverageWireThicknessMm: positiveNumber('Épaisseur moyenne de fil'),
+    declaredMeshMillimeters: makeDeclaredMeshSchema('Maillage déclaré', gearCode),
+    controlledMeshMillimeters: positiveNumber('Maillage mesuré'),
+    declaredMeshSquareMeshPanelMillimeters: positiveNumber('Maillage déclaré PMC'),
+    controlledMeshSquareMeshPanelMillimeters: positiveNumber('Maillage mesuré PMC'),
+    declaredAverageWireThicknessMillimeters: positiveNumber('Épaisseur moyenne de fil'),
     type: controlTypeValidator(GearControlType.TRAWL)
   })
 }
@@ -204,18 +204,18 @@ function makeTrawlControlSchema(gearCode: string) {
 function makeOttControlSchema(gearCode: string) {
   return object({
     port: object({
-      declaredMeshMm: makeDeclaredMeshSchema('Maillage déclaré', gearCode),
-      controlledMeshMm: positiveNumber('Maillage mesuré'),
-      declaredMeshSMPMm: positiveNumber('Maillage déclaré PMC'),
-      controlledMeshSMPMm: positiveNumber('Maillage mesuré PMC'),
-      declaredAverageWireThicknessMm: positiveNumber('Épaisseur moyenne de fil')
+      declaredMeshMillimeters: makeDeclaredMeshSchema('Maillage déclaré', gearCode),
+      controlledMeshMillimeters: positiveNumber('Maillage mesuré'),
+      declaredMeshSquareMeshPanelMillimeters: positiveNumber('Maillage déclaré PMC'),
+      controlledMeshSquareMeshPanelMillimeters: positiveNumber('Maillage mesuré PMC'),
+      declaredAverageWireThicknessMillimeters: positiveNumber('Épaisseur moyenne de fil')
     }),
     starboard: object({
-      declaredMeshMm: positiveNumber('Maillage déclaré tribord'),
-      controlledMeshMm: positiveNumber('Maillage mesuré tribord'),
-      declaredMeshSMPMm: positiveNumber('Maillage déclaré PMC tribord'),
-      controlledMeshSMPMm: positiveNumber('Maillage mesuré PMC tribord'),
-      declaredAverageWireThicknessMm: positiveNumber('Épaisseur moyenne de fil tribord')
+      declaredMeshMillimeters: positiveNumber('Maillage déclaré tribord'),
+      controlledMeshMillimeters: positiveNumber('Maillage mesuré tribord'),
+      declaredMeshSquareMeshPanelMillimeters: positiveNumber('Maillage déclaré PMC tribord'),
+      controlledMeshSquareMeshPanelMillimeters: positiveNumber('Maillage mesuré PMC tribord'),
+      declaredAverageWireThicknessMillimeters: positiveNumber('Épaisseur moyenne de fil tribord')
     }),
     type: controlTypeValidator(GearControlType.OTT)
   })
@@ -223,20 +223,20 @@ function makeOttControlSchema(gearCode: string) {
 
 function makeNetControlSchema(gearCode: string) {
   return object({
-    declaredMeshMm: makeDeclaredMeshSchema('Maillage déclaré', gearCode),
-    controlledMeshMm: positiveNumber('Maillage mesuré'),
-    declaredLengthM: positiveNumber('Longueur déclarée'),
-    controlledLengthM: positiveNumber('Longueur mesurée'),
-    declaredDropHeightM: positiveNumber('Hauteur de chute déclarée'),
-    controlledDropHeightM: positiveNumber('Hauteur de chute mesurée'),
+    declaredMeshMillimeters: makeDeclaredMeshSchema('Maillage déclaré', gearCode),
+    controlledMeshMillimeters: positiveNumber('Maillage mesuré'),
+    declaredLengthMeters: positiveNumber('Longueur déclarée'),
+    controlledLengthMeters: positiveNumber('Longueur mesurée'),
+    declaredDropHeightMeters: positiveNumber('Hauteur de chute déclarée'),
+    controlledDropHeightMeters: positiveNumber('Hauteur de chute mesurée'),
     type: controlTypeValidator(GearControlType.NET)
   })
 }
 
 function makeLineControlSchema() {
   return object({
-    declaredLengthM: positiveNumber('Longueur déclarée'),
-    controlledLengthM: positiveNumber('Longueur mesurée'),
+    declaredLengthMeters: positiveNumber('Longueur déclarée'),
+    controlledLengthMeters: positiveNumber('Longueur mesurée'),
     declaredHooksCount: positiveInteger("Nombre d'hameçons"),
     type: controlTypeValidator(GearControlType.LINE)
   })
@@ -252,15 +252,15 @@ function makeTrapControlSchema() {
 
 function makeDredgeControlSchema(gearCode: string) {
   return object({
-    declaredRingsDiameterMm: makeDeclaredMeasurementSchema(
+    declaredRingsDiameterMillimeters: makeDeclaredMeasurementSchema(
       'Diamètre des anneaux déclaré',
       gearCode,
-      'controlledRingsDiameterMm',
+      'controlledRingsDiameterMillimeters',
       RING_DIAMETER_REQUIRED_MESSAGE
     ),
-    controlledRingsDiameterMm: positiveNumber('Diamètre des anneaux mesuré'),
-    declaredTeethSpacingCm: positiveNumber('Écartement des dents déclaré'),
-    controlledTeethSpacingCm: positiveNumber('Écartement des dents mesuré'),
+    controlledRingsDiameterMillimeters: positiveNumber('Diamètre des anneaux mesuré'),
+    declaredTeethSpacingCentimeters: positiveNumber('Écartement des dents déclaré'),
+    controlledTeethSpacingCentimeters: positiveNumber('Écartement des dents mesuré'),
     declaredBarsCount: positiveInteger('Nombre de bâtons'),
     declaredDredgesCount: positiveInteger('Nombre de dragues'),
     type: controlTypeValidator(GearControlType.DREDGE)

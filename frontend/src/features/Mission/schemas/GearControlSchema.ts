@@ -16,11 +16,11 @@ const commonFields = {
 const wireTypeField = z.union([z.enum(MissionActionConstants.WireType), z.undefined()])
 
 const trawlControlFields = z.object({
-  controlledMeshMm: numberOrUndefined,
-  controlledMeshSMPMm: numberOrUndefined,
-  declaredAverageWireThicknessMm: numberOrUndefined,
-  declaredMeshMm: numberOrUndefined,
-  declaredMeshSMPMm: numberOrUndefined,
+  controlledMeshMillimeters: numberOrUndefined,
+  controlledMeshSquareMeshPanelMillimeters: numberOrUndefined,
+  declaredAverageWireThicknessMillimeters: numberOrUndefined,
+  declaredMeshMillimeters: numberOrUndefined,
+  declaredMeshSquareMeshPanelMillimeters: numberOrUndefined,
   declaredWireType: wireTypeField
 })
 
@@ -35,19 +35,19 @@ const ottControlSchema = z.object({
 })
 
 const netControlSchema = z.object({
-  controlledDropHeightM: numberOrUndefined,
-  controlledLengthM: numberOrUndefined,
-  controlledMeshMm: numberOrUndefined,
-  declaredDropHeightM: numberOrUndefined,
-  declaredLengthM: numberOrUndefined,
-  declaredMeshMm: numberOrUndefined,
+  controlledDropHeightMeters: numberOrUndefined,
+  controlledLengthMeters: numberOrUndefined,
+  controlledMeshMillimeters: numberOrUndefined,
+  declaredDropHeightMeters: numberOrUndefined,
+  declaredLengthMeters: numberOrUndefined,
+  declaredMeshMillimeters: numberOrUndefined,
   type: z.literal(GearControlType.NET)
 })
 
 const lineControlSchema = z.object({
-  controlledLengthM: numberOrUndefined,
+  controlledLengthMeters: numberOrUndefined,
   declaredHooksCount: numberOrUndefined,
-  declaredLengthM: numberOrUndefined,
+  declaredLengthMeters: numberOrUndefined,
   type: z.literal(GearControlType.LINE)
 })
 
@@ -58,12 +58,12 @@ const trapControlSchema = z.object({
 })
 
 const dredgeControlSchema = z.object({
-  controlledRingsDiameterMm: numberOrUndefined,
-  controlledTeethSpacingCm: numberOrUndefined,
+  controlledRingsDiameterMillimeters: numberOrUndefined,
+  controlledTeethSpacingCentimeters: numberOrUndefined,
   declaredBarsCount: numberOrUndefined,
   declaredDredgesCount: numberOrUndefined,
-  declaredRingsDiameterMm: numberOrUndefined,
-  declaredTeethSpacingCm: numberOrUndefined,
+  declaredRingsDiameterMillimeters: numberOrUndefined,
+  declaredTeethSpacingCentimeters: numberOrUndefined,
   type: z.literal(GearControlType.DREDGE)
 })
 

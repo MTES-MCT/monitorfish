@@ -28,11 +28,11 @@ export const dummyAction = {
     {
       comments: undefined,
       control: {
-        controlledMeshMm: undefined,
-        controlledMeshSMPMm: undefined,
-        declaredAverageWireThicknessMm: undefined,
-        declaredMeshMm: 70.0,
-        declaredMeshSMPMm: undefined,
+        controlledMeshMillimeters: undefined,
+        controlledMeshSquareMeshPanelMillimeters: undefined,
+        declaredAverageWireThicknessMillimeters: undefined,
+        declaredMeshMillimeters: 70.0,
+        declaredMeshSquareMeshPanelMillimeters: undefined,
         declaredWireType: undefined,
         type: GearControlType.TRAWL as const
       },

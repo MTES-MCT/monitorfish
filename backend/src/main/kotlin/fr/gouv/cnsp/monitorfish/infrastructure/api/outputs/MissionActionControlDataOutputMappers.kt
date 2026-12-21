@@ -49,18 +49,18 @@ private fun GearControlData.toContractData(): ContractGearControlData =
 
         is NetData ->
             ContractNetData(
-                declaredMeshMm = declaredMeshMm,
-                controlledMeshMm = controlledMeshMm,
-                declaredLengthM = declaredLengthM,
-                controlledLengthM = controlledLengthM,
-                declaredDropHeightM = declaredDropHeightM,
-                controlledDropHeightM = controlledDropHeightM,
+                declaredMeshMillimeters = declaredMeshMillimeters,
+                controlledMeshMillimeters = controlledMeshMillimeters,
+                declaredLengthMeters = declaredLengthMeters,
+                controlledLengthMeters = controlledLengthMeters,
+                declaredDropHeightMeters = declaredDropHeightMeters,
+                controlledDropHeightMeters = controlledDropHeightMeters,
             )
 
         is LineData ->
             ContractLineData(
-                declaredLengthM = declaredLengthM,
-                controlledLengthM = controlledLengthM,
+                declaredLengthMeters = declaredLengthMeters,
+                controlledLengthMeters = controlledLengthMeters,
                 declaredHooksCount = declaredHooksCount,
             )
 
@@ -72,10 +72,10 @@ private fun GearControlData.toContractData(): ContractGearControlData =
 
         is DredgeData ->
             ContractDredgeData(
-                declaredRingsDiameterMm = declaredRingsDiameterMm,
-                controlledRingsDiameterMm = controlledRingsDiameterMm,
-                declaredTeethSpacingCm = declaredTeethSpacingCm,
-                controlledTeethSpacingCm = controlledTeethSpacingCm,
+                declaredRingsDiameterMillimeters = declaredRingsDiameterMillimeters,
+                controlledRingsDiameterMillimeters = controlledRingsDiameterMillimeters,
+                declaredTeethSpacingCentimeters = declaredTeethSpacingCentimeters,
+                controlledTeethSpacingCentimeters = controlledTeethSpacingCentimeters,
                 declaredBarsCount = declaredBarsCount,
                 declaredDredgesCount = declaredDredgesCount,
             )
@@ -85,11 +85,11 @@ private fun GearControlData.toContractData(): ContractGearControlData =
 
 private fun TrawlData.toContractData(): ContractTrawlData =
     ContractTrawlData(
-        declaredMeshMm = declaredMeshMm,
-        controlledMeshMm = controlledMeshMm,
-        declaredMeshSMPMm = declaredMeshSMPMm,
-        controlledMeshSMPMm = controlledMeshSMPMm,
-        declaredAverageWireThicknessMm = declaredAverageWireThicknessMm,
+        declaredMeshMillimeters = declaredMeshMillimeters,
+        controlledMeshMillimeters = controlledMeshMillimeters,
+        declaredMeshSquareMeshPanelMillimeters = declaredMeshSquareMeshPanelMillimeters,
+        controlledMeshSquareMeshPanelMillimeters = controlledMeshSquareMeshPanelMillimeters,
+        declaredAverageWireThicknessMillimeters = declaredAverageWireThicknessMillimeters,
         declaredWireType = declaredWireType?.toContract(),
     )
 

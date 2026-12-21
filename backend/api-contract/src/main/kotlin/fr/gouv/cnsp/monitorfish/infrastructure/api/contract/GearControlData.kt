@@ -23,11 +23,11 @@ import com.fasterxml.jackson.annotation.JsonSubTypes
 sealed class GearControlData
 
 data class TrawlData(
-    val declaredMeshMm: Double? = null,
-    val controlledMeshMm: Double? = null,
-    val declaredMeshSMPMm: Double? = null,
-    val controlledMeshSMPMm: Double? = null,
-    val declaredAverageWireThicknessMm: Double? = null,
+    val declaredMeshMillimeters: Double? = null,
+    val controlledMeshMillimeters: Double? = null,
+    val declaredMeshSquareMeshPanelMillimeters: Double? = null,
+    val controlledMeshSquareMeshPanelMillimeters: Double? = null,
+    val declaredAverageWireThicknessMillimeters: Double? = null,
     val declaredWireType: WireType? = null,
 ) : GearControlData()
 
@@ -37,17 +37,17 @@ data class OttData(
 ) : GearControlData()
 
 data class NetData(
-    val declaredMeshMm: Double? = null,
-    val controlledMeshMm: Double? = null,
-    val declaredLengthM: Double? = null,
-    val controlledLengthM: Double? = null,
-    val declaredDropHeightM: Double? = null,
-    val controlledDropHeightM: Double? = null,
+    val declaredMeshMillimeters: Double? = null,
+    val controlledMeshMillimeters: Double? = null,
+    val declaredLengthMeters: Double? = null,
+    val controlledLengthMeters: Double? = null,
+    val declaredDropHeightMeters: Double? = null,
+    val controlledDropHeightMeters: Double? = null,
 ) : GearControlData()
 
 data class LineData(
-    val declaredLengthM: Double? = null,
-    val controlledLengthM: Double? = null,
+    val declaredLengthMeters: Double? = null,
+    val controlledLengthMeters: Double? = null,
     val declaredHooksCount: Int? = null,
 ) : GearControlData()
 
@@ -57,10 +57,10 @@ data class TrapData(
 ) : GearControlData()
 
 data class DredgeData(
-    val declaredRingsDiameterMm: Double? = null,
-    val controlledRingsDiameterMm: Double? = null,
-    val declaredTeethSpacingCm: Double? = null,
-    val controlledTeethSpacingCm: Double? = null,
+    val declaredRingsDiameterMillimeters: Double? = null,
+    val controlledRingsDiameterMillimeters: Double? = null,
+    val declaredTeethSpacingCentimeters: Double? = null,
+    val controlledTeethSpacingCentimeters: Double? = null,
     val declaredBarsCount: Int? = null,
     val declaredDredgesCount: Int? = null,
 ) : GearControlData()

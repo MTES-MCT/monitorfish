@@ -156,9 +156,9 @@ def _build_gear_control(
 
     mesh_control = {}
     if pd.notna(declared_mesh):
-        mesh_control["declaredMeshMm"] = float(declared_mesh)
+        mesh_control["declaredMeshMillimeters"] = float(declared_mesh)
     if pd.notna(controlled_mesh):
-        mesh_control["controlledMeshMm"] = float(controlled_mesh)
+        mesh_control["controlledMeshMillimeters"] = float(controlled_mesh)
 
     if control_type == "OTT":
         control = {"type": "OTT", "port": mesh_control, "starboard": {}}
@@ -167,9 +167,9 @@ def _build_gear_control(
     elif control_type == "DREDGE":
         control = {"type": control_type}
         if pd.notna(declared_mesh):
-            control["declaredRingsDiameterMm"] = float(declared_mesh)
+            control["declaredRingsDiameterMillimeters"] = float(declared_mesh)
         if pd.notna(controlled_mesh):
-            control["controlledRingsDiameterMm"] = float(controlled_mesh)
+            control["controlledRingsDiameterMillimeters"] = float(controlled_mesh)
     else:
         control = {"type": control_type}
 
@@ -215,8 +215,8 @@ def transform_controls(controls: pd.DataFrame, gear_control_types: dict):
             "column_names_to_json_keys": {
                 "gear_1_code": "gearCode",
                 "gear_1_was_controlled": "gearWasControlled",
-                "declared_mesh_1": "declaredMeshMm",
-                "controlled_mesh_1": "controlledMeshMm",
+                "declared_mesh_1": "declaredMeshMillimeters",
+                "controlled_mesh_1": "controlledMeshMillimeters",
             },
             "result_col": "gear_1",
         },
@@ -224,8 +224,8 @@ def transform_controls(controls: pd.DataFrame, gear_control_types: dict):
             "column_names_to_json_keys": {
                 "gear_2_code": "gearCode",
                 "gear_2_was_controlled": "gearWasControlled",
-                "declared_mesh_2": "declaredMeshMm",
-                "controlled_mesh_2": "controlledMeshMm",
+                "declared_mesh_2": "declaredMeshMillimeters",
+                "controlled_mesh_2": "controlledMeshMillimeters",
             },
             "result_col": "gear_2",
         },
@@ -233,8 +233,8 @@ def transform_controls(controls: pd.DataFrame, gear_control_types: dict):
             "column_names_to_json_keys": {
                 "gear_3_code": "gearCode",
                 "gear_3_was_controlled": "gearWasControlled",
-                "declared_mesh_3": "declaredMeshMm",
-                "controlled_mesh_3": "controlledMeshMm",
+                "declared_mesh_3": "declaredMeshMillimeters",
+                "controlled_mesh_3": "controlledMeshMillimeters",
             },
             "result_col": "gear_3",
         },
@@ -250,8 +250,8 @@ def transform_controls(controls: pd.DataFrame, gear_control_types: dict):
                 lambda row: _build_gear_control(
                     row["gearCode"],
                     row["gearWasControlled"],
-                    row["declaredMeshMm"],
-                    row["controlledMeshMm"],
+                    row["declaredMeshMillimeters"],
+                    row["controlledMeshMillimeters"],
                     gear_control_types,
                 ),
                 axis=1,

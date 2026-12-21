@@ -391,8 +391,8 @@ context('Side Window > Mission Form > Sea Control', () => {
             {
               comments: null,
               control: {
-                controlledMeshMm: null,
-                declaredMeshMm: 50,
+                controlledMeshMillimeters: null,
+                declaredMeshMillimeters: 50,
                 type: 'TRAWL'
               },
               gearCode: 'OTB',
@@ -581,7 +581,7 @@ context('Side Window > Mission Form > Sea Control', () => {
     /*
       TODO add these remaining tests :
       assert.include(interception.request.body.actionDatetimeUtc, now.utcDateAsShortString)
-      assert.isUndefined(interception.request.body.gearOnboard[0].control.controlledMeshMm)
+      assert.isUndefined(interception.request.body.gearOnboard[0].control.controlledMeshMillimeters)
      */
   })
 
@@ -645,8 +645,8 @@ context('Side Window > Mission Form > Sea Control', () => {
             {
               comments: null,
               control: {
-                controlledMeshMm: null,
-                declaredMeshMm: 70,
+                controlledMeshMillimeters: null,
+                declaredMeshMillimeters: 70,
                 type: 'TRAWL'
               },
               gearCode: 'OTB',
@@ -1120,10 +1120,10 @@ context('Side Window > Mission Form > Sea Control', () => {
     cy.wait(500)
 
     // OTB (Chaluts category) is prefilled at index 0 — wire and mesh fields should be shown.
-    cy.get('[id="gearOnboard[0].control.declaredAverageWireThicknessMm"]').should('exist')
+    cy.get('[id="gearOnboard[0].control.declaredAverageWireThicknessMillimeters"]').should('exist')
     cy.get('[name="gearOnboard[0].control.declaredWireType"]').should('exist')
-    cy.get('[id="gearOnboard[0].control.declaredMeshMm"]').should('exist')
-    cy.get('[id="gearOnboard[0].control.controlledMeshMm"]').should('exist')
+    cy.get('[id="gearOnboard[0].control.declaredMeshMillimeters"]').should('exist')
+    cy.get('[id="gearOnboard[0].control.controlledMeshMillimeters"]').should('exist')
 
     cy.fill('Engin contrôlé', 'Oui', { index: 0 })
     cy.fill("Marquage de l'engin conforme", 'Non', { index: 0 })
@@ -1137,7 +1137,7 @@ context('Side Window > Mission Form > Sea Control', () => {
     // Wire fields are declared fields, so they remain enabled.
     cy.fill('Engin contrôlé', 'Non', { index: 0 })
     cy.get('[name="gearOnboard[0].gearMarkingIsCompliant"][value="NOT_APPLICABLE"]').should('be.checked')
-    cy.get('[id="gearOnboard[0].control.declaredAverageWireThicknessMm"]').should('not.be.disabled')
+    cy.get('[id="gearOnboard[0].control.declaredAverageWireThicknessMillimeters"]').should('not.be.disabled')
     cy.get('[name="gearOnboard[0].control.declaredWireType"]')
       .closest('.rs-picker')
       .should('not.have.class', 'rs-picker-disabled')
@@ -1149,10 +1149,10 @@ context('Side Window > Mission Form > Sea Control', () => {
     // Add an LLS gear (Lignes et hameçons category) — wire and mesh fields should NOT appear
     cy.fill('Ajouter un engin', 'LLS')
     cy.wait(250)
-    cy.get('[id="gearOnboard[1].control.declaredAverageWireThicknessMm"]').should('not.exist')
+    cy.get('[id="gearOnboard[1].control.declaredAverageWireThicknessMillimeters"]').should('not.exist')
     cy.get('[name="gearOnboard[1].control.declaredWireType"]').should('not.exist')
-    cy.get('[id="gearOnboard[1].control.declaredMeshMm"]').should('not.exist')
-    cy.get('[id="gearOnboard[1].control.controlledMeshMm"]').should('not.exist')
+    cy.get('[id="gearOnboard[1].control.declaredMeshMillimeters"]').should('not.exist')
+    cy.get('[id="gearOnboard[1].control.controlledMeshMillimeters"]').should('not.exist')
 
     // LLS (Palangres category) is not a marking-not-applicable category, so the marking field is shown.
     cy.fill('Engin contrôlé', 'Oui', { index: 1 })
@@ -1167,9 +1167,9 @@ context('Side Window > Mission Form > Sea Control', () => {
           gearOnboard: [
             {
               control: {
-                controlledLengthM: null,
+                controlledLengthMeters: null,
                 declaredHooksCount: null,
-                declaredLengthM: null,
+                declaredLengthMeters: null,
                 type: 'LINE'
               },
               gearCode: 'LLS',
@@ -1178,11 +1178,11 @@ context('Side Window > Mission Form > Sea Control', () => {
             },
             {
               control: {
-                controlledMeshMm: null,
-                controlledMeshSMPMm: null,
-                declaredAverageWireThicknessMm: 1.5,
-                declaredMeshMm: 60,
-                declaredMeshSMPMm: null,
+                controlledMeshMillimeters: null,
+                controlledMeshSquareMeshPanelMillimeters: null,
+                declaredAverageWireThicknessMillimeters: 1.5,
+                declaredMeshMillimeters: 60,
+                declaredMeshSquareMeshPanelMillimeters: null,
                 declaredWireType: 'SINGLE',
                 type: 'TRAWL'
               },

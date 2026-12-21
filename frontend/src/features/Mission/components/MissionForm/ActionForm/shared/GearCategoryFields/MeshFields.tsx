@@ -53,7 +53,7 @@ export function MeshFields({
           isErrorMessageHidden
           isRequired={!!gear?.isMeshRequiredForSegment}
           label="Maillage déclaré"
-          name={fieldName('declaredMeshMm')}
+          name={fieldName('declaredMeshMillimeters')}
           readOnly={readOnly}
           unit="mm"
         />
@@ -62,14 +62,14 @@ export function MeshFields({
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Maillage mesuré"
-          name={fieldName('controlledMeshMm')}
+          name={fieldName('controlledMeshMillimeters')}
           readOnly={readOnly}
           unit="mm"
         />
         <FormikNumberInput
           isErrorMessageHidden
           label="Maillage déclaré PMC"
-          name={fieldName('declaredMeshSMPMm')}
+          name={fieldName('declaredMeshSquareMeshPanelMillimeters')}
           readOnly={readOnly}
           unit="mm"
         />
@@ -78,22 +78,26 @@ export function MeshFields({
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Maillage mesuré PMC"
-          name={fieldName('controlledMeshSMPMm')}
+          name={fieldName('controlledMeshSquareMeshPanelMillimeters')}
           readOnly={readOnly}
           unit="mm"
         />
       </StyledFieldGroup>
-      {gearError('declaredMeshMm') && <FieldError>{gearError('declaredMeshMm')}</FieldError>}
-      {gearError('controlledMeshMm') && <FieldError>{gearError('controlledMeshMm')}</FieldError>}
-      {gearError('declaredMeshSMPMm') && <FieldError>{gearError('declaredMeshSMPMm')}</FieldError>}
-      {gearError('controlledMeshSMPMm') && <FieldError>{gearError('controlledMeshSMPMm')}</FieldError>}
+      {gearError('declaredMeshMillimeters') && <FieldError>{gearError('declaredMeshMillimeters')}</FieldError>}
+      {gearError('controlledMeshMillimeters') && <FieldError>{gearError('controlledMeshMillimeters')}</FieldError>}
+      {gearError('declaredMeshSquareMeshPanelMillimeters') && (
+        <FieldError>{gearError('declaredMeshSquareMeshPanelMillimeters')}</FieldError>
+      )}
+      {gearError('controlledMeshSquareMeshPanelMillimeters') && (
+        <FieldError>{gearError('controlledMeshSquareMeshPanelMillimeters')}</FieldError>
+      )}
 
       {hasWireFields && (
         <StyledFieldGroup isInline>
           <FormikNumberInput
             isErrorMessageHidden
             label="Epaisseur moy. de fil"
-            name={fieldName('declaredAverageWireThicknessMm')}
+            name={fieldName('declaredAverageWireThicknessMillimeters')}
             readOnly={readOnly}
             unit="mm"
           />
@@ -106,8 +110,8 @@ export function MeshFields({
           />
         </StyledFieldGroup>
       )}
-      {hasWireFields && gearError('declaredAverageWireThicknessMm') && (
-        <FieldError>{gearError('declaredAverageWireThicknessMm')}</FieldError>
+      {hasWireFields && gearError('declaredAverageWireThicknessMillimeters') && (
+        <FieldError>{gearError('declaredAverageWireThicknessMillimeters')}</FieldError>
       )}
       {hasWireFields && gearError('declaredWireType') && <FieldError>{gearError('declaredWireType')}</FieldError>}
     </FieldGroup>

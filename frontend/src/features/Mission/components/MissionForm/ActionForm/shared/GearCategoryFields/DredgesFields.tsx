@@ -23,7 +23,7 @@ export function DredgesFields({ gear, gearOnboard, index, readOnly = false, type
           isErrorMessageHidden
           isRequired={!!gear?.isMeshRequiredForSegment}
           label="Diamètre anneaux decl."
-          name={`gearOnboard[${index}].control.declaredRingsDiameterMm`}
+          name={`gearOnboard[${index}].control.declaredRingsDiameterMillimeters`}
           readOnly={readOnly}
           unit="mm"
         />
@@ -32,14 +32,14 @@ export function DredgesFields({ gear, gearOnboard, index, readOnly = false, type
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Diamètre anneaux mes."
-          name={`gearOnboard[${index}].control.controlledRingsDiameterMm`}
+          name={`gearOnboard[${index}].control.controlledRingsDiameterMillimeters`}
           readOnly={readOnly}
           unit="mm"
         />
         <FormikNumberInput
           isErrorMessageHidden
           label="Écartement dents decl."
-          name={`gearOnboard[${index}].control.declaredTeethSpacingCm`}
+          name={`gearOnboard[${index}].control.declaredTeethSpacingCentimeters`}
           readOnly={readOnly}
           unit="cm"
         />
@@ -48,22 +48,22 @@ export function DredgesFields({ gear, gearOnboard, index, readOnly = false, type
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Écartement dents mes."
-          name={`gearOnboard[${index}].control.controlledTeethSpacingCm`}
+          name={`gearOnboard[${index}].control.controlledTeethSpacingCentimeters`}
           readOnly={readOnly}
           unit="cm"
         />
       </StyledFieldGroup>
-      {getGearControlError(typedError, index, 'control.declaredRingsDiameterMm') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.declaredRingsDiameterMm')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredRingsDiameterMillimeters') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredRingsDiameterMillimeters')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.controlledRingsDiameterMm') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.controlledRingsDiameterMm')}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledRingsDiameterMillimeters') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledRingsDiameterMillimeters')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.declaredTeethSpacingCm') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.declaredTeethSpacingCm')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredTeethSpacingCentimeters') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredTeethSpacingCentimeters')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.controlledTeethSpacingCm') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.controlledTeethSpacingCm')}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledTeethSpacingCentimeters') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledTeethSpacingCentimeters')}</FieldError>
       )}
 
       <StyledFieldGroup isInline>

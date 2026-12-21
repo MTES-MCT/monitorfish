@@ -55,7 +55,7 @@ class MapperConfigurationUTests {
         val gearControl =
             GearControl().also {
                 it.gearCode = "OTB"
-                it.control = TrawlData(declaredMeshMm = 80.0, controlledMeshMm = 82.0)
+                it.control = TrawlData(declaredMeshMillimeters = 80.0, controlledMeshMillimeters = 82.0)
             }
 
         // When
@@ -65,7 +65,7 @@ class MapperConfigurationUTests {
         val tree = mapper.readTree(json)
         assertThat(tree.get("type")).isNull()
         assertThat(tree.path("control").path("type").asText()).isEqualTo("TRAWL")
-        assertThat(tree.path("control").path("declaredMeshMm").asDouble()).isEqualTo(80.0)
+        assertThat(tree.path("control").path("declaredMeshMillimeters").asDouble()).isEqualTo(80.0)
     }
 
     @Test
@@ -97,7 +97,7 @@ class MapperConfigurationUTests {
         // Given
         val json =
             """{"gearCode":"OTB","control":""" +
-                """{"type":"TRAWL","declaredMeshMm":80.0,"controlledMeshMm":82.0}}"""
+                """{"type":"TRAWL","declaredMeshMillimeters":80.0,"controlledMeshMillimeters":82.0}}"""
 
         // When
         val gearControl = mapper.readValue(json, GearControl::class.java)
@@ -105,7 +105,7 @@ class MapperConfigurationUTests {
         // Then
         assertThat(gearControl.control).isInstanceOf(TrawlData::class.java)
         val trawl = gearControl.control as TrawlData
-        assertThat(trawl.declaredMeshMm).isEqualTo(80.0)
-        assertThat(trawl.controlledMeshMm).isEqualTo(82.0)
+        assertThat(trawl.declaredMeshMillimeters).isEqualTo(80.0)
+        assertThat(trawl.controlledMeshMillimeters).isEqualTo(82.0)
     }
 }

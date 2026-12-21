@@ -42,11 +42,11 @@ describe('features/Mission/components/MissionForm/utils', () => {
           {
             comments: undefined,
             control: {
-              controlledMeshMm: undefined,
-              controlledMeshSMPMm: undefined,
-              declaredAverageWireThicknessMm: undefined,
-              declaredMeshMm: 70.0,
-              declaredMeshSMPMm: undefined,
+              controlledMeshMillimeters: undefined,
+              controlledMeshSquareMeshPanelMillimeters: undefined,
+              declaredAverageWireThicknessMillimeters: undefined,
+              declaredMeshMillimeters: 70.0,
+              declaredMeshSquareMeshPanelMillimeters: undefined,
               declaredWireType: undefined,
               type: GearControlType.TRAWL as const
             },
@@ -147,11 +147,11 @@ describe('features/Mission/components/MissionForm/utils', () => {
           {
             comments: undefined,
             control: {
-              controlledMeshMm: undefined,
-              controlledMeshSMPMm: undefined,
-              declaredAverageWireThicknessMm: undefined,
-              declaredMeshMm: 70.0,
-              declaredMeshSMPMm: undefined,
+              controlledMeshMillimeters: undefined,
+              controlledMeshSquareMeshPanelMillimeters: undefined,
+              declaredAverageWireThicknessMillimeters: undefined,
+              declaredMeshMillimeters: 70.0,
+              declaredMeshSquareMeshPanelMillimeters: undefined,
               declaredWireType: undefined,
               type: GearControlType.TRAWL as const
             },
@@ -286,11 +286,11 @@ describe('features/Mission/components/MissionForm/utils', () => {
           {
             comments: undefined,
             control: {
-              controlledMeshMm: undefined,
-              controlledMeshSMPMm: undefined,
-              declaredAverageWireThicknessMm: undefined,
-              declaredMeshMm: 70.0,
-              declaredMeshSMPMm: undefined,
+              controlledMeshMillimeters: undefined,
+              controlledMeshSquareMeshPanelMillimeters: undefined,
+              declaredAverageWireThicknessMillimeters: undefined,
+              declaredMeshMillimeters: 70.0,
+              declaredMeshSquareMeshPanelMillimeters: undefined,
               declaredWireType: undefined,
               type: GearControlType.TRAWL as const
             },
@@ -395,11 +395,11 @@ describe('features/Mission/components/MissionForm/utils', () => {
           {
             comments: undefined,
             control: {
-              controlledMeshMm: undefined,
-              controlledMeshSMPMm: undefined,
-              declaredAverageWireThicknessMm: undefined,
-              declaredMeshMm: 70.0,
-              declaredMeshSMPMm: undefined,
+              controlledMeshMillimeters: undefined,
+              controlledMeshSquareMeshPanelMillimeters: undefined,
+              declaredAverageWireThicknessMillimeters: undefined,
+              declaredMeshMillimeters: 70.0,
+              declaredMeshSquareMeshPanelMillimeters: undefined,
               declaredWireType: undefined,
               type: GearControlType.TRAWL as const
             },
@@ -575,8 +575,8 @@ describe('features/Mission/components/MissionForm/utils.getGearControlMeshMeasur
     // Given
     const gearControl = {
       control: {
-        controlledRingsDiameterMm: 105,
-        declaredRingsDiameterMm: 100,
+        controlledRingsDiameterMillimeters: 105,
+        declaredRingsDiameterMillimeters: 100,
         type: GearControlType.DREDGE
       },
       gearCode: 'DRB'

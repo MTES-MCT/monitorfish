@@ -153,7 +153,7 @@ describe('ActionForm/schemas', () => {
     it('should pass validation When only the controlled mesh is filled for a gear requiring a mesh for its segment', () => {
       expect(
         makeGearOnboardSchema(false).isValidSync({
-          control: { port: { controlledMeshMm: 80 }, starboard: {}, type: GearControlType.OTT },
+          control: { port: { controlledMeshMillimeters: 80 }, starboard: {}, type: GearControlType.OTT },
           gearCode: 'OTT',
           gearWasControlled: true
         })
@@ -203,7 +203,7 @@ describe('ActionForm/schemas', () => {
     it('should pass validation When only the controlled rings diameter is filled for a dredge requiring a mesh', () => {
       expect(
         makeGearOnboardSchema(false).isValidSync({
-          control: { controlledRingsDiameterMm: 80, type: GearControlType.DREDGE },
+          control: { controlledRingsDiameterMillimeters: 80, type: GearControlType.DREDGE },
           gearCode: 'DRB',
           gearWasControlled: true
         })
@@ -219,7 +219,7 @@ describe('ActionForm/schemas', () => {
       emitsVms: MissionAction.ControlCheck.YES,
       gearOnboard: [
         {
-          control: { declaredMeshMm: 70, type: GearControlType.TRAWL },
+          control: { declaredMeshMillimeters: 70, type: GearControlType.TRAWL },
           gearCode: 'OTB',
           gearWasControlled: true
         }
@@ -262,7 +262,7 @@ describe('ActionForm/schemas', () => {
           ...eisrFields,
           gearOnboard: [
             {
-              control: { declaredMeshMm: 70, type: GearControlType.TRAWL },
+              control: { declaredMeshMillimeters: 70, type: GearControlType.TRAWL },
               gearCode: 'OTB',
               gearMarkingIsCompliant: MissionAction.ControlCheck.YES,
               gearWasControlled: true
@@ -295,7 +295,7 @@ describe('ActionForm/schemas', () => {
       emitsVms: MissionAction.ControlCheck.NOT_APPLICABLE,
       gearOnboard: [
         {
-          control: { declaredMeshMm: 70, type: GearControlType.TRAWL },
+          control: { declaredMeshMillimeters: 70, type: GearControlType.TRAWL },
           gearCode: 'OTB',
           gearWasControlled: true
         }
@@ -337,7 +337,7 @@ describe('ActionForm/schemas', () => {
 
     const gearOnboardWithEISR = [
       {
-        control: { declaredMeshMm: 70, type: GearControlType.TRAWL },
+        control: { declaredMeshMillimeters: 70, type: GearControlType.TRAWL },
         gearCode: 'OTB',
         gearMarkingIsCompliant: MissionAction.ControlCheck.YES,
         gearWasControlled: true

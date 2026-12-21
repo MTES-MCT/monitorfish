@@ -61,10 +61,10 @@ fun FaoArea.hasFaoCodeIncludedIn(faoCode: String?): Boolean {
 
 private fun GearControl.mesh(): Double? =
     when (val control = control) {
-        is TrawlData -> control.controlledMeshMm ?: control.declaredMeshMm
-        is NetData -> control.controlledMeshMm ?: control.declaredMeshMm
-        is OttData -> control.port.controlledMeshMm ?: control.port.declaredMeshMm
-        is DredgeData -> control.controlledRingsDiameterMm ?: control.declaredRingsDiameterMm
+        is TrawlData -> control.controlledMeshMillimeters ?: control.declaredMeshMillimeters
+        is NetData -> control.controlledMeshMillimeters ?: control.declaredMeshMillimeters
+        is OttData -> control.port.controlledMeshMillimeters ?: control.port.declaredMeshMillimeters
+        is DredgeData -> control.controlledRingsDiameterMillimeters ?: control.declaredRingsDiameterMillimeters
         else -> null
     }
 

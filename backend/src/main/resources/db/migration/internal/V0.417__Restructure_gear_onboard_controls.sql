@@ -3,12 +3,12 @@
 -- relevant to that gear's category.
 --
 -- Only the measurement fields that actually exist on master are migrated: `declaredMesh`, `controlledMesh`,
--- `averageWireThickness` and `wireType`. The category-specific fields introduced in this branch (SMP mesh,
+-- `averageWireThickness` and `wireType`. The category-specific fields introduced in this branch (SquareMeshPanel mesh,
 -- length, drop height, hooks, traps, rings, teeth and the OTT starboard side) do not exist in existing data
 -- and are therefore not migrated.
 --
 -- Dredge mesh: on master, "Dragues" stored their ring diameter in the generic `declaredMesh`/
--- `controlledMesh` fields. These are migrated to `declaredRingsDiameterMm`/`controlledRingsDiameterMm`.
+-- `controlledMesh` fields. These are migrated to `declaredRingsDiameterMillimeters`/`controlledRingsDiameterMillimeters`.
 --
 -- Fields that are deliberately dropped (not carried over into the new shape):
 --   - `hasUncontrolledMesh`: removed from the model with no replacement.
@@ -64,11 +64,11 @@ SET gear_onboard =
                         WHEN 'TRAWL' THEN with_trawl_control.trawl_control
                         WHEN 'NET' THEN
                             with_trawl_control.trawl_control
-                                - 'declaredAverageWireThicknessMm'
+                                - 'declaredAverageWireThicknessMillimeters'
                                 - 'declaredWireType'
                         WHEN 'DREDGE' THEN jsonb_strip_nulls(jsonb_build_object(
-                            'declaredRingsDiameterMm', with_trawl_control.gear->'declaredMesh',
-                            'controlledRingsDiameterMm', with_trawl_control.gear->'controlledMesh'
+                            'declaredRingsDiameterMillimeters', with_trawl_control.gear->'declaredMesh',
+                            'controlledRingsDiameterMillimeters', with_trawl_control.gear->'controlledMesh'
                         ))
                         ELSE '{}'::jsonb
                     END AS control
@@ -78,9 +78,9 @@ SET gear_onboard =
                         with_type.gear,
                         with_type.control_type,
                         jsonb_strip_nulls(jsonb_build_object(
-                            'declaredMeshMm', with_type.gear->'declaredMesh',
-                            'controlledMeshMm', with_type.gear->'controlledMesh',
-                            'declaredAverageWireThicknessMm', with_type.gear->'averageWireThickness',
+                            'declaredMeshMillimeters', with_type.gear->'declaredMesh',
+                            'controlledMeshMillimeters', with_type.gear->'controlledMesh',
+                            'declaredAverageWireThicknessMillimeters', with_type.gear->'averageWireThickness',
                             'declaredWireType', with_type.gear->'wireType'
                         )) AS trawl_control
                     FROM (
@@ -124,8 +124,8 @@ controls_gears AS (
         SELECT
             id,
             gear_code,
-            mesh_control->>'declaredMeshMm' AS declared_mesh,
-            mesh_control->>'controlledMeshMm' AS controlled_mesh
+            mesh_control->>'declaredMeshMillimeters' AS declared_mesh,
+            mesh_control->>'controlledMeshMillimeters' AS controlled_mesh
         FROM (
             SELECT
                 id,
@@ -133,8 +133,8 @@ controls_gears AS (
                 CASE
                     WHEN gear_control->>'type' = 'OTT' THEN gear_control->'port'
                     WHEN gear_control->>'type' = 'DREDGE' THEN jsonb_strip_nulls(jsonb_build_object(
-                        'declaredMeshMm', gear_control->'declaredRingsDiameterMm',
-                        'controlledMeshMm', gear_control->'controlledRingsDiameterMm'
+                        'declaredMeshMillimeters', gear_control->'declaredRingsDiameterMillimeters',
+                        'controlledMeshMillimeters', gear_control->'controlledRingsDiameterMillimeters'
                     ))
                     ELSE gear_control
                 END AS mesh_control

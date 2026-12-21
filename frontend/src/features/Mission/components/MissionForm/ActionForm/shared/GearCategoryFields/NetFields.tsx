@@ -23,7 +23,7 @@ export function NetFields({ gear, gearOnboard, index, readOnly = false, typedErr
           isErrorMessageHidden
           isRequired={!!gear?.isMeshRequiredForSegment}
           label="Maillage déclaré"
-          name={`gearOnboard[${index}].control.declaredMeshMm`}
+          name={`gearOnboard[${index}].control.declaredMeshMillimeters`}
           readOnly={readOnly}
           unit="mm"
         />
@@ -32,14 +32,14 @@ export function NetFields({ gear, gearOnboard, index, readOnly = false, typedErr
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Maillage mesuré"
-          name={`gearOnboard[${index}].control.controlledMeshMm`}
+          name={`gearOnboard[${index}].control.controlledMeshMillimeters`}
           readOnly={readOnly}
           unit="mm"
         />
         <FormikNumberInput
           isErrorMessageHidden
           label="Longueur déclarée"
-          name={`gearOnboard[${index}].control.declaredLengthM`}
+          name={`gearOnboard[${index}].control.declaredLengthMeters`}
           readOnly={readOnly}
           unit="m"
         />
@@ -48,28 +48,28 @@ export function NetFields({ gear, gearOnboard, index, readOnly = false, typedErr
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Longueur mesurée"
-          name={`gearOnboard[${index}].control.controlledLengthM`}
+          name={`gearOnboard[${index}].control.controlledLengthMeters`}
           readOnly={readOnly}
           unit="m"
         />
       </StyledFieldGroup>
-      {getGearControlError(typedError, index, 'control.declaredMeshMm') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.declaredMeshMm')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredMeshMillimeters') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredMeshMillimeters')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.controlledMeshMm') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.controlledMeshMm')}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledMeshMillimeters') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledMeshMillimeters')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.declaredLengthM') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.declaredLengthM')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredLengthMeters') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredLengthMeters')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.controlledLengthM') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.controlledLengthM')}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledLengthMeters') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledLengthMeters')}</FieldError>
       )}
       <StyledFieldGroup isInline>
         <FormikNumberInput
           isErrorMessageHidden
           label="Hauteur de chute decl."
-          name={`gearOnboard[${index}].control.declaredDropHeightM`}
+          name={`gearOnboard[${index}].control.declaredDropHeightMeters`}
           readOnly={readOnly}
           unit="m"
         />
@@ -78,16 +78,16 @@ export function NetFields({ gear, gearOnboard, index, readOnly = false, typedErr
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Hauteur de chute mes."
-          name={`gearOnboard[${index}].control.controlledDropHeightM`}
+          name={`gearOnboard[${index}].control.controlledDropHeightMeters`}
           readOnly={readOnly}
           unit="m"
         />
       </StyledFieldGroup>
-      {getGearControlError(typedError, index, 'control.declaredDropHeightM') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.declaredDropHeightM')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredDropHeightMeters') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredDropHeightMeters')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.controlledDropHeightM') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.controlledDropHeightM')}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledDropHeightMeters') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledDropHeightMeters')}</FieldError>
       )}
     </FieldGroup>
   )

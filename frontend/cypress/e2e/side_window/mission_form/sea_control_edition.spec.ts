@@ -55,8 +55,8 @@ context('Side Window > Mission Form > Sea Control Edition', () => {
             {
               comments: null,
               control: {
-                controlledMeshMm: null,
-                declaredMeshMm: null,
+                controlledMeshMillimeters: null,
+                declaredMeshMillimeters: null,
                 type: 'TRAWL'
               },
               gearCode: 'PTM',
@@ -149,8 +149,8 @@ context('Side Window > Mission Form > Sea Control Edition', () => {
             {
               comments: null,
               control: {
-                controlledMeshMm: null,
-                declaredMeshMm: 70,
+                controlledMeshMillimeters: null,
+                declaredMeshMillimeters: 70,
                 type: 'TRAWL'
               },
               gearCode: 'OTB',

@@ -426,8 +426,8 @@ expected_loaded_mission_actions_df = (
                             "gearWasControlled": None,
                             "control": {
                                 "type": "DREDGE",
-                                "declaredRingsDiameterMm": 96.0,
-                                "controlledRingsDiameterMm": 96.0,
+                                "declaredRingsDiameterMillimeters": 96.0,
+                                "controlledRingsDiameterMillimeters": 96.0,
                             },
                         }
                     ],
@@ -455,8 +455,8 @@ expected_loaded_mission_actions_df = (
                             "gearWasControlled": True,
                             "control": {
                                 "type": "NET",
-                                "declaredMeshMm": 100.0,
-                                "controlledMeshMm": 105.0,
+                                "declaredMeshMillimeters": 100.0,
+                                "controlledMeshMillimeters": 105.0,
                             },
                         },
                         {
@@ -464,8 +464,8 @@ expected_loaded_mission_actions_df = (
                             "gearWasControlled": True,
                             "control": {
                                 "type": "NET",
-                                "declaredMeshMm": 100.0,
-                                "controlledMeshMm": 104.0,
+                                "declaredMeshMillimeters": 100.0,
+                                "controlledMeshMillimeters": 104.0,
                             },
                         },
                         {
@@ -473,8 +473,8 @@ expected_loaded_mission_actions_df = (
                             "gearWasControlled": True,
                             "control": {
                                 "type": "NET",
-                                "declaredMeshMm": 90.0,
-                                "controlledMeshMm": 93.0,
+                                "declaredMeshMillimeters": 90.0,
+                                "controlledMeshMillimeters": 93.0,
                             },
                         },
                     ],
@@ -484,8 +484,8 @@ expected_loaded_mission_actions_df = (
                             "gearWasControlled": True,
                             "control": {
                                 "type": "TRAWL",
-                                "declaredMeshMm": 40.0,
-                                "controlledMeshMm": 38.5,
+                                "declaredMeshMillimeters": 40.0,
+                                "controlledMeshMillimeters": 38.5,
                             },
                         },
                         {
@@ -505,8 +505,8 @@ expected_loaded_mission_actions_df = (
                             "control": {
                                 "type": "OTT",
                                 "port": {
-                                    "declaredMeshMm": 80.0,
-                                    "controlledMeshMm": 85.2,
+                                    "declaredMeshMillimeters": 80.0,
+                                    "controlledMeshMillimeters": 85.2,
                                 },
                                 "starboard": {},
                             },
@@ -517,8 +517,8 @@ expected_loaded_mission_actions_df = (
                             "control": {
                                 "type": "OTT",
                                 "port": {
-                                    "declaredMeshMm": 80.0,
-                                    "controlledMeshMm": 85.2,
+                                    "declaredMeshMillimeters": 80.0,
+                                    "controlledMeshMillimeters": 85.2,
                                 },
                                 "starboard": {},
                             },
@@ -528,7 +528,7 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "GNS",
                             "gearWasControlled": False,
-                            "control": {"type": "NET", "declaredMeshMm": 90.0},
+                            "control": {"type": "NET", "declaredMeshMillimeters": 90.0},
                         },
                         {
                             "gearCode": "TBN",

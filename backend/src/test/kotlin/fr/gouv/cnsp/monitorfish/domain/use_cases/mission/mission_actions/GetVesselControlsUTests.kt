@@ -113,7 +113,7 @@ class GetVesselControlsUTests {
             val gearControl = GearControl()
             gearControl.gearWasControlled = true
             gearControl.gearCode = "OTB"
-            gearControl.control = TrawlData(declaredMeshMm = 60.0, controlledMeshMm = 58.6)
+            gearControl.control = TrawlData(declaredMeshMillimeters = 60.0, controlledMeshMillimeters = 58.6)
             val gearControls = listOf(gearControl)
 
             val infraction = Infraction(natinf = 12345)

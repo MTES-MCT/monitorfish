@@ -5,8 +5,8 @@ SELECT
     fao_area,
     gear->>'gearCode' gear,
     COALESCE(
-        (gear_mesh_control.mesh_control->>'controlledMeshMm')::DOUBLE PRECISION,
-        (gear_mesh_control.mesh_control->>'declaredMeshMm')::DOUBLE PRECISION
+        (gear_mesh_control.mesh_control->>'controlledMeshMillimeters')::DOUBLE PRECISION,
+        (gear_mesh_control.mesh_control->>'declaredMeshMillimeters')::DOUBLE PRECISION
     ) mesh,
     spe->>'speciesCode' species,
     species.scip_species_type,
@@ -35,8 +35,8 @@ LEFT JOIN LATERAL (
         CASE
             WHEN gear_control.control_node->>'type' = 'OTT' THEN gear_control.control_node->'port'
             WHEN gear_control.control_node->>'type' = 'DREDGE' THEN jsonb_strip_nulls(jsonb_build_object(
-                'declaredMeshMm', gear_control.control_node->'declaredRingsDiameterMm',
-                'controlledMeshMm', gear_control.control_node->'controlledRingsDiameterMm'
+                'declaredMeshMillimeters', gear_control.control_node->'declaredRingsDiameterMillimeters',
+                'controlledMeshMillimeters', gear_control.control_node->'controlledRingsDiameterMillimeters'
             ))
             ELSE gear_control.control_node
         END AS mesh_control

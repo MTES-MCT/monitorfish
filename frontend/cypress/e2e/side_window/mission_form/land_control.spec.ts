@@ -229,8 +229,8 @@ context('Side Window > Mission Form > Land Control', () => {
             {
               comments: null,
               control: {
-                controlledMeshMm: null,
-                declaredMeshMm: 70,
+                controlledMeshMillimeters: null,
+                declaredMeshMillimeters: 70,
                 type: 'TRAWL'
               },
               gearCode: 'OTB',

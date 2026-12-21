@@ -872,7 +872,7 @@ class MissionActionsControllerITests {
                 gearName = null,
                 gearWasControlled = false,
                 comments = null,
-                control = objectMapper.readTree("""{"type":"TRAWL","declaredMeshMm":{"invalid":true}}"""),
+                control = objectMapper.readTree("""{"type":"TRAWL","declaredMeshMillimeters":{"invalid":true}}"""),
             )
 
         // When

@@ -20,7 +20,7 @@ export function LinesFields({ gearOnboard, index, readOnly = false, typedError }
         <FormikNumberInput
           isErrorMessageHidden
           label="Longueur déclarée"
-          name={`gearOnboard[${index}].control.declaredLengthM`}
+          name={`gearOnboard[${index}].control.declaredLengthMeters`}
           readOnly={readOnly}
           unit="m"
         />
@@ -29,7 +29,7 @@ export function LinesFields({ gearOnboard, index, readOnly = false, typedError }
           isErrorMessageHidden
           isUndefinedWhenDisabled
           label="Longueur mesurée"
-          name={`gearOnboard[${index}].control.controlledLengthM`}
+          name={`gearOnboard[${index}].control.controlledLengthMeters`}
           readOnly={readOnly}
           unit="m"
         />
@@ -40,11 +40,11 @@ export function LinesFields({ gearOnboard, index, readOnly = false, typedError }
           readOnly={readOnly}
         />
       </StyledFieldGroup>
-      {getGearControlError(typedError, index, 'control.declaredLengthM') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.declaredLengthM')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredLengthMeters') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredLengthMeters')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.controlledLengthM') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.controlledLengthM')}</FieldError>
+      {getGearControlError(typedError, index, 'control.controlledLengthMeters') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.controlledLengthMeters')}</FieldError>
       )}
       {getGearControlError(typedError, index, 'control.declaredHooksCount') && (
         <FieldError>{getGearControlError(typedError, index, 'control.declaredHooksCount')}</FieldError>

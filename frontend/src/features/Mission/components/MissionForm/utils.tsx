@@ -255,7 +255,8 @@ export function getGearControlError(
 
 /**
  * Returns the declared and controlled mesh of a gear control, reading the relevant `control` variant
- * (for OTT the port side, matching the pre-union "primary" mesh fields).
+ * (for OTT the port side, matching the pre-union "primary" mesh fields; for DREDGE, the rings
+ * diameter, which replaces the legacy mesh fields).
  */
 export function getGearControlMeshMeasurements(gearControl: MissionAction.GearControl | undefined): {
   controlledMesh: number | undefined
@@ -277,6 +278,12 @@ export function getGearControlMeshMeasurements(gearControl: MissionAction.GearCo
       return {
         controlledMesh: gearControl.control.port.controlledMeshMm,
         declaredMesh: gearControl.control.port.declaredMeshMm
+      }
+
+    case GearControlType.DREDGE:
+      return {
+        controlledMesh: gearControl.control.controlledRingsDiameterMm,
+        declaredMesh: gearControl.control.declaredRingsDiameterMm
       }
 
     default:

@@ -164,6 +164,7 @@ const controlTypeValidator = (controlType: GearControlType) =>
   string().required(HIDDEN_ERROR).oneOf([controlType], HIDDEN_ERROR)
 
 const MESH_REQUIRED_MESSAGE = 'Au moins un maillage déclaré ou contrôlé est requis pour cet engin.'
+const RING_DIAMETER_REQUIRED_MESSAGE = "Au moins un diamètre d'anneaux déclaré ou mesuré est requis pour cet engin."
 
 function isMeshRequiredForGear(gearCode: string): boolean {
   const { gears } = mainStore.getState().gear
@@ -172,12 +173,21 @@ function isMeshRequiredForGear(gearCode: string): boolean {
   return !!gear?.isMeshRequiredForSegment
 }
 
-function makeDeclaredMeshSchema(label: string, gearCode: string) {
-  return positiveNumber(label).when('controlledMeshMm', {
-    is: (controlledMeshMm: number | undefined) => controlledMeshMm === undefined,
-    then: schema => (isMeshRequiredForGear(gearCode) ? schema.required(MESH_REQUIRED_MESSAGE) : schema.notRequired()),
+function makeDeclaredMeasurementSchema(
+  label: string,
+  gearCode: string,
+  controlledFieldName: string,
+  requiredMessage: string
+) {
+  return positiveNumber(label).when(controlledFieldName, {
+    is: (controlledValue: number | undefined) => controlledValue === undefined,
+    then: schema => (isMeshRequiredForGear(gearCode) ? schema.required(requiredMessage) : schema.notRequired()),
     otherwise: schema => schema.notRequired()
   })
+}
+
+function makeDeclaredMeshSchema(label: string, gearCode: string) {
+  return makeDeclaredMeasurementSchema(label, gearCode, 'controlledMeshMm', MESH_REQUIRED_MESSAGE)
 }
 
 function makeTrawlControlSchema(gearCode: string) {
@@ -240,9 +250,14 @@ function makeTrapControlSchema() {
   })
 }
 
-function makeDredgeControlSchema() {
+function makeDredgeControlSchema(gearCode: string) {
   return object({
-    declaredRingsDiameterMm: positiveNumber('Diamètre des anneaux déclaré'),
+    declaredRingsDiameterMm: makeDeclaredMeasurementSchema(
+      'Diamètre des anneaux déclaré',
+      gearCode,
+      'controlledRingsDiameterMm',
+      RING_DIAMETER_REQUIRED_MESSAGE
+    ),
     controlledRingsDiameterMm: positiveNumber('Diamètre des anneaux mesuré'),
     declaredTeethSpacingCm: positiveNumber('Écartement des dents déclaré'),
     controlledTeethSpacingCm: positiveNumber('Écartement des dents mesuré'),
@@ -276,7 +291,7 @@ function makeControlSchema(controlType: GearControlType, gearCode: string) {
       return makeTrapControlSchema()
 
     case GearControlType.DREDGE:
-      return makeDredgeControlSchema()
+      return makeDredgeControlSchema(gearCode)
 
     default:
       return makeEmptyControlSchema()

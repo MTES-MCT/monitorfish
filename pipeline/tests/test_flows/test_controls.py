@@ -426,6 +426,8 @@ expected_loaded_mission_actions_df = (
                             "gearWasControlled": None,
                             "control": {
                                 "type": "DREDGE",
+                                "declaredRingsDiameterMm": 96.0,
+                                "controlledRingsDiameterMm": 96.0,
                             },
                         }
                     ],

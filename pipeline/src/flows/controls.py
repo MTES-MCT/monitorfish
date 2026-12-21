@@ -164,6 +164,12 @@ def _build_gear_control(
         control = {"type": "OTT", "port": mesh_control, "starboard": {}}
     elif control_type in ("TRAWL", "NET"):
         control = {"type": control_type, **mesh_control}
+    elif control_type == "DREDGE":
+        control = {"type": control_type}
+        if pd.notna(declared_mesh):
+            control["declaredRingsDiameterMm"] = float(declared_mesh)
+        if pd.notna(controlled_mesh):
+            control["controlledRingsDiameterMm"] = float(controlled_mesh)
     else:
         control = {"type": control_type}
 

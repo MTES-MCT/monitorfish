@@ -5,21 +5,23 @@ import styled from 'styled-components'
 import { FieldGroup } from '../../../shared/FieldGroup'
 import { getGearControlError } from '../../../utils'
 
+import type { Gear } from 'domain/types/Gear'
 import type { PartialDeep } from 'type-fest'
 
 type DredgesFieldsProps = Readonly<{
+  gear: Gear | undefined
   gearOnboard: MissionAction.GearControl
   index: number
   readOnly?: boolean
   typedError: PartialDeep<MissionAction.GearControl>[] | undefined
 }>
-export function DredgesFields({ gearOnboard, index, readOnly = false, typedError }: DredgesFieldsProps) {
+export function DredgesFields({ gear, gearOnboard, index, readOnly = false, typedError }: DredgesFieldsProps) {
   return (
     <>
       <StyledFieldGroup isInline>
         <FormikNumberInput
-          // isRequired={!!gear?.isMeshRequiredForSegment} TODO: check if this should be set, also check where the previous mesh fieds map
           isErrorMessageHidden
+          isRequired={!!gear?.isMeshRequiredForSegment}
           label="Diamètre anneaux decl."
           name={`gearOnboard[${index}].control.declaredRingsDiameterMm`}
           readOnly={readOnly}

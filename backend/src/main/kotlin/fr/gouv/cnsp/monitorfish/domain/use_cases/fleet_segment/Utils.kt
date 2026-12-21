@@ -2,6 +2,7 @@ package fr.gouv.cnsp.monitorfish.domain.use_cases.fleet_segment
 
 import fr.gouv.cnsp.monitorfish.domain.entities.fao_area.FaoArea
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookFishingCatch
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DredgeData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.NetData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.OttData
@@ -63,6 +64,7 @@ private fun GearControl.mesh(): Double? =
         is TrawlData -> control.controlledMeshMm ?: control.declaredMeshMm
         is NetData -> control.controlledMeshMm ?: control.declaredMeshMm
         is OttData -> control.port.controlledMeshMm ?: control.port.declaredMeshMm
+        is DredgeData -> control.controlledRingsDiameterMm ?: control.declaredRingsDiameterMm
         else -> null
     }
 

@@ -34,6 +34,10 @@ LEFT JOIN LATERAL (
     SELECT
         CASE
             WHEN gear_control.control_node->>'type' = 'OTT' THEN gear_control.control_node->'port'
+            WHEN gear_control.control_node->>'type' = 'DREDGE' THEN jsonb_strip_nulls(jsonb_build_object(
+                'declaredMeshMm', gear_control.control_node->'declaredRingsDiameterMm',
+                'controlledMeshMm', gear_control.control_node->'controlledRingsDiameterMm'
+            ))
             ELSE gear_control.control_node
         END AS mesh_control
 ) gear_mesh_control ON true

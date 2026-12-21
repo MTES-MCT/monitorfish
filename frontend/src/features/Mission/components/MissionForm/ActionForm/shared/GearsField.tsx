@@ -68,7 +68,15 @@ function renderGearFields(
       return <TrapsFields gearOnboard={gearOnboard} index={index} readOnly={readOnly} typedError={typedError} />
 
     case GearControlType.DREDGE:
-      return <DredgesFields gearOnboard={gearOnboard} index={index} readOnly={readOnly} typedError={typedError} />
+      return (
+        <DredgesFields
+          gear={gear}
+          gearOnboard={gearOnboard}
+          index={index}
+          readOnly={readOnly}
+          typedError={typedError}
+        />
+      )
 
     case GearControlType.OTT:
       return (

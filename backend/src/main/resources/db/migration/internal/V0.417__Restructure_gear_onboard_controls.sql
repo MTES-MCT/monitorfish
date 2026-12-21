@@ -7,11 +7,11 @@
 -- length, drop height, hooks, traps, rings, teeth and the OTT starboard side) do not exist in existing data
 -- and are therefore not migrated.
 --
+-- Dredge mesh: on master, "Dragues" stored their ring diameter in the generic `declaredMesh`/
+-- `controlledMesh` fields. These are migrated to `declaredRingsDiameterMm`/`controlledRingsDiameterMm`.
+--
 -- Fields that are deliberately dropped (not carried over into the new shape):
 --   - `hasUncontrolledMesh`: removed from the model with no replacement.
---   - Dredge mesh: on master, "Dragues" stored their measurement in the generic `declaredMesh`/
---     `controlledMesh` fields. These are currently dropped because the correct target among the new
---     dedicated `declaredRingsDiameterMm`/`declaredTeethSpacingCm` fields is still to be confirmed (TODO).
 --
 -- ⚠️ FROZEN SNAPSHOT: the `control_type` CASE backfill below mirrors
 -- `pipeline/src/data/fishing_gear_control_types.csv` at the time this migration was written.
@@ -66,6 +66,10 @@ SET gear_onboard =
                             with_trawl_control.trawl_control
                                 - 'declaredAverageWireThicknessMm'
                                 - 'declaredWireType'
+                        WHEN 'DREDGE' THEN jsonb_strip_nulls(jsonb_build_object(
+                            'declaredRingsDiameterMm', with_trawl_control.gear->'declaredMesh',
+                            'controlledRingsDiameterMm', with_trawl_control.gear->'controlledMesh'
+                        ))
                         ELSE '{}'::jsonb
                     END AS control
                 FROM (
@@ -128,6 +132,10 @@ controls_gears AS (
                 gear->>'gearCode' AS gear_code,
                 CASE
                     WHEN gear_control->>'type' = 'OTT' THEN gear_control->'port'
+                    WHEN gear_control->>'type' = 'DREDGE' THEN jsonb_strip_nulls(jsonb_build_object(
+                        'declaredMeshMm', gear_control->'declaredRingsDiameterMm',
+                        'controlledMeshMm', gear_control->'controlledRingsDiameterMm'
+                    ))
                     ELSE gear_control
                 END AS mesh_control
             FROM mission_actions

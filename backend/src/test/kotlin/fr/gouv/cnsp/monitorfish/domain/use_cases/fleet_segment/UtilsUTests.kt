@@ -3,6 +3,7 @@ package fr.gouv.cnsp.monitorfish.domain.use_cases.fleet_segment
 import fr.gouv.cnsp.monitorfish.domain.entities.fao_area.FaoArea
 import fr.gouv.cnsp.monitorfish.domain.entities.fleet_segment.ScipSpeciesType
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookFishingCatch
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DredgeData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.NetData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.SpeciesOnboardControl
@@ -614,5 +615,30 @@ class UtilsUTests {
         assertThat(speciesCatches)
             .usingRecursiveFieldByFieldElementComparator()
             .containsExactlyElementsOf(expectedResults)
+    }
+
+    @Test
+    fun `getSpeciesCatchesForSegmentCalculation Should use the rings diameter as mesh for a dredge`() {
+        // Given
+        val gears =
+            listOf(
+                GearControl().also {
+                    it.gearCode = "DRB"
+                    it.control = DredgeData(declaredRingsDiameterMm = 100.0)
+                },
+            )
+
+        // When
+        val speciesCatches =
+            getSpeciesCatchesForSegmentCalculation(
+                listOf("27.7.a"),
+                gears,
+                listOf(),
+                listOf(),
+            )
+
+        // Then
+        assertThat(speciesCatches).hasSize(1)
+        assertThat(speciesCatches.first().mesh).isEqualTo(100.0)
     }
 }

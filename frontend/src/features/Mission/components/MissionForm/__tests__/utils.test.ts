@@ -4,6 +4,7 @@ import { GearControlType } from 'domain/types/GearControlType'
 
 import { MissionAction } from '../../../missionAction.types'
 import {
+  getGearControlMeshMeasurements,
   getMissionActionsToCreateUpdateOrDelete,
   getMissionDataFromMissionFormValues,
   getUpdatedMissionFromMissionMainFormValues,
@@ -566,6 +567,29 @@ describe('features/Mission/components/MissionForm/utils', () => {
     expect(hasApplicableLastHaulGear([{ gearCode: 'NO' }], gears)).toBe(false)
     expect(hasApplicableLastHaulGear([{ gearCode: 'OTB' }], gears)).toBe(true)
     expect(hasApplicableLastHaulGear([{ gearCode: 'OTB' }, { gearCode: 'DRB' }], gears)).toBe(true)
+  })
+})
+
+describe('features/Mission/components/MissionForm/utils.getGearControlMeshMeasurements()', () => {
+  it('Should read the rings diameter for a DREDGE gear control', () => {
+    // Given
+    const gearControl = {
+      control: {
+        controlledRingsDiameterMm: 105,
+        declaredRingsDiameterMm: 100,
+        type: GearControlType.DREDGE
+      },
+      gearCode: 'DRB'
+    } as MissionAction.GearControl
+
+    // When
+    const measurements = getGearControlMeshMeasurements(gearControl)
+
+    // Then
+    expect(measurements).toStrictEqual({
+      controlledMesh: 105,
+      declaredMesh: 100
+    })
   })
 })
 

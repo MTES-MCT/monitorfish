@@ -23,6 +23,12 @@ jest.mock('store/index', () => ({
             code: 'LLS',
             controlType: GearControlType.LINE,
             isMeshRequiredForSegment: true
+          },
+          {
+            category: 'Dragues',
+            code: 'DRB',
+            controlType: GearControlType.DREDGE,
+            isMeshRequiredForSegment: true
           }
         ]
       },
@@ -182,6 +188,26 @@ describe('ActionForm/schemas', () => {
           gearWasControlled: true
         })
       ).toBe(false)
+    })
+
+    it('should fail validation with a message When no rings diameter is filled for a dredge requiring a mesh', () => {
+      expect(() =>
+        makeGearOnboardSchema(false).validateSync({
+          control: { type: GearControlType.DREDGE },
+          gearCode: 'DRB',
+          gearWasControlled: true
+        })
+      ).toThrow("Au moins un diamètre d'anneaux déclaré ou mesuré est requis pour cet engin.")
+    })
+
+    it('should pass validation When only the controlled rings diameter is filled for a dredge requiring a mesh', () => {
+      expect(
+        makeGearOnboardSchema(false).isValidSync({
+          control: { controlledRingsDiameterMm: 80, type: GearControlType.DREDGE },
+          gearCode: 'DRB',
+          gearWasControlled: true
+        })
+      ).toBe(true)
     })
   })
 

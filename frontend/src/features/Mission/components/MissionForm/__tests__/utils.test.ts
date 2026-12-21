@@ -4,6 +4,7 @@ import { GearControlType } from 'domain/types/GearControlType'
 
 import { MissionAction } from '../../../missionAction.types'
 import {
+  getGearControlMesh,
   getGearControlMeshMeasurements,
   getMissionActionsToCreateUpdateOrDelete,
   getMissionDataFromMissionFormValues,
@@ -567,6 +568,44 @@ describe('features/Mission/components/MissionForm/utils', () => {
     expect(hasApplicableLastHaulGear([{ gearCode: 'NO' }], gears)).toBe(false)
     expect(hasApplicableLastHaulGear([{ gearCode: 'OTB' }], gears)).toBe(true)
     expect(hasApplicableLastHaulGear([{ gearCode: 'OTB' }, { gearCode: 'DRB' }], gears)).toBe(true)
+  })
+})
+
+describe('features/Mission/components/MissionForm/utils.getGearControlMesh()', () => {
+  it('Should take the smallest mesh of both sides for an OTT gear control', () => {
+    // Given
+    const gearControl = {
+      control: {
+        port: { controlledMeshMillimeters: 90 },
+        starboard: { declaredMeshMillimeters: 80 },
+        type: GearControlType.OTT
+      },
+      gearCode: 'OTT'
+    } as MissionAction.GearControl
+
+    // When
+    const mesh = getGearControlMesh(gearControl)
+
+    // Then
+    expect(mesh).toBe(80)
+  })
+
+  it('Should use the only filled side for an OTT gear control', () => {
+    // Given
+    const gearControl = {
+      control: {
+        port: { declaredMeshMillimeters: 70 },
+        starboard: {},
+        type: GearControlType.OTT
+      },
+      gearCode: 'OTT'
+    } as MissionAction.GearControl
+
+    // When
+    const mesh = getGearControlMesh(gearControl)
+
+    // Then
+    expect(mesh).toBe(70)
   })
 })
 

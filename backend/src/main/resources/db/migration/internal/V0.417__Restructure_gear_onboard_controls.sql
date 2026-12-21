@@ -131,7 +131,16 @@ controls_gears AS (
                 id,
                 gear->>'gearCode' AS gear_code,
                 CASE
-                    WHEN gear_control->>'type' = 'OTT' THEN gear_control->'port'
+                    WHEN gear_control->>'type' = 'OTT' THEN jsonb_strip_nulls(jsonb_build_object(
+                        'declaredMeshMillimeters', LEAST(
+                            (gear_control->'port'->>'declaredMeshMillimeters')::DOUBLE PRECISION,
+                            (gear_control->'starboard'->>'declaredMeshMillimeters')::DOUBLE PRECISION
+                        ),
+                        'controlledMeshMillimeters', LEAST(
+                            (gear_control->'port'->>'controlledMeshMillimeters')::DOUBLE PRECISION,
+                            (gear_control->'starboard'->>'controlledMeshMillimeters')::DOUBLE PRECISION
+                        )
+                    ))
                     WHEN gear_control->>'type' = 'DREDGE' THEN jsonb_strip_nulls(jsonb_build_object(
                         'declaredMeshMillimeters', gear_control->'declaredRingsDiameterMillimeters',
                         'controlledMeshMillimeters', gear_control->'controlledRingsDiameterMillimeters'

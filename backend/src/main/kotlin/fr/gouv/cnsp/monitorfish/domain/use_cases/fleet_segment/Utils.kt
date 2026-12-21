@@ -63,7 +63,12 @@ private fun GearControl.mesh(): Double? =
     when (val control = control) {
         is TrawlData -> control.controlledMeshMillimeters ?: control.declaredMeshMillimeters
         is NetData -> control.controlledMeshMillimeters ?: control.declaredMeshMillimeters
-        is OttData -> control.port.controlledMeshMillimeters ?: control.port.declaredMeshMillimeters
+        is OttData ->
+            listOfNotNull(
+                control.port.controlledMeshMillimeters ?: control.port.declaredMeshMillimeters,
+                control.starboard.controlledMeshMillimeters ?: control.starboard.declaredMeshMillimeters,
+            ).minOrNull()
+
         is DredgeData -> control.controlledRingsDiameterMillimeters ?: control.declaredRingsDiameterMillimeters
         else -> null
     }

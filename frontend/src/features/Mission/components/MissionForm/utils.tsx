@@ -255,8 +255,8 @@ export function getGearControlError(
 
 /**
  * Returns the declared and controlled mesh of a gear control, reading the relevant `control` variant
- * (for OTT the port side, matching the pre-union "primary" mesh fields; for DREDGE, the rings
- * diameter, which replaces the legacy mesh fields).
+ * (for OTT the port side, matching the pre-union "primary" mesh fields; the vessel fiche displays
+ * both sides explicitly; for DREDGE, the rings diameter, which replaces the legacy mesh fields).
  */
 export function getGearControlMeshMeasurements(gearControl: MissionAction.GearControl | undefined): {
   controlledMesh: number | undefined
@@ -292,10 +292,24 @@ export function getGearControlMeshMeasurements(gearControl: MissionAction.GearCo
 }
 
 /**
- * Returns the effective mesh of a gear control (controlled, falling back to declared), mirroring the
- * backend `GearControl.mesh()` helper used for fleet segment calculation.
+ * Returns the effective mesh of a gear control (controlled, falling back to declared; for OTT, the
+ * smallest effective mesh of both sides), mirroring the backend `GearControl.mesh()` helper used
+ * for fleet segment calculation.
  */
 export function getGearControlMesh(gearControl: MissionAction.GearControl | undefined): number | undefined {
+  if (!gearControl) {
+    return undefined
+  }
+
+  if (gearControl.control.type === GearControlType.OTT) {
+    const meshes = [
+      gearControl.control.port.controlledMeshMillimeters ?? gearControl.control.port.declaredMeshMillimeters,
+      gearControl.control.starboard.controlledMeshMillimeters ?? gearControl.control.starboard.declaredMeshMillimeters
+    ].filter((mesh): mesh is number => mesh !== undefined)
+
+    return meshes.length > 0 ? Math.min(...meshes) : undefined
+  }
+
   const { controlledMesh, declaredMesh } = getGearControlMeshMeasurements(gearControl)
 
   return controlledMesh ?? declaredMesh

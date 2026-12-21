@@ -6,6 +6,7 @@ import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookFishingCatch
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DredgeData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.NetData
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.OttData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.SpeciesOnboardControl
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlData
 import fr.gouv.cnsp.monitorfish.domain.entities.species.Species
@@ -615,6 +616,43 @@ class UtilsUTests {
         assertThat(speciesCatches)
             .usingRecursiveFieldByFieldElementComparator()
             .containsExactlyElementsOf(expectedResults)
+    }
+
+    @Test
+    fun `getSpeciesCatchesForSegmentCalculation Should use the smallest mesh of both sides for an OTT`() {
+        // Given
+        val gears =
+            listOf(
+                GearControl().also {
+                    it.gearCode = "OTT"
+                    it.control =
+                        OttData(
+                            port = TrawlData(controlledMeshMillimeters = 90.0),
+                            starboard = TrawlData(declaredMeshMillimeters = 80.0),
+                        )
+                },
+                GearControl().also {
+                    it.gearCode = "OTT"
+                    it.control =
+                        OttData(
+                            port = TrawlData(declaredMeshMillimeters = 70.0),
+                            starboard = TrawlData(),
+                        )
+                },
+            )
+
+        // When
+        val speciesCatches =
+            getSpeciesCatchesForSegmentCalculation(
+                listOf("27.7.a"),
+                gears,
+                listOf(),
+                listOf(),
+            )
+
+        // Then
+        assertThat(speciesCatches).hasSize(2)
+        assertThat(speciesCatches.map { it.mesh }).containsExactly(80.0, 70.0)
     }
 
     @Test

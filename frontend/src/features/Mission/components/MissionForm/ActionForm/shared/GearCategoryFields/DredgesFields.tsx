@@ -70,7 +70,7 @@ export function DredgesFields({ gear, gearOnboard, index, readOnly = false, type
         <FormikNumberInput
           isErrorMessageHidden
           label="Nombre de bâtons"
-          name={`gearOnboard[${index}].control.declaredGaffsCount`}
+          name={`gearOnboard[${index}].control.declaredBarsCount`}
           readOnly={readOnly}
         />
         <FormikNumberInput
@@ -83,8 +83,8 @@ export function DredgesFields({ gear, gearOnboard, index, readOnly = false, type
       {getGearControlError(typedError, index, 'control.declaredDredgesCount') && (
         <FieldError>{getGearControlError(typedError, index, 'control.declaredDredgesCount')}</FieldError>
       )}
-      {getGearControlError(typedError, index, 'control.declaredGaffsCount') && (
-        <FieldError>{getGearControlError(typedError, index, 'control.declaredGaffsCount')}</FieldError>
+      {getGearControlError(typedError, index, 'control.declaredBarsCount') && (
+        <FieldError>{getGearControlError(typedError, index, 'control.declaredBarsCount')}</FieldError>
       )}
     </>
   )

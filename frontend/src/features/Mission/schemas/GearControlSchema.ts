@@ -60,8 +60,8 @@ const trapControlSchema = z.object({
 const dredgeControlSchema = z.object({
   controlledRingsDiameterMm: numberOrUndefined,
   controlledTeethSpacingCm: numberOrUndefined,
+  declaredBarsCount: numberOrUndefined,
   declaredDredgesCount: numberOrUndefined,
-  declaredGaffsCount: numberOrUndefined,
   declaredRingsDiameterMm: numberOrUndefined,
   declaredTeethSpacingCm: numberOrUndefined,
   type: z.literal(GearControlType.DREDGE)

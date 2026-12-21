@@ -219,8 +219,8 @@ export function makeEmptyGearControlData(
       return {
         controlledRingsDiameterMm: undefined,
         controlledTeethSpacingCm: undefined,
+        declaredBarsCount: undefined,
         declaredDredgesCount: undefined,
-        declaredGaffsCount: undefined,
         declaredRingsDiameterMm: undefined,
         declaredTeethSpacingCm: undefined,
         type: GearControlType.DREDGE

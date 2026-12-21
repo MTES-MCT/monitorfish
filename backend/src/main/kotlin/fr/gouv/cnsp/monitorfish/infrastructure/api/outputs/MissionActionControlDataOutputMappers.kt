@@ -76,7 +76,7 @@ private fun GearControlData.toContractData(): ContractGearControlData =
                 controlledRingsDiameterMm = controlledRingsDiameterMm,
                 declaredTeethSpacingCm = declaredTeethSpacingCm,
                 controlledTeethSpacingCm = controlledTeethSpacingCm,
-                declaredGaffsCount = declaredGaffsCount,
+                declaredBarsCount = declaredBarsCount,
                 declaredDredgesCount = declaredDredgesCount,
             )
 

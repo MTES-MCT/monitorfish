@@ -49,7 +49,7 @@ data class DredgeData(
     val controlledRingsDiameterMm: Double? = null,
     val declaredTeethSpacingCm: Double? = null,
     val controlledTeethSpacingCm: Double? = null,
-    val declaredGaffsCount: Int? = null,
+    val declaredBarsCount: Int? = null,
     val declaredDredgesCount: Int? = null,
 ) : GearControlData()
 

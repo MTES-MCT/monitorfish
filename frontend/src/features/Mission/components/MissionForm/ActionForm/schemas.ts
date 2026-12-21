@@ -261,7 +261,7 @@ function makeDredgeControlSchema(gearCode: string) {
     controlledRingsDiameterMm: positiveNumber('Diamètre des anneaux mesuré'),
     declaredTeethSpacingCm: positiveNumber('Écartement des dents déclaré'),
     controlledTeethSpacingCm: positiveNumber('Écartement des dents mesuré'),
-    declaredGaffsCount: positiveInteger('Nombre de bâtons'),
+    declaredBarsCount: positiveInteger('Nombre de bâtons'),
     declaredDredgesCount: positiveInteger('Nombre de dragues'),
     type: controlTypeValidator(GearControlType.DREDGE)
   })

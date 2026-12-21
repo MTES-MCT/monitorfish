@@ -18,7 +18,8 @@ if git diff --cached --name-only --diff-filter=ACMR -- \
   'pipeline/src/data/fishing_gear_codes.csv' \
   'pipeline/src/data/fishing_gear_control_types.csv' \
   'frontend/scripts/generate_fishing_gear_codes.js' \
-  'backend/src/main/resources/db/testdata/V666.4__Insert_fishing_gear_codes.sql' | grep -q .; then
+  'backend/src/main/resources/db/testdata/V666.4__Insert_fishing_gear_codes.sql' \
+  'pipeline/tests/test_data/remote_database/V666.10__Reset_test_fishing_gear_codes.sql' | grep -q .; then
   (cd ./frontend && npm run check:testdata)
 fi
 
@@ -37,5 +38,5 @@ if git diff --cached --name-only --diff-filter=ACMR -- 'pipeline/*.py' | grep -q
     PRE_COMMIT="$(poetry -C pipeline env info -p)/bin/pre-commit"
   fi
   $PRE_COMMIT hook-impl --config=pipeline/.pre-commit-config.yaml --hook-type=pre-commit \
-    --hook-dir "$(git rev-parse --git-path hooks)" -- 
+    --hook-dir "$(git rev-parse --git-path hooks)" --
 fi

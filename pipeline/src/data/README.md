@@ -9,7 +9,7 @@ The mapping is consumed by:
 
 - the backend validation/serialization (`Gear.controlType`),
 - the pipeline flows (`fishing_gear_codes_flow`, `controls_flow`),
-- the generated test data (`backend/src/main/resources/db/testdata/V666.4__Insert_fishing_gear_codes.sql`).
+- the generated test data (`backend/src/main/resources/db/testdata/V666.4__Insert_fishing_gear_codes.sql` and `pipeline/tests/test_data/remote_database/V666.10__Reset_test_fishing_gear_codes.sql`).
 
 ### ⚠️ Changing a control category/type
 

@@ -809,6 +809,25 @@ def load_facades_zee_fr_shom(facades_zee_fr_shom: pd.DataFrame):
     )
 
 
+@task()
+def extract_layers_metabase_analytics() -> pd.DataFrame:
+    return extract("monitorfish_local", "cross/layers_metabase_analytics.sql")
+
+
+@task()
+def load_layers_metabase_analytics(layers_metabase_analytics: pd.DataFrame):
+    logger = get_run_logger()
+    load(
+        layers_metabase_analytics,
+        table_name="layers_metabase_analytics",
+        schema="public",
+        db_name="monitorfish_remote",
+        logger=logger,
+        how="replace",
+        replace_with_truncate=True,
+    )
+
+
 @flow(
     name="Monitorfish - Administrative areas",
     on_failure=[report_flow_failure_to_sentry],
@@ -942,3 +961,6 @@ def admin_areas_flow():
 
     facades_zee_fr_shom = extract_facades_zee_fr_shom()
     load_facades_zee_fr_shom(facades_zee_fr_shom)
+
+    layers_metabase_analytics = extract_layers_metabase_analytics()
+    load_layers_metabase_analytics(layers_metabase_analytics)

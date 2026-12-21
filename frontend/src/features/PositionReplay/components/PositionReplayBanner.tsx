@@ -1,4 +1,5 @@
 import { POSITION_REPLAY_BANNER_HEIGHT } from '@features/PositionReplay/constants'
+import { positionReplayOnboardingActions } from '@features/PositionReplay/onboardingSlice'
 import {
   canStepForward,
   DATE_TIME_STEPS,
@@ -9,6 +10,7 @@ import {
 import { selectPositionsDateTime } from '@features/PositionReplay/selectors'
 import { quitPositionReplay } from '@features/PositionReplay/useCases/quitPositionReplay'
 import { setReplayedDateTime } from '@features/PositionReplay/useCases/setReplayedDateTime'
+import { IS_AIS_VESSELS_FEATURE_ENABLED } from '@features/Vessel/constants'
 import { useGetTopOffset } from '@hooks/useGetTopOffset'
 import { useMainAppDispatch } from '@hooks/useMainAppDispatch'
 import { useMainAppSelector } from '@hooks/useMainAppSelector'
@@ -70,10 +72,18 @@ export function PositionReplayBanner() {
       {/* A click anywhere in the banner focuses it, so that its keyboard shortcuts apply */}
       <Wrapper $top={topOffset} data-cy="position-replay-banner" onKeyDown={stepWithKeyboard} tabIndex={-1}>
         <Texts>
-          <Title>Vous êtes en mode rejeu des positions de navires. Les heures sont en UTC.</Title>
-          <Note>NB : il n’y a pas de positions AIS de plus d’un mois dans MonitorFish.</Note>
+          <Title>
+            Vous êtes en mode rejeu des positions de navires. Les heures sont en UTC.
+            <Icon.Info
+              size={17}
+              title="Les extractions de données aux fins judiciaires doivent faire l’objet d’une demande auprès du CNSP."
+            />
+          </Title>
+          {IS_AIS_VESSELS_FEATURE_ENABLED && (
+            <Note>NB : il n’y a pas de positions AIS de plus d’un mois dans MonitorFish.</Note>
+          )}
         </Texts>
-        <Fields>
+        <Fields data-cy="position-replay-fields">
           {DATE_TIME_STEPS.map((dateTimeStep, index) => (
             <StepButton
               key={`backward-${dateTimeStep.label}`}
@@ -116,7 +126,15 @@ export function PositionReplayBanner() {
             </StepButton>
           ))}
         </Fields>
-        <QuitButtonBox>
+        <QuitButtonBox data-cy="position-replay-banner-actions">
+          <Button
+            accent={Accent.TERTIARY}
+            onClick={() => dispatch(positionReplayOnboardingActions.start())}
+            size={Size.SMALL}
+            title="Revoir la présentation du rejeu des positions"
+          >
+            Aide
+          </Button>
           <Button
             accent={Accent.SECONDARY}
             onClick={() => dispatch(quitPositionReplay())}
@@ -167,8 +185,16 @@ const Texts = styled.div`
 `
 
 const Title = styled.p`
+  align-items: center;
   color: ${p => p.theme.color.gunMetal};
+  display: flex;
   font-weight: 500;
+  gap: 4px;
+
+  .Element-IconBox {
+    color: ${p => p.theme.color.slateGray};
+    cursor: help;
+  }
 `
 
 const Note = styled.p`
@@ -179,6 +205,7 @@ const Note = styled.p`
 
 const QuitButtonBox = styled.div`
   display: flex;
+  gap: 8px;
   flex: 1;
   justify-content: flex-end;
 `

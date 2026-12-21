@@ -1,4 +1,5 @@
 import { MapToolButton } from '@features/Map/components/MapButtons/shared/MapToolButton'
+import { startPositionReplayOnboardingIfNeverDone } from '@features/PositionReplay/onboarding'
 import { selectIsPositionReplayActive } from '@features/PositionReplay/selectors'
 import { startPositionReplay } from '@features/PositionReplay/useCases/startPositionReplay'
 import { useMainAppDispatch } from '@hooks/useMainAppDispatch'
@@ -20,6 +21,7 @@ export function PositionReplayMapButton() {
     }
 
     dispatch(startPositionReplay())
+    dispatch(startPositionReplayOnboardingIfNeverDone())
     trackEvent({
       action: 'Lancement du rejeu des positions',
       category: 'POSITION_REPLAY',

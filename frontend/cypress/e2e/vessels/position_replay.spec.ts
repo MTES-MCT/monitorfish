@@ -284,6 +284,44 @@ context('Position replay', () => {
     )
   })
 
+  it('The onboarding Should present the replay, the banner and the replayed vessel track and trip', () => {
+    const replayedAt = customDayjs().utc().subtract(5, 'day').startOf('minute')
+    cy.intercept('GET', '/bff/v1/vessels/replay*').as('getReplayedVessels')
+    cy.visit(`/?replay=${replayedAt.toISOString()}#@-503013.39,6029552.02,9.00`)
+    cy.wait('@getReplayedVessels')
+
+    // When
+    cy.clickButton('Revoir la présentation du rejeu des positions')
+
+    // Then
+    cy.getDataCy('position-replay-onboarding').contains('Rejeu des positions')
+    cy.clickButton('Suivant')
+    cy.getDataCy('position-replay-onboarding').contains('Naviguer dans le temps')
+    cy.clickButton('Suivant')
+    cy.getDataCy('position-replay-onboarding').contains('Quitter le rejeu')
+    cy.clickButton('Suivant')
+    cy.getDataCy('position-replay-onboarding').contains('Consulter une fiche navire')
+
+    // When
+    openVesselBySearch('AIGLE CALME')
+
+    // Then
+    cy.getDataCy('position-replay-onboarding').contains('Piste des 12 dernières heures')
+
+    // When
+    cy.clickButton('Suivant')
+
+    // Then
+    cy.getDataCy('position-replay-onboarding').contains('Marée à la date rejouée')
+    cy.getDataCy('vessel-fishing-trip-number').should('be.visible')
+
+    // When
+    cy.clickButton('Terminer')
+
+    // Then
+    cy.getDataCy('position-replay-onboarding').should('not.exist')
+  })
+
   it('The replay Should be restored from the URL, and removed from the URL when quitting', () => {
     const replayedAt = customDayjs().utc().subtract(5, 'day').startOf('minute')
     cy.intercept('GET', '/bff/v1/vessels/replay*').as('getReplayedVessels')

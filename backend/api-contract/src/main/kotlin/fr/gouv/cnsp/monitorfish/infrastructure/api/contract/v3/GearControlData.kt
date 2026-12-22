@@ -1,6 +1,7 @@
-package fr.gouv.cnsp.monitorfish.infrastructure.api.contract
+package fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v3
 
 import com.fasterxml.jackson.annotation.JsonSubTypes
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.WireType
 
 /**
  * Category-specific measurements for a gear control, as exposed by the public API.

@@ -1,21 +1,18 @@
 package fr.gouv.cnsp.monitorfish.infrastructure.api.contract
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.annotation.JsonTypeInfo
 
 data class GearControlDataOutput(
     val gearCode: String? = null,
     val gearName: String? = null,
+    val declaredMesh: Double? = null,
+    val controlledMesh: Double? = null,
+    val hasUncontrolledMesh: Boolean = false,
     val gearWasControlled: Boolean? = null,
     val gearMarkingIsCompliant: ControlCheck? = null,
+    val averageWireThickness: Double? = null,
+    val wireType: WireType? = null,
     val comments: String? = null,
-    val gearInWater: Boolean? = null,
-    @field:JsonTypeInfo(
-        use = JsonTypeInfo.Id.NAME,
-        include = JsonTypeInfo.As.PROPERTY,
-        property = "type",
-    )
-    val control: GearControlData,
 )
 
 data class SpeciesOnboardControlDataOutput(

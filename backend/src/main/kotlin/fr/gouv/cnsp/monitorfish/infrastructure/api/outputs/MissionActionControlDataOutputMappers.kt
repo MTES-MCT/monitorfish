@@ -17,17 +17,81 @@ import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.GearControlDataOutpu
 import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.MissionActionFleetSegmentDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.SpeciesOnboardControlDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.utils.toContract
-import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.DredgeData as ContractDredgeData
-import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.EmptyData as ContractEmptyData
-import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.GearControlData as ContractGearControlData
-import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.LineData as ContractLineData
-import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.NetData as ContractNetData
-import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.OttData as ContractOttData
-import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.TrapData as ContractTrapData
-import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.TrawlData as ContractTrawlData
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WireType as DomainWireType
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v3.DredgeData as ContractDredgeData
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v3.EmptyData as ContractEmptyData
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v3.GearControlData as ContractGearControlData
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v3.GearControlDataOutput as GearControlDataOutputV3
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v3.LineData as ContractLineData
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v3.NetData as ContractNetData
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v3.OttData as ContractOttData
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v3.TrapData as ContractTrapData
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v3.TrawlData as ContractTrawlData
 
-fun GearControl.toGearControlDataOutput() =
-    GearControlDataOutput(
+private data class LegacyGearControlMeasurements(
+    val declaredMesh: Double?,
+    val controlledMesh: Double?,
+    val averageWireThickness: Double?,
+    val wireType: DomainWireType?,
+)
+
+fun GearControl.toGearControlDataOutputV1V2() =
+    with(control.toLegacyGearControlMeasurements()) {
+        GearControlDataOutput(
+            gearCode = gearCode,
+            gearName = gearName,
+            declaredMesh = declaredMesh,
+            controlledMesh = controlledMesh,
+            hasUncontrolledMesh = false,
+            gearWasControlled = gearWasControlled,
+            gearMarkingIsCompliant = gearMarkingIsCompliant?.toContract(),
+            averageWireThickness = averageWireThickness,
+            wireType = wireType?.toContract(),
+            comments = comments,
+        )
+    }
+
+private fun GearControlData.toLegacyGearControlMeasurements(): LegacyGearControlMeasurements =
+    when (this) {
+        is TrawlData -> toLegacyGearControlMeasurements()
+        // Legacy OTT controls stored their mesh in the flat `declaredMesh` / `controlledMesh` fields,
+        // which the V0.417 migration moved to `port`. Keep exposing that value on v1/v2.
+        is OttData -> port.toLegacyGearControlMeasurements()
+        is NetData ->
+            LegacyGearControlMeasurements(
+                declaredMesh = declaredMeshMillimeters,
+                controlledMesh = controlledMeshMillimeters,
+                averageWireThickness = null,
+                wireType = null,
+            )
+
+        is DredgeData ->
+            LegacyGearControlMeasurements(
+                declaredMesh = declaredRingsDiameterMillimeters,
+                controlledMesh = controlledRingsDiameterMillimeters,
+                averageWireThickness = null,
+                wireType = null,
+            )
+
+        is LineData, is TrapData, is EmptyData ->
+            LegacyGearControlMeasurements(
+                declaredMesh = null,
+                controlledMesh = null,
+                averageWireThickness = null,
+                wireType = null,
+            )
+    }
+
+private fun TrawlData.toLegacyGearControlMeasurements() =
+    LegacyGearControlMeasurements(
+        declaredMesh = declaredMeshMillimeters,
+        controlledMesh = controlledMeshMillimeters,
+        averageWireThickness = declaredAverageWireThicknessMillimeters,
+        wireType = declaredWireType,
+    )
+
+fun GearControl.toGearControlDataOutputV3() =
+    GearControlDataOutputV3(
         gearCode = gearCode,
         gearName = gearName,
         gearWasControlled = gearWasControlled,

@@ -78,7 +78,11 @@ class MissionActionDataOutputMappersUTests {
                                 declaredAverageWireThicknessMillimeters = 1.5,
                                 declaredWireType = WireType.SINGLE,
                             ),
-                        starboard = TrawlData(declaredMeshMillimeters = 50.0),
+                        starboard =
+                            TrawlData(
+                                declaredMeshMillimeters = 50.0,
+                                controlledMeshMillimeters = 60.0,
+                            ),
                     )
             }
         val dredge =
@@ -97,8 +101,8 @@ class MissionActionDataOutputMappersUTests {
         val v3Ott = ott.toGearControlDataOutputV3()
 
         // Then
-        assertThat(legacyOtt.declaredMesh).isEqualTo(70.0)
-        assertThat(legacyOtt.controlledMesh).isEqualTo(68.0)
+        assertThat(legacyOtt.declaredMesh).isEqualTo(50.0)
+        assertThat(legacyOtt.controlledMesh).isEqualTo(60.0)
         assertThat(legacyOtt.averageWireThickness).isEqualTo(1.5)
         assertThat(legacyOtt.wireType).isEqualTo(ContractWireType.SINGLE)
         assertThat(legacyOtt.hasUncontrolledMesh).isFalse()

@@ -59,7 +59,8 @@ data object EmptyData : GearControlData()
  * Compatibility projection for consumers still reading the legacy flat gear fields (public API
  * v1/v2 and the old database JSONB shape kept alongside the typed `control` object).
  *
- * OTT uses the port side, where the migration moved the legacy flat mesh values.
+ * OTT uses the smallest declared mesh and the smallest controlled mesh of both sides, matching
+ * the effective-mesh rule used for fleet segment computation.
  */
 internal data class LegacyGearControlMeasurements(
     val declaredMesh: Double?,
@@ -71,7 +72,18 @@ internal data class LegacyGearControlMeasurements(
 internal fun GearControlData.toLegacyGearControlMeasurements(): LegacyGearControlMeasurements =
     when (this) {
         is TrawlData -> toLegacyGearControlMeasurements()
-        is OttData -> port.toLegacyGearControlMeasurements()
+        is OttData ->
+            LegacyGearControlMeasurements(
+                declaredMesh =
+                    listOfNotNull(port.declaredMeshMillimeters, starboard.declaredMeshMillimeters)
+                        .minOrNull(),
+                controlledMesh =
+                    listOfNotNull(port.controlledMeshMillimeters, starboard.controlledMeshMillimeters)
+                        .minOrNull(),
+                averageWireThickness = port.declaredAverageWireThicknessMillimeters,
+                wireType = port.declaredWireType,
+            )
+
         is NetData ->
             LegacyGearControlMeasurements(
                 declaredMesh = declaredMeshMillimeters,

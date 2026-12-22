@@ -120,3 +120,10 @@ export const FilterMessagesStyle = {
   singleValue: base => ({ ...base, fontSize: 13 }),
   valueContainer: base => ({ ...base, fontSize: 13, minWidth: 130, padding: '0px 2px' })
 }
+
+export const CatchTypeTitle = styled.li`
+  color: ${p => p.theme.color.slateGray};
+  list-style: none;
+  padding: 8px 5px 4px;
+  text-align: left;
+`

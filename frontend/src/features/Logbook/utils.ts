@@ -88,7 +88,7 @@ export function buildProtectedCatchArray(catches: Logbook.ProtectedSpeciesCatch[
     .sort((catchA, catchB) => catchB.weight - catchA.weight)
 }
 
-const DISCARD_CATCH_TYPES = [Logbook.CatchType.DISCARDED, Logbook.CatchType.DEMINIMIS]
+const DISCARD_CATCH_TYPES = new Set([Logbook.CatchType.DISCARDED, Logbook.CatchType.DEMINIMIS])
 
 const getCatchType = (logbookCatch: Logbook.Catch): Logbook.CatchType =>
   logbookCatch.catchType ?? Logbook.CatchType.ONBOARD
@@ -96,8 +96,7 @@ const getCatchType = (logbookCatch: Logbook.Catch): Logbook.CatchType =>
 const isOnboardCatch = (logbookCatch: Logbook.Catch): boolean =>
   getCatchType(logbookCatch) === Logbook.CatchType.ONBOARD
 
-const isDiscardedCatch = (logbookCatch: Logbook.Catch): boolean =>
-  DISCARD_CATCH_TYPES.includes(getCatchType(logbookCatch))
+const isDiscardedCatch = (logbookCatch: Logbook.Catch): boolean => DISCARD_CATCH_TYPES.has(getCatchType(logbookCatch))
 
 export function groupCatchesByCatchType(catches: Logbook.Catch[]): Array<[Logbook.CatchType, Logbook.Catch[]]> {
   return Object.values(Logbook.CatchType)
@@ -460,12 +459,37 @@ export const getActivityDateTimeFromMessage = (message: Logbook.Message): string
 }
 
 /**
- * Get the logbook message type - used to handle the specific DIM message type case
+ * A DIS catch is de minimis when it is flagged with the "DIM" presentation (ERS) or the DEMINIMIS catch type (FLUX).
+ */
+export const isDeMinimisCatch = (logbookCatch: Logbook.Catch): boolean =>
+  logbookCatch.presentation === Logbook.MessageType.DIM || logbookCatch.catchType === Logbook.CatchType.DEMINIMIS
+
+/**
+ * Split the catches of a DIS message into regular discards (DISCARDED) and de minimis discards (DEMINIMIS).
+ * Empty groups are omitted.
+ */
+export function groupDisCatches(catches: Logbook.Catch[]): Array<[Logbook.CatchType, Logbook.Catch[]]> {
+  const deMinimisCatches = catches.filter(isDeMinimisCatch)
+  const otherCatches = catches.filter(aCatch => !isDeMinimisCatch(aCatch))
+
+  return (
+    [
+      [Logbook.CatchType.DISCARDED, otherCatches],
+      [Logbook.CatchType.DEMINIMIS, deMinimisCatches]
+    ] as Array<[Logbook.CatchType, Logbook.Catch[]]>
+  ).filter(([, catchesOfType]) => catchesOfType.length > 0)
+}
+
+/**
+ * Get the logbook message type - used to handle the specific DIM message type case.
+ * A DIS message is displayed as DIM only when ALL its catches are de minimis: a DIS message can mix DIM and
+ * other discarded catches, in which case it stays a DIS message.
  */
 export const getLogbookMessageType = (message: Logbook.Message): string => {
   if (
     message.messageType === Logbook.MessageType.DIS &&
-    message.message.catches.some(aCatch => aCatch.presentation === Logbook.MessageType.DIM)
+    message.message.catches.length > 0 &&
+    message.message.catches.every(isDeMinimisCatch)
   ) {
     return Logbook.MessageType.DIM
   }

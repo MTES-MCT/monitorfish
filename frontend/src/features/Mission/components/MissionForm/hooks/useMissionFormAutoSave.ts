@@ -7,11 +7,13 @@ import { customDayjs } from '@mtes-mct/monitor-ui'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDebouncedCallback } from 'use-debounce'
 
+import { useListenToMissionEventUpdatesById } from './useListenToMissionEventUpdatesById'
+import { useWatchMissionActionsLocks } from './useWatchMissionActionsLocks'
 import { getDuplicatedMissionActionFormValues, getMissionActionFormInitialValues } from '../ActionList/utils'
 import { AUTO_SAVE_ENABLED } from '../constants'
 import { missionFormActions } from '../slice'
 import { getTitleFromMissionMainFormValues } from '../utils'
-import { useListenToMissionEventUpdatesById } from './useListenToMissionEventUpdatesById'
+import { applyMissionActionsLocks } from '../utils/applyMissionActionsLocks'
 
 import type { MissionWithActionsDraft } from '../../../types'
 import type { MissionActionFormValues, MissionMainFormValues } from '../types'
@@ -41,6 +43,8 @@ export function useMissionFormAutoSave(draft: MissionWithActionsDraft, missionId
   const [mainFormValues, setMainFormValues] = useState<MissionMainFormValues>(draft.mainFormValues)
   const [actionsFormValues, setActionsFormValues] = useState<MissionActionFormValues[]>(draft.actionsFormValues)
   const [editedActionIndex, setEditedActionIndex] = useState<number | undefined>(undefined)
+  /** Bumped when the edited action is locked or unlocked by the control unit, to reload its form. */
+  const [editedActionLockChangeCount, setEditedActionLockChangeCount] = useState(0)
   const [title, setTitle] = useState(getTitleFromMissionMainFormValues(draft.mainFormValues, missionIdFromPath))
 
   /** Latest values received from the main form: `mainFormValues` only catches up when a save resolves. */
@@ -49,6 +53,7 @@ export function useMissionFormAutoSave(draft: MissionWithActionsDraft, missionId
   const actionsFormValuesRef = useRef<MissionActionFormValues[]>(draft.actionsFormValues)
 
   const missionEvent = useListenToMissionEventUpdatesById(missionIdRef.current)
+  const missionActionsLocks = useWatchMissionActionsLocks(missionIdRef.current)
 
   const isAutoSaveEnabled = useMemo(
     () => AUTO_SAVE_ENABLED && !isMissionEndedForMoreThan48Hours(mainFormValues.endDateTimeUtc),
@@ -300,6 +305,35 @@ export function useMissionFormAutoSave(draft: MissionWithActionsDraft, missionId
     missionIdRef.current = savedMission.id
   }, [dispatch, flushPendingActionSave, mainFormValues])
 
+  useEffect(
+    () => {
+      if (!missionActionsLocks) {
+        return
+      }
+
+      const result = applyMissionActionsLocks(actionsFormValuesRef.current, missionActionsLocks)
+      if (!result) {
+        return
+      }
+
+      const { changedIndexes, nextActionsFormValues } = result
+      const hasEditedActionChanged = editedActionIndex !== undefined && changedIndexes.includes(editedActionIndex)
+      if (hasEditedActionChanged && nextActionsFormValues[editedActionIndex]?.isLocked) {
+        // The backend refuses to update a locked action
+        saveEditedAction.cancel()
+      }
+
+      updateActionsFormValues(() => nextActionsFormValues)
+      updateReduxSliceDraft()
+      if (hasEditedActionChanged) {
+        setEditedActionLockChangeCount(count => count + 1)
+      }
+    },
+    // Only a new polling response must patch the actions, not the edits made in the form
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [missionActionsLocks]
+  )
+
   useEffect(() => {
     if (!missionEvent) {
       return
@@ -316,6 +350,7 @@ export function useMissionFormAutoSave(draft: MissionWithActionsDraft, missionId
     addAction,
     duplicateAction,
     editedActionIndex,
+    editedActionLockChangeCount,
     isAutoSaveEnabled,
     /**
      * `<MainForm />` is re-created whenever the mission id changes: seeding it with the values of

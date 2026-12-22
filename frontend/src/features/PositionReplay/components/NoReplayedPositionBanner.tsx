@@ -1,7 +1,9 @@
+import { formatUtcDateTime } from '@features/PositionReplay/positionsDateTime'
 import { selectIsSelectedVesselWithoutReplayedPosition } from '@features/PositionReplay/replayedPositionsQueries'
 import { selectPositionsDateTime } from '@features/PositionReplay/selectors'
+import { IS_AIS_VESSELS_FEATURE_ENABLED } from '@features/Vessel/constants'
 import { useMainAppSelector } from '@hooks/useMainAppSelector'
-import { Banner, customDayjs, Level } from '@mtes-mct/monitor-ui'
+import { Banner, Level } from '@mtes-mct/monitor-ui'
 import styled from 'styled-components'
 
 export function NoReplayedPositionBanner() {
@@ -18,8 +20,8 @@ export function NoReplayedPositionBanner() {
       <StyledBanner key={positionsDateTime} isClosable level={Level.WARNING} top="0">
         {/* `Banner` doesn't forward `data-cy` */}
         <span data-cy="no-replayed-position-banner">
-          Aucune position VMS/AIS pour ce navire le{' '}
-          {customDayjs.utc(positionsDateTime).format('DD/MM/YYYY à HH[h]mm [UTC]')}.
+          Aucune position {IS_AIS_VESSELS_FEATURE_ENABLED ? 'VMS/AIS' : 'VMS'} pour ce navire le{' '}
+          {formatUtcDateTime(positionsDateTime)}.
         </span>
       </StyledBanner>
     </Wrapper>

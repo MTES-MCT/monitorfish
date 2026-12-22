@@ -566,4 +566,33 @@ class JpaMissionActionRepositoryITests : AbstractDBTests() {
         assertThat(controls.first().internalReferenceNumber).isEqualTo("FAK000999999")
         assertThat(controls.first().missionId).isEqualTo(5)
     }
+
+    @Test
+    @Transactional
+    fun `findLocksByMissionId Should return the lock state of the mission actions`() {
+        // When
+        val locks = jpaMissionActionsRepository.findLocksByMissionId(35)
+
+        // Then
+        assertThat(locks).hasSize(3)
+        assertThat(locks).allSatisfy {
+            assertThat(it.isLocked).isTrue()
+            assertThat(it.lastLockDatetimeUtc).isEqualTo(ZonedDateTime.parse("2023-01-02T10:00:00Z"))
+        }
+    }
+
+    @Test
+    @Transactional
+    fun `findLocksByMissionId Should return the unlocked and not deleted mission actions`() {
+        // When
+        val locks = jpaMissionActionsRepository.findLocksByMissionId(34)
+
+        // Then
+        assertThat(locks.map { it.id })
+            .containsExactlyInAnyOrderElementsOf(jpaMissionActionsRepository.findByMissionId(34).map { it.id })
+        assertThat(locks).isNotEmpty.allSatisfy {
+            assertThat(it.isLocked).isFalse()
+            assertThat(it.lastLockDatetimeUtc).isNull()
+        }
+    }
 }

@@ -57,6 +57,12 @@ export namespace MissionAction {
     id: MissionAction['id'] | undefined
   }
 
+  export type MissionActionLock = {
+    id: number
+    isLocked: boolean
+    lastLockDatetimeUtc: string | undefined
+  }
+
   export type MissionControlsSummary = {
     controls: MissionAction[]
     inquiries: Inquiry.Inquiry[]

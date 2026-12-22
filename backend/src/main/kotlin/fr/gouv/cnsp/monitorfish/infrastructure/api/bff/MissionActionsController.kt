@@ -4,6 +4,7 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.actrep.J
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.AddMissionAction
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.DeleteMissionAction
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.GetActivityReports
+import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.GetMissionActionsLocks
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.GetVesselControls
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.IsPointInInnArea
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.UpdateMissionAction
@@ -13,6 +14,7 @@ import fr.gouv.cnsp.monitorfish.infrastructure.api.input.MissionActionInputMappe
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.ActivityReportsDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.ControlsSummaryDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.IsInInnAreaDataOutput
+import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.MissionActionLockDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.toMissionActionDataOutputV2
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
@@ -45,6 +47,7 @@ class MissionActionsController(
     private val deleteMissionAction: DeleteMissionAction,
     private val getActivityReports: GetActivityReports,
     private val isPointInInnArea: IsPointInInnArea,
+    private val getMissionActionsLocks: GetMissionActionsLocks,
     private val missionActionInputMapper: MissionActionInputMapper,
 ) {
     @GetMapping("/controls")
@@ -90,6 +93,15 @@ class MissionActionsController(
             val activityReports = getActivityReports.execute(beforeDateTime, afterDateTime, jdp)
             ActivityReportsDataOutput.fromActivityReports(activityReports)
         }
+
+    @GetMapping("/locks")
+    @Operation(summary = "Get the lock state of the actions of a mission")
+    fun getMissionActionsLocks(
+        @Parameter(description = "Mission id")
+        @RequestParam(name = "missionId")
+        missionId: Int,
+    ): List<MissionActionLockDataOutput> =
+        getMissionActionsLocks.execute(missionId).map { MissionActionLockDataOutput.fromMissionActionLock(it) }
 
     @PostMapping(value = [""], consumes = ["application/json"])
     @Operation(summary = "Create a mission action")

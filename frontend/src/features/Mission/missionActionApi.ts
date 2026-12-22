@@ -36,6 +36,15 @@ export const missionActionApi = monitorfishApi.injectEndpoints({
       transformErrorResponse: response => new FrontendApiError(MISSION_ACTIONS_INN_AREA_ERROR_MESSAGE, response)
     }),
 
+    getMissionActionsLocks: builder.query<MissionAction.MissionActionLock[], number>({
+      keepUnusedDataFor: 0,
+      query: missionId => ({
+        method: 'GET',
+        params: { missionId },
+        url: '/mission_actions/locks'
+      })
+    }),
+
     getVesselControls: builder.query<MissionAction.MissionControlsSummary, { fromDate: string; vesselId: number }>({
       query: ({ fromDate, vesselId }) => ({
         method: 'GET',
@@ -68,5 +77,6 @@ export const {
   useCreateMissionActionMutation,
   useDeleteMissionActionMutation,
   useGetIsInInnAreaQuery,
+  useGetMissionActionsLocksQuery,
   useUpdateMissionActionMutation
 } = missionActionApi

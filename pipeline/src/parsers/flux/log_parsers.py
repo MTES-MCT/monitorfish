@@ -54,12 +54,13 @@ def parse_dep(dep):
     return value
 
 
-def parse_far_catch(spe):
+def parse_typed_catch(spe):
     """
-    Parses a catch of a FISHING_OPERATION. In addition to the catch data, the
-    `catchType` (FA_CATCH_TYPE: ONBOARD, DISCARDED, KEPT_IN_NET...) is kept, as a
-    FISHING_OPERATION can declare discards as catches of type DISCARDED, in addition to
-    (or instead of) a dedicated DISCARD activity.
+    Parses a catch of a FISHING_OPERATION or of a DISCARD activity. In addition to the
+    catch data, the `catchType` (FA_CATCH_TYPE: ONBOARD, DISCARDED, DEMINIMIS,
+    KEPT_IN_NET...) is kept, as a FISHING_OPERATION can declare discards as catches of
+    type DISCARDED, in addition to (or instead of) a dedicated DISCARD activity, and
+    DISCARD activities flag de minimis catches with the DEMINIMIS catch type.
     """
     catch_type = get_text(spe, "ram:TypeCode")
     return {
@@ -95,7 +96,7 @@ def parse_far(far):
         zone_data = complete_ras(zone_data)
 
     if "SpecifiedFACatch" in children:
-        catches = [parse_far_catch(spe) for spe in children["SpecifiedFACatch"]]
+        catches = [parse_typed_catch(spe) for spe in children["SpecifiedFACatch"]]
         if hasRelatedFLUXLocation:
             catches = [dict(item, **zone_data) for item in catches]
         value["catches"] = catches
@@ -128,7 +129,7 @@ def parse_dis(dis):
         zone_data = complete_ras(zone_data)
 
     if "SpecifiedFACatch" in children:
-        catches = [parse_spe(spe) for spe in children["SpecifiedFACatch"]]
+        catches = [parse_typed_catch(spe) for spe in children["SpecifiedFACatch"]]
         if hasRelatedFLUXLocation:
             catches = [dict(item, **zone_data) for item in catches]
         value["catches"] = catches

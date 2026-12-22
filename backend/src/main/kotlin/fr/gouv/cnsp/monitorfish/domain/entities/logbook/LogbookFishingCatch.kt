@@ -19,7 +19,7 @@ data class LogbookFishingCatch(
     var conversionFactor: Double? = null,
     var preservationState: String? = null,
     var statisticalRectangle: String? = null,
-    /** Only declared in FAR catches. When `null`, the catch is assumed to be [LogbookCatchType.ONBOARD]. */
+    /** Only declared in FLUX FAR and DIS catches. When `null`, the catch is assumed to be [LogbookCatchType.ONBOARD]. */
     var catchType: LogbookCatchType? = null,
 ) {
     @get:JsonIgnore

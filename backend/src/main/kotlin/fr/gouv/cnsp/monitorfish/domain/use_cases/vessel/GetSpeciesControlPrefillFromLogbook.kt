@@ -56,7 +56,7 @@ class GetSpeciesControlPrefillFromLogbook(
             }
 
         // From DIS and FAR messages: one discard entry per (species, DiscardReason). In DIS messages, DiscardReason is
-        // DIM when the catch presentation is "DIM", otherwise DIS.
+        // given by the catch type (FLUX), otherwise DIM when the catch presentation is "DIM" (ERS), otherwise DIS.
         data class DisData(
             var rejectedWeight: Double,
             val faoZones: MutableSet<String>,
@@ -69,7 +69,11 @@ class GetSpeciesControlPrefillFromLogbook(
                 .mapNotNull { it.message as? DIS }
                 .flatMap { it.catches }
                 .map { catch ->
-                    catch to if (catch.presentation == "DIM") DiscardReason.DIM else DiscardReason.DIS
+                    catch to
+                        (
+                            catch.catchType?.discardReason
+                                ?: if (catch.presentation == "DIM") DiscardReason.DIM else DiscardReason.DIS
+                        )
                 }
         val farDiscardCatches =
             farCatches.mapNotNull { catch ->

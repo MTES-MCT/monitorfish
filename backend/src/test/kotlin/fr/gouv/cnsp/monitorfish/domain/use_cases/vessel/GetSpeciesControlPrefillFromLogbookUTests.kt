@@ -290,6 +290,36 @@ class GetSpeciesControlPrefillFromLogbookUTests {
     }
 
     @Test
+    fun `execute Should use the catchType of FLUX DIS catches to split DIM and DIS discard entries`() {
+        given(logbookReportRepository.findAllTrips(any())).willReturn(listOf(trip))
+        val catchDim =
+            LogbookFishingCatch().also {
+                it.species = "HKE"
+                it.weight = 20.0
+                it.catchType = LogbookCatchType.DEMINIMIS
+            }
+        val catchDiscarded =
+            LogbookFishingCatch().also {
+                it.species = "HKE"
+                it.weight = 10.0
+                it.catchType = LogbookCatchType.DISCARDED
+            }
+        val catchUntyped =
+            LogbookFishingCatch().also {
+                it.species = "HKE"
+                it.weight = 5.0
+            }
+        given(getLogbookMessages.execute(any(), any(), any(), any()))
+            .willReturn(listOf(makeDisMessage(listOf(catchDim, catchDiscarded, catchUntyped))))
+
+        val result = GetSpeciesControlPrefillFromLogbook(logbookReportRepository, getLogbookMessages).execute(cfr)
+
+        assertThat(result).hasSize(2)
+        assertThat(result.first { it.discardReason == DiscardReason.DIM }.rejectedWeight).isEqualTo(20.0)
+        assertThat(result.first { it.discardReason == DiscardReason.DIS }.rejectedWeight).isEqualTo(15.0)
+    }
+
+    @Test
     fun `execute Should collect faoZones on DIS discard entries`() {
         given(logbookReportRepository.findAllTrips(any())).willReturn(listOf(trip))
         val catchA =

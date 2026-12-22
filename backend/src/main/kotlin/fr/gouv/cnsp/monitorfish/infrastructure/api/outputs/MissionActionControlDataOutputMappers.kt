@@ -55,7 +55,7 @@ private fun GearControlData.toLegacyGearControlMeasurements(): LegacyGearControl
     when (this) {
         is TrawlData -> toLegacyGearControlMeasurements()
         // Legacy OTT controls stored their mesh in the flat `declaredMesh` / `controlledMesh` fields,
-        // which the V0.417 migration moved to `port`. Keep exposing that value on v1/v2.
+        // which the V0.418 migration moved to `port`. Keep exposing that value on v1/v2.
         is OttData -> port.toLegacyGearControlMeasurements()
         is NetData ->
             LegacyGearControlMeasurements(

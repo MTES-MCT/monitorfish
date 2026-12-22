@@ -21,7 +21,6 @@ If existing gear codes / mission actions are affected:
 
 1. Add a new database migration under `backend/src/main/resources/db/migration/internal/` to migrate
    the affected `fishing_gear_codes.control_type` and existing `mission_actions.gear_onboard` rows.
-   `V0.417__Restructure_gear_onboard_controls.sql` is a frozen snapshot and must not be edited.
 2. Regenerate the test data with `make generate-test-data` (or `cd frontend && npm run generate:testdata`).
 3. Run the backend and pipeline tests.
 
@@ -43,6 +42,3 @@ control-type drift between environments:
   environment must have a code/category mapping, or it falls back to `EMPTY`),
 - keep the backend and pipeline deployed from the same release commit, so the validation and the
   referential seeded by the flow share the same `GearControlType` enum and mapping.
-
-`V0.417` adds a `NOT NULL` constraint on `fishing_gear_codes.control_type`, so any manual insert or
-update of the gear referential must provide a valid `control_type`.

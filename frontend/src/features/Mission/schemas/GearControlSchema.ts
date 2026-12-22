@@ -15,7 +15,7 @@ const commonFields = {
 
 const wireTypeField = z.union([z.enum(MissionActionConstants.WireType), z.undefined()])
 
-const trawlControlFields = z.object({
+const trawlControlFields = z.strictObject({
   controlledMeshMillimeters: numberOrUndefined,
   controlledMeshSquareMeshPanelMillimeters: numberOrUndefined,
   declaredAverageWireThicknessMillimeters: numberOrUndefined,
@@ -28,13 +28,13 @@ const trawlControlSchema = trawlControlFields.extend({
   type: z.literal(GearControlType.TRAWL)
 })
 
-const ottControlSchema = z.object({
+const ottControlSchema = z.strictObject({
   port: trawlControlFields,
   starboard: trawlControlFields,
   type: z.literal(GearControlType.OTT)
 })
 
-const netControlSchema = z.object({
+const netControlSchema = z.strictObject({
   controlledDropHeightMeters: numberOrUndefined,
   controlledLengthMeters: numberOrUndefined,
   controlledMeshMillimeters: numberOrUndefined,
@@ -44,20 +44,20 @@ const netControlSchema = z.object({
   type: z.literal(GearControlType.NET)
 })
 
-const lineControlSchema = z.object({
+const lineControlSchema = z.strictObject({
   controlledLengthMeters: numberOrUndefined,
   declaredHooksCount: numberOrUndefined,
   declaredLengthMeters: numberOrUndefined,
   type: z.literal(GearControlType.LINE)
 })
 
-const trapControlSchema = z.object({
+const trapControlSchema = z.strictObject({
   controlledTrapsCount: numberOrUndefined,
   declaredTrapsCount: numberOrUndefined,
   type: z.literal(GearControlType.TRAP)
 })
 
-const dredgeControlSchema = z.object({
+const dredgeControlSchema = z.strictObject({
   controlledRingsDiameterMillimeters: numberOrUndefined,
   controlledTeethSpacingCentimeters: numberOrUndefined,
   declaredBarsCount: numberOrUndefined,
@@ -67,7 +67,7 @@ const dredgeControlSchema = z.object({
   type: z.literal(GearControlType.DREDGE)
 })
 
-const emptyControlSchema = z.object({
+const emptyControlSchema = z.strictObject({
   type: z.literal(GearControlType.EMPTY)
 })
 
@@ -81,7 +81,7 @@ const controlSchema = z.discriminatedUnion('type', [
   emptyControlSchema
 ])
 
-export const GearControlSchema = z.object({
+export const GearControlSchema = z.strictObject({
   ...commonFields,
   control: controlSchema
 })

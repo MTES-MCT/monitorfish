@@ -233,6 +233,7 @@ def test_batch_parse():
                                     "species": "COD",
                                     "weight": 1000.0,
                                     "nbFish": None,
+                                    "catchType": "ONBOARD",
                                     "faoZone": "27.8.e.1",
                                     "statisticalRectangle": "21D5",
                                     "economicZone": None,
@@ -280,6 +281,7 @@ def test_batch_parse():
                                     "species": "COD",
                                     "weight": 1000.0,
                                     "nbFish": None,
+                                    "catchType": "ONBOARD",
                                     "faoZone": "27.8.e.1",
                                     "statisticalRectangle": "21D5",
                                     "economicZone": None,
@@ -297,6 +299,7 @@ def test_batch_parse():
                                     "species": "COD",
                                     "weight": 600.0,
                                     "nbFish": None,
+                                    "catchType": "ONBOARD",
                                     "faoZone": "27.8.e.1",
                                     "statisticalRectangle": "21D6",
                                     "economicZone": None,
@@ -364,7 +367,12 @@ def test_batch_parse():
                         {
                             "farDatetimeUtc": "2020-04-29T12:00:00.000Z",
                             "catches": [
-                                {"species": "BFT", "weight": 0.0, "nbFish": None}
+                                {
+                                    "species": "BFT",
+                                    "weight": 0.0,
+                                    "nbFish": None,
+                                    "catchType": "KEPT_IN_NET",
+                                }
                             ],
                             "latitude": 39.65,
                             "longitude": 6.83,
@@ -400,6 +408,7 @@ def test_batch_parse():
                                     "species": "MZZ",
                                     "weight": 0.0,
                                     "nbFish": None,
+                                    "catchType": "ONBOARD",
                                     "faoZone": "27.8.e.1",
                                     "economicZone": None,
                                     "statisticalRectangle": None,
@@ -464,7 +473,14 @@ def test_batch_parse():
                 "DIS",
                 {
                     "discardDatetimeUtc": "2020-05-06T11:40:34.449Z",
-                    "catches": [{"species": "COD", "weight": 100.0, "nbFish": None}],
+                    "catches": [
+                        {
+                            "species": "COD",
+                            "weight": 100.0,
+                            "nbFish": None,
+                            "catchType": "DISCARDED",
+                        }
+                    ],
                 },
                 datetime.datetime(
                     year=2020,
@@ -1043,3 +1059,107 @@ def test_batch_parse_sales():
     assert len(res["reports"]) == 5
     assert len(res["raw_messages"]) == 5
     assert res["batch_generated_errors"] is False
+
+
+def test_parse_fa_report_message_string_keeps_catch_type_of_fishing_operation_catches():
+    xml = """
+    <rsm:FLUXFAReportMessage
+        xmlns:rsm="urn:un:unece:uncefact:data:standard:FLUXFAReportMessage:3"
+        xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:20"
+        xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:20">
+      <rsm:FLUXReportDocument>
+        <ram:ID schemeID="UUID">0e1ea2b6-f4f5-4958-bc48-cfb016a22f58</ram:ID>
+        <ram:CreationDateTime><udt:DateTime>2020-05-06T18:40:34.449Z</udt:DateTime></ram:CreationDateTime>
+        <ram:PurposeCode listID="FLUX_GP_PURPOSE">9</ram:PurposeCode>
+      </rsm:FLUXReportDocument>
+      <rsm:FAReportDocument>
+        <ram:TypeCode listID="FLUX_FA_REPORT_TYPE">DECLARATION</ram:TypeCode>
+        <ram:RelatedFLUXReportDocument>
+          <ram:ID schemeID="UUID">a913a52e-5e66-4f40-8c64-148f90fa8cd9</ram:ID>
+          <ram:CreationDateTime><udt:DateTime>2020-05-06T15:40:34.449Z</udt:DateTime></ram:CreationDateTime>
+          <ram:PurposeCode listID="FLUX_GP_PURPOSE">9</ram:PurposeCode>
+        </ram:RelatedFLUXReportDocument>
+        <ram:SpecifiedFishingActivity>
+          <ram:TypeCode listID="FLUX_FA_TYPE">FISHING_OPERATION</ram:TypeCode>
+          <ram:OccurrenceDateTime><udt:DateTime>2020-05-06T11:40:34.449Z</udt:DateTime></ram:OccurrenceDateTime>
+          <ram:SpecifiedFACatch>
+            <ram:SpeciesCode listID="FAO_SPECIES">COD</ram:SpeciesCode>
+            <ram:WeightMeasure unitCode="KGM">900</ram:WeightMeasure>
+            <ram:TypeCode listID="FA_CATCH_TYPE">ONBOARD</ram:TypeCode>
+          </ram:SpecifiedFACatch>
+          <ram:SpecifiedFACatch>
+            <ram:SpeciesCode listID="FAO_SPECIES">COD</ram:SpeciesCode>
+            <ram:WeightMeasure unitCode="KGM">100</ram:WeightMeasure>
+            <ram:TypeCode listID="FA_CATCH_TYPE">DISCARDED</ram:TypeCode>
+          </ram:SpecifiedFACatch>
+          <ram:SpecifiedFACatch>
+            <ram:SpeciesCode listID="FAO_SPECIES">HAD</ram:SpeciesCode>
+            <ram:WeightMeasure unitCode="KGM">50</ram:WeightMeasure>
+          </ram:SpecifiedFACatch>
+        </ram:SpecifiedFishingActivity>
+      </rsm:FAReportDocument>
+    </rsm:FLUXFAReportMessage>
+    """
+
+    _, reports = parse_fa_report_message_string(xml)
+
+    assert len(reports) == 1
+    assert reports[0]["log_type"] == "FAR"
+    catches = reports[0]["value"]["hauls"][0]["catches"]
+    assert [(c["species"], c["weight"], c["catchType"]) for c in catches] == [
+        ("COD", 900.0, "ONBOARD"),
+        ("COD", 100.0, "DISCARDED"),
+        ("HAD", 50.0, None),
+    ]
+
+
+def test_parse_fa_report_message_string_keeps_catch_type_of_discard_catches():
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+    <rsm:FLUXFAReportMessage
+        xmlns:rsm="urn:un:unece:uncefact:data:standard:FLUXFAReportMessage:3"
+        xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:20"
+        xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:20">
+      <rsm:FLUXReportDocument>
+        <ram:ID schemeID="UUID">0e1ea2b6-f4f5-4958-bc48-cfb016a22f58</ram:ID>
+        <ram:CreationDateTime><udt:DateTime>2020-05-06T18:40:34.449Z</udt:DateTime></ram:CreationDateTime>
+        <ram:PurposeCode listID="FLUX_GP_PURPOSE">9</ram:PurposeCode>
+      </rsm:FLUXReportDocument>
+      <rsm:FAReportDocument>
+        <ram:TypeCode listID="FLUX_FA_REPORT_TYPE">DECLARATION</ram:TypeCode>
+        <ram:RelatedFLUXReportDocument>
+          <ram:ID schemeID="UUID">a913a52e-5e66-4f40-8c64-148f90fa8cd9</ram:ID>
+          <ram:CreationDateTime><udt:DateTime>2020-05-06T15:40:34.449Z</udt:DateTime></ram:CreationDateTime>
+          <ram:PurposeCode listID="FLUX_GP_PURPOSE">9</ram:PurposeCode>
+        </ram:RelatedFLUXReportDocument>
+        <ram:SpecifiedFishingActivity>
+          <ram:TypeCode listID="FLUX_FA_TYPE">DISCARD</ram:TypeCode>
+          <ram:OccurrenceDateTime><udt:DateTime>2020-05-06T11:40:34.449Z</udt:DateTime></ram:OccurrenceDateTime>
+          <ram:SpecifiedFACatch>
+            <ram:SpeciesCode listID="FAO_SPECIES">COD</ram:SpeciesCode>
+            <ram:WeightMeasure unitCode="KGM">10</ram:WeightMeasure>
+            <ram:TypeCode listID="FA_CATCH_TYPE">DEMINIMIS</ram:TypeCode>
+          </ram:SpecifiedFACatch>
+          <ram:SpecifiedFACatch>
+            <ram:SpeciesCode listID="FAO_SPECIES">HAD</ram:SpeciesCode>
+            <ram:WeightMeasure unitCode="KGM">20</ram:WeightMeasure>
+            <ram:TypeCode listID="FA_CATCH_TYPE">DISCARDED</ram:TypeCode>
+          </ram:SpecifiedFACatch>
+          <ram:SpecifiedFACatch>
+            <ram:SpeciesCode listID="FAO_SPECIES">SOL</ram:SpeciesCode>
+            <ram:WeightMeasure unitCode="KGM">30</ram:WeightMeasure>
+          </ram:SpecifiedFACatch>
+        </ram:SpecifiedFishingActivity>
+      </rsm:FAReportDocument>
+    </rsm:FLUXFAReportMessage>
+    """
+
+    _, reports = parse_fa_report_message_string(xml)
+
+    assert len(reports) == 1
+    assert reports[0]["log_type"] == "DIS"
+    catches = reports[0]["value"]["catches"]
+    assert [(c["species"], c["weight"], c["catchType"]) for c in catches] == [
+        ("COD", 10.0, "DEMINIMIS"),
+        ("HAD", 20.0, "DISCARDED"),
+        ("SOL", 30.0, None),
+    ]

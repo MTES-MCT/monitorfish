@@ -2,6 +2,7 @@ package fr.gouv.cnsp.monitorfish.domain.use_cases.vessel
 
 import com.nhaarman.mockitokotlin2.any
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.Haul
+import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookCatchType
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookFishingCatch
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookMessage
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookOperationType
@@ -98,6 +99,38 @@ class GetSpeciesControlPrefillFromLogbookUTests {
         assertThat(species.declaredWeight).isEqualTo(500.0)
         assertThat(species.rejectedWeight).isNull()
         assertThat(species.discardReason).isNull()
+    }
+
+    @Test
+    fun `execute Should only count onboard FAR catches as declared and use discarded ones as discards`() {
+        given(logbookReportRepository.findAllTrips(any())).willReturn(listOf(trip))
+        val onboardCatch = LogbookFishingCatch(species = "HKE", weight = 100.0)
+        val explicitOnboardCatch =
+            LogbookFishingCatch(species = "HKE", weight = 50.0, catchType = LogbookCatchType.ONBOARD)
+        val discardedCatch =
+            LogbookFishingCatch(species = "HOM", weight = 175.0, catchType = LogbookCatchType.DISCARDED)
+        val deMinimisCatch = LogbookFishingCatch(species = "SCL", weight = 35.0, catchType = LogbookCatchType.DEMINIMIS)
+        val releasedCatch = LogbookFishingCatch(species = "RJU", weight = 10.0, catchType = LogbookCatchType.RELEASED)
+        given(getLogbookMessages.execute(any(), any(), any(), any()))
+            .willReturn(
+                listOf(
+                    makeFarMessage(
+                        listOf(onboardCatch, explicitOnboardCatch, discardedCatch, deMinimisCatch, releasedCatch),
+                    ),
+                ),
+            )
+
+        val result = GetSpeciesControlPrefillFromLogbook(logbookReportRepository, getLogbookMessages).execute(cfr)
+
+        assertThat(result).hasSize(3)
+        assertThat(result.single { it.speciesCode == "HKE" }.declaredWeight).isEqualTo(150.0)
+        val hom = result.single { it.speciesCode == "HOM" }
+        assertThat(hom.rejectedWeight).isEqualTo(175.0)
+        assertThat(hom.discardReason).isEqualTo(DiscardReason.DIS)
+        assertThat(hom.declaredWeight).isNull()
+        val scl = result.single { it.speciesCode == "SCL" }
+        assertThat(scl.rejectedWeight).isEqualTo(35.0)
+        assertThat(scl.discardReason).isEqualTo(DiscardReason.DIM)
     }
 
     @Test
@@ -254,6 +287,36 @@ class GetSpeciesControlPrefillFromLogbookUTests {
         val dis = result.first { it.discardReason == DiscardReason.DIS }
         assertThat(dis.speciesCode).isEqualTo("HKE")
         assertThat(dis.rejectedWeight).isEqualTo(10.0)
+    }
+
+    @Test
+    fun `execute Should use the catchType of FLUX DIS catches to split DIM and DIS discard entries`() {
+        given(logbookReportRepository.findAllTrips(any())).willReturn(listOf(trip))
+        val catchDim =
+            LogbookFishingCatch().also {
+                it.species = "HKE"
+                it.weight = 20.0
+                it.catchType = LogbookCatchType.DEMINIMIS
+            }
+        val catchDiscarded =
+            LogbookFishingCatch().also {
+                it.species = "HKE"
+                it.weight = 10.0
+                it.catchType = LogbookCatchType.DISCARDED
+            }
+        val catchUntyped =
+            LogbookFishingCatch().also {
+                it.species = "HKE"
+                it.weight = 5.0
+            }
+        given(getLogbookMessages.execute(any(), any(), any(), any()))
+            .willReturn(listOf(makeDisMessage(listOf(catchDim, catchDiscarded, catchUntyped))))
+
+        val result = GetSpeciesControlPrefillFromLogbook(logbookReportRepository, getLogbookMessages).execute(cfr)
+
+        assertThat(result).hasSize(2)
+        assertThat(result.first { it.discardReason == DiscardReason.DIM }.rejectedWeight).isEqualTo(20.0)
+        assertThat(result.first { it.discardReason == DiscardReason.DIS }.rejectedWeight).isEqualTo(15.0)
     }
 
     @Test

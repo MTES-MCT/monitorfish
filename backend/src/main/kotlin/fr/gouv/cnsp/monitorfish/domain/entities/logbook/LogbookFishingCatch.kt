@@ -1,5 +1,6 @@
 package fr.gouv.cnsp.monitorfish.domain.entities.logbook
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonTypeName
 
 @JsonTypeName("catch")
@@ -18,4 +19,10 @@ data class LogbookFishingCatch(
     var conversionFactor: Double? = null,
     var preservationState: String? = null,
     var statisticalRectangle: String? = null,
-)
+    /** Only declared in FLUX FAR and DIS catches. When `null`, the catch is assumed to be [LogbookCatchType.ONBOARD]. */
+    var catchType: LogbookCatchType? = null,
+) {
+    @get:JsonIgnore
+    val isOnboard: Boolean
+        get() = catchType == null || catchType == LogbookCatchType.ONBOARD
+}

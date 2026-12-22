@@ -312,4 +312,31 @@ context('Vessel sidebar logbook tab', () => {
     cy.getDataCy('logbook-catch-type-DEMINIMIS').parent().should('contain', 'SCL')
     cy.getDataCy('logbook-catch-type-RELEASED').parent().should('contain', 'SOL')
   })
+
+  it('Fishing Should display DIS messages mixing de minimis and other discards as DIS, with a group per discard type', () => {
+    openVesselBySearch('ABC000022972')
+    cy.get('*[data-cy^="vessel-menu-fishing"]').click({ timeout: 10000 })
+    cy.get('*[data-cy^="vessel-menu-fishing"]', { timeout: 10000 }).should('be.visible')
+
+    // Summary: 3 DIS messages = ERS (20 + 10 + 5 kg) + FLUX (10 + 20 + 30 kg) + FLUX (8 kg)
+    cy.get('*[data-cy="vessel-fishing-resume-title"]').contains('3 messages - 103 kg rejetés au total')
+
+    cy.get('*[data-cy^="vessel-fishing-see-all"]').click({ timeout: 10000 })
+
+    // ERS message with DIM and OTH presentations: labelled DIS, with a group for each discard type
+    cy.get('#ERSMIXEDDIS1').find('[data-cy="vessel-fishing-message-type"]').should('have.text', 'DIS')
+    cy.get('#ERSMIXEDDIS1').find('[data-cy="logbook-catch-type-DISCARDED"]').contains('Rejets (DIS)')
+    cy.get('#ERSMIXEDDIS1').find('[data-cy="logbook-catch-type-DEMINIMIS"]').contains('Rejets de minimis (DIM)')
+
+    // FLUX message with DEMINIMIS, DISCARDED and untyped catches: same display
+    cy.get('#FLUXMIXEDDIS1').find('[data-cy="vessel-fishing-message-type"]').should('have.text', 'DIS')
+    cy.get('#FLUXMIXEDDIS1').find('[data-cy="logbook-catch-type-DISCARDED"]').parent().should('contain', 'HAD')
+    cy.get('#FLUXMIXEDDIS1').find('[data-cy="logbook-catch-type-DISCARDED"]').parent().should('contain', 'SOL')
+    cy.get('#FLUXMIXEDDIS1').find('[data-cy="logbook-catch-type-DEMINIMIS"]').parent().should('contain', 'COD')
+    cy.get('#FLUXMIXEDDIS1').find('[data-cy="logbook-catch-type-DEMINIMIS"]').parent().should('not.contain', 'HAD')
+
+    // FLUX message with only a DEMINIMIS catch: labelled DIM, without group titles
+    cy.get('#FLUXDIMDIS1').find('[data-cy="vessel-fishing-message-type"]').should('have.text', 'DIM')
+    cy.get('#FLUXDIMDIS1').find('[data-cy^="logbook-catch-type-"]').should('not.exist')
+  })
 })

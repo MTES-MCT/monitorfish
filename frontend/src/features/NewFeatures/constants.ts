@@ -7,6 +7,21 @@ export const NEW_FEATURES: Array<MonitorFishFeature> = isCypress()
   ? dummyNewFeatures
   : [
       {
+        date: '2026-12-22',
+        description: `Dans les formulaires de contrôle, les champs de mesure des engins s'adaptent désormais à la catégorie de l'engin sélectionné :
+
+- **Chaluts et sennes traînantes** : maillage déclaré et mesuré, maillage PMC, épaisseur et type de fil (lorsque l'e-ISR est activé) ; pour les chaluts à panneaux (OTT), les mesures sont saisies séparément pour bâbord et tribord,
+- **Filets et gangui** : maillage, longueur et hauteur de chute,
+- **Lignes et palangres** : longueur et nombre d'hameçons,
+- **Pièges et casiers** : nombre de casiers déclarés et contrôlés,
+- **Dragues** : diamètre des anneaux, écartement des dents, nombre de bâtons et nombre de dragues.
+
+La case **« Engin à l'eau »** est également disponible pour chaque engin, et les valeurs manquantes ou invalides sont signalées directement dans le formulaire.`,
+        for: 'CNSP',
+        title: `CR de contrôle – Mesures des engins adaptées à chaque catégorie`,
+        type: 'IMPROVEMENT'
+      },
+      {
         date: '2026-12-16',
         description: `Les unités peuvent désormais **clôturer leurs contrôles** depuis RapportNav. Dans MonitorFish, un contrôle clôturé :
 

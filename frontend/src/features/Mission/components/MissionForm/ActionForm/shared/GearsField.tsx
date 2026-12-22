@@ -330,16 +330,20 @@ const Row = styled.div<{
     margin-bottom: 16px;
   }
 
-  input[type='number'] {
-    width: 112px;
+  .Element-Field.Field-NumberInput {
+    flex-shrink: 0;
+    width: 152px;
+
+    > div {
+      box-sizing: border-box;
+    }
   }
 `
 
 const RowInnerWrapper = styled.div`
-  > div:not(:first-child),
-  > fieldset:not(:first-child) {
-    margin-top: 16px;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 
   .rs-radio-checker,
   .rs-radio-checker * {

@@ -12,7 +12,7 @@ export const FieldGroup = styled.div<{
       align-items: flex-end;
 
       > div:not(:last-child) {
-        margin-right: 16px;
+        margin-right: 8px;
       }
 
       > div:last-child {

@@ -13,13 +13,15 @@ import {
   getFARMessagesWithDiscards,
   getFARSpeciesInsightRecord,
   getLANMessage,
+  getLogbookMessageType,
   getPNOMessage,
   getTotalDEPWeight,
   getTotalDISWeight,
   getTotalFARWeight,
   getTotalLANWeight,
   getTotalPNOWeight,
-  groupCatchesByCatchType
+  groupCatchesByCatchType,
+  groupDisCatches
 } from '../utils'
 import {
   correctedLANMessage,
@@ -141,6 +143,40 @@ describe('Logbook/utils.ts', () => {
     expect(Object.keys(getFARSpeciesInsightRecord([farMessage], 150) ?? {})).toEqual(['HOM'])
     expect(Object.keys(getDISSpeciesInsightRecord(discardedCatches, 40) ?? {})).toEqual(['SCL', 'SOL'])
     expect(getFARMessagesWithDiscards([farMessage])).toHaveLength(1)
+  })
+
+  describe('DIS messages with de minimis catches', () => {
+    const makeDisMessage = (catches: Array<Partial<Logbook.Catch>>) =>
+      ({ message: { catches }, messageType: Logbook.MessageType.DIS }) as unknown as Logbook.Message
+
+    it('getLogbookMessageType Should always return DIS for DIS messages, even when all catches are de minimis', () => {
+      expect(getLogbookMessageType(makeDisMessage([{ presentation: 'DIM', species: 'HKE' }]))).toEqual('DIS')
+      expect(
+        getLogbookMessageType(makeDisMessage([{ catchType: Logbook.CatchType.DEMINIMIS, species: 'HKE' }]))
+      ).toEqual('DIS')
+      expect(
+        getLogbookMessageType(
+          makeDisMessage([
+            { presentation: 'DIM', species: 'HKE' },
+            { presentation: 'OTH', species: 'SOL' }
+          ])
+        )
+      ).toEqual('DIS')
+      expect(getLogbookMessageType(makeDisMessage([]))).toEqual('DIS')
+    })
+
+    it('groupDisCatches Should split de minimis catches from the other discards and omit empty groups', () => {
+      const dim = { presentation: 'DIM', species: 'HKE' } as Logbook.Catch
+      const flux = { catchType: Logbook.CatchType.DEMINIMIS, species: 'COD' } as Logbook.Catch
+      const other = { presentation: 'OTH', species: 'SOL' } as Logbook.Catch
+
+      expect(groupDisCatches([dim, other, flux])).toEqual([
+        [Logbook.CatchType.DISCARDED, [other]],
+        [Logbook.CatchType.DEMINIMIS, [dim, flux]]
+      ])
+      expect(groupDisCatches([dim])).toEqual([[Logbook.CatchType.DEMINIMIS, [dim]]])
+      expect(groupDisCatches([])).toEqual([])
+    })
   })
 
   it('groupCatchesByCatchType Should group catches with ONBOARD first and assume ONBOARD when omitted', () => {

@@ -438,14 +438,6 @@ export namespace Logbook {
     DIS = 'DIS',
 
     /**
-     * Rejets minimis.
-     *
-     * @description
-     * Rejets minimis, only used in France.
-     */
-    DIM = 'DIM',
-
-    /**
      * End of fishing declaration.
      *
      * @description

@@ -73,7 +73,11 @@ export function LogbookMessage({
   return (
     <Wrapper $isFirst={isFirst} data-cy="LogbookMessage" id={logbookMessage.operationNumber}>
       <Header>
-        {!isManuallyCreated && <LogbookMessageTypeText>{getLogbookMessageType(logbookMessage)}</LogbookMessageTypeText>}
+        {!isManuallyCreated && (
+          <LogbookMessageTypeText data-cy="vessel-fishing-message-type">
+            {getLogbookMessageType(logbookMessage)}
+          </LogbookMessageTypeText>
+        )}
         <LogbookMessageHeaderText
           $isShortcut={
             logbookMessage.isCorrectedByNewerMessage || logbookMessage.isDeleted || !!logbookMessage.referencedReportId

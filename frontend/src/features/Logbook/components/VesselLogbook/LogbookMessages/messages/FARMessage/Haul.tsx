@@ -4,7 +4,7 @@ import styled from 'styled-components'
 import { CATCH_TYPE_LABELS } from '../../../../../constants'
 import { buildCatchArray, groupCatchesByCatchType } from '../../../../../utils'
 import { WeightType } from '../../constants'
-import { SpeciesList } from '../../styles'
+import { CatchTypeTitle, SpeciesList } from '../../styles'
 import { CatchDetails } from '../common/CatchDetails'
 import { CatchMessageZone } from '../common/CatchMessageZone'
 import { SpecyCatch } from '../common/SpecyCatch'
@@ -57,13 +57,6 @@ export function Haul({ hasManyHauls, haul, haulNumber }) {
     </>
   )
 }
-
-const CatchTypeTitle = styled.li`
-  color: ${p => p.theme.color.slateGray};
-  list-style: none;
-  padding: 8px 5px 4px;
-  text-align: left;
-`
 
 const HaulNumber = styled.div`
   padding: 5px;

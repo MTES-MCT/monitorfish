@@ -340,6 +340,11 @@ const RowInnerWrapper = styled.div`
   > fieldset:not(:first-child) {
     margin-top: 16px;
   }
+
+  .rs-radio-checker,
+  .rs-radio-checker * {
+    line-height: 18px;
+  }
 `
 
 const StyledFieldError = styled(FieldError)`
@@ -357,11 +362,6 @@ const GearControlsRow = styled(FieldGroup)`
   */
   > div:last-child {
     margin-bottom: 0;
-  }
-
-  .rs-radio-checker,
-  .rs-radio-checker * {
-    line-height: 18px;
   }
 `
 

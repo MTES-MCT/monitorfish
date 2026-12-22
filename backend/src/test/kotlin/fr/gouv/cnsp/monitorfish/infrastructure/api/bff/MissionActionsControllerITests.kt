@@ -1,6 +1,7 @@
 package fr.gouv.cnsp.monitorfish.infrastructure.api.bff
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.databind.node.ObjectNode
 import com.neovisionaries.i18n.CountryCode
 import com.nhaarman.mockitokotlin2.any
 import com.nhaarman.mockitokotlin2.argumentCaptor
@@ -11,6 +12,8 @@ import com.nhaarman.mockitokotlin2.verify
 import fr.gouv.cnsp.monitorfish.config.MapperConfiguration
 import fr.gouv.cnsp.monitorfish.config.SentryConfig
 import fr.gouv.cnsp.monitorfish.domain.entities.control_unit.LegacyControlUnit
+import fr.gouv.cnsp.monitorfish.domain.entities.gear.Gear
+import fr.gouv.cnsp.monitorfish.domain.entities.gear.GearControlType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Completion
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.ControlsSummary
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DiscardReason
@@ -33,6 +36,8 @@ import fr.gouv.cnsp.monitorfish.domain.entities.vessel.Vessel
 import fr.gouv.cnsp.monitorfish.domain.entities.vessel_group.GroupType
 import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendUsageErrorCode
 import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendUsageException
+import fr.gouv.cnsp.monitorfish.domain.exceptions.CodeNotFoundException
+import fr.gouv.cnsp.monitorfish.domain.repositories.GearRepository
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.AddMissionAction
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.DeleteMissionAction
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.GetActivityReports
@@ -47,6 +52,7 @@ import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.dtos.Ac
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.AddMissionActionDataInput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.GearControlDataInput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.MissionActionInfractionDataInput
+import fr.gouv.cnsp.monitorfish.infrastructure.api.input.MissionActionInputMapper
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.NatinfDataInput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.SpeciesOnboardControlDataInput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.ThreatCharacterizationDataInput
@@ -65,6 +71,7 @@ import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.ResultActions
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
@@ -76,6 +83,7 @@ import java.util.UUID
 
 @Import(
     MapperConfiguration::class,
+    MissionActionInputMapper::class,
     SentryConfig::class,
 )
 @AutoConfigureMockMvc(addFilters = false)
@@ -106,12 +114,51 @@ class MissionActionsControllerITests {
     private lateinit var isPointInInnArea: IsPointInInnArea
 
     @MockitoBean
+    private lateinit var gearRepository: GearRepository
+
+    @MockitoBean
     private lateinit var getMissionActionsLocks: GetMissionActionsLocks
 
     @Autowired
     private lateinit var objectMapper: ObjectMapper
 
     private fun <T> givenSuspended(block: suspend () -> T) = BDDMockito.given(runBlocking { block() })!!
+
+    private fun givenGear(
+        gearCode: String,
+        controlType: GearControlType,
+    ) {
+        given(gearRepository.findByCode(gearCode)).willReturn(
+            Gear(
+                code = gearCode,
+                name = "Gear $gearCode",
+                category = "Chaluts",
+                controlType = controlType,
+            ),
+        )
+    }
+
+    private fun missionActionInput(gearControl: GearControlDataInput) =
+        AddMissionActionDataInput(
+            actionDatetimeUtc = ZonedDateTime.parse("2022-05-05T03:04:05.000Z"),
+            missionId = 2,
+            vesselId = 2,
+            actionType = MissionActionType.SEA_CONTROL,
+            gearOnboard = listOf(gearControl),
+            hasSomeGearsSeized = false,
+            hasSomeSpeciesSeized = false,
+            isFromPoseidon = true,
+            flagState = CountryCode.FR,
+            userTrigram = "LTH",
+            completion = Completion.TO_COMPLETE,
+        )
+
+    private fun putMissionActionWithGearControl(gearControl: GearControlDataInput): ResultActions =
+        api.perform(
+            put("/bff/v1/mission_actions/123")
+                .content(objectMapper.writeValueAsString(missionActionInput(gearControl)))
+                .contentType(MediaType.APPLICATION_JSON),
+        )
 
     @Test
     fun `Should get all controls for a vessel`() {
@@ -520,16 +567,22 @@ class MissionActionsControllerITests {
         val dateTime = ZonedDateTime.parse("2022-05-05T03:04:05.000Z")
         val newMission = TestUtils.getDummyMissionAction(dateTime).copy(flagState = CountryCode.UNDEFINED)
         given(updateMissionAction.execute(any(), any())).willReturn(newMission)
+        given(gearRepository.findByCode("OTB")).willReturn(
+            Gear(
+                code = "OTB",
+                name = "Chaluts de fond à panneaux",
+                category = "Chaluts",
+                controlType = GearControlType.TRAWL,
+            ),
+        )
 
         val gearControl =
             GearControlDataInput(
                 gearCode = "OTB",
                 gearName = null,
-                declaredMesh = 60.0,
-                controlledMesh = null,
-                hasUncontrolledMesh = true,
                 gearWasControlled = false,
                 comments = null,
+                control = objectMapper.readTree("""{"type":"TRAWL"}"""),
             )
         // When
         api
@@ -636,6 +689,204 @@ class MissionActionsControllerITests {
 
         runBlocking {
             Mockito.verify(updateMissionAction).execute(eq(123), any())
+        }
+    }
+
+    @Test
+    fun `Should return NOT_FOUND When updating a mission action with an unknown gear code`() {
+        // Given
+        val dateTime = ZonedDateTime.parse("2022-05-05T03:04:05.000Z")
+        given(gearRepository.findByCode("UNKNOWN"))
+            .willThrow(CodeNotFoundException("Gear: code UNKNOWN not found"))
+
+        val gearControl =
+            GearControlDataInput(
+                gearCode = "UNKNOWN",
+                gearName = null,
+                gearWasControlled = false,
+                comments = null,
+                control = objectMapper.readTree("""{"type":"TRAWL"}"""),
+            )
+
+        // When
+        api
+            .perform(
+                put("/bff/v1/mission_actions/123")
+                    .content(
+                        objectMapper.writeValueAsString(
+                            AddMissionActionDataInput(
+                                actionDatetimeUtc = dateTime,
+                                missionId = 2,
+                                vesselId = 2,
+                                actionType = MissionActionType.SEA_CONTROL,
+                                gearOnboard = listOf(gearControl),
+                                hasSomeGearsSeized = false,
+                                hasSomeSpeciesSeized = false,
+                                isFromPoseidon = true,
+                                flagState = CountryCode.FR,
+                                userTrigram = "LTH",
+                                completion = Completion.TO_COMPLETE,
+                            ),
+                        ),
+                    ).contentType(MediaType.APPLICATION_JSON),
+            )
+            // Then
+            .andExpect(status().isNotFound)
+            .andExpect(jsonPath("$.code", equalTo("NOT_FOUND")))
+
+        runBlocking {
+            Mockito.verify(updateMissionAction, Mockito.never()).execute(any(), any())
+        }
+    }
+
+    @Test
+    fun `Should return BAD_REQUEST When updating a mission action with a mismatch between gear code and control type`() {
+        // Given
+        val dateTime = ZonedDateTime.parse("2022-05-05T03:04:05.000Z")
+        given(gearRepository.findByCode("OTB"))
+            .willReturn(
+                Gear(
+                    code = "OTB",
+                    name = "Chaluts de fond à panneaux",
+                    category = "Chaluts",
+                    controlType = GearControlType.TRAWL,
+                ),
+            )
+
+        val gearControl =
+            GearControlDataInput(
+                gearCode = "OTB",
+                gearName = null,
+                gearWasControlled = false,
+                comments = null,
+                control = objectMapper.readTree("""{"type":"NET"}"""),
+            )
+
+        // When
+        api
+            .perform(
+                put("/bff/v1/mission_actions/123")
+                    .content(
+                        objectMapper.writeValueAsString(
+                            AddMissionActionDataInput(
+                                actionDatetimeUtc = dateTime,
+                                missionId = 2,
+                                vesselId = 2,
+                                actionType = MissionActionType.SEA_CONTROL,
+                                gearOnboard = listOf(gearControl),
+                                hasSomeGearsSeized = false,
+                                hasSomeSpeciesSeized = false,
+                                isFromPoseidon = true,
+                                flagState = CountryCode.FR,
+                                userTrigram = "LTH",
+                                completion = Completion.TO_COMPLETE,
+                            ),
+                        ),
+                    ).contentType(MediaType.APPLICATION_JSON),
+            )
+            // Then
+            .andExpect(status().isBadRequest)
+
+        runBlocking {
+            Mockito.verify(updateMissionAction, Mockito.never()).execute(any(), any())
+        }
+    }
+
+    @Test
+    fun `Should return BAD_REQUEST When updating a mission action with a missing control`() {
+        // Given
+        val gearControl =
+            GearControlDataInput(
+                gearCode = "OTB",
+                gearName = null,
+                gearWasControlled = false,
+                comments = null,
+                control = objectMapper.readTree("""{"type":"TRAWL"}"""),
+            )
+        val payload = objectMapper.valueToTree<ObjectNode>(missionActionInput(gearControl))
+        (payload.get("gearOnboard")[0] as ObjectNode).remove("control")
+
+        // When
+        api
+            .perform(
+                put("/bff/v1/mission_actions/123")
+                    .content(objectMapper.writeValueAsString(payload))
+                    .contentType(MediaType.APPLICATION_JSON),
+            )
+            // Then
+            .andExpect(status().isBadRequest)
+
+        runBlocking {
+            Mockito.verify(updateMissionAction, Mockito.never()).execute(any(), any())
+        }
+    }
+
+    @Test
+    fun `Should return BAD_REQUEST When updating a mission action with a non-object control`() {
+        // Given
+        givenGear("OTB", GearControlType.TRAWL)
+        val gearControl =
+            GearControlDataInput(
+                gearCode = "OTB",
+                gearName = null,
+                gearWasControlled = false,
+                comments = null,
+                control = objectMapper.readTree("""[]"""),
+            )
+
+        // When
+        putMissionActionWithGearControl(gearControl)
+            // Then
+            .andExpect(status().isBadRequest)
+
+        runBlocking {
+            Mockito.verify(updateMissionAction, Mockito.never()).execute(any(), any())
+        }
+    }
+
+    @Test
+    fun `Should return BAD_REQUEST When updating a mission action with an OTT control missing starboard`() {
+        // Given
+        givenGear("OTT", GearControlType.OTT)
+        val gearControl =
+            GearControlDataInput(
+                gearCode = "OTT",
+                gearName = null,
+                gearWasControlled = false,
+                comments = null,
+                control = objectMapper.readTree("""{"type":"OTT","port":{}}"""),
+            )
+
+        // When
+        putMissionActionWithGearControl(gearControl)
+            // Then
+            .andExpect(status().isBadRequest)
+
+        runBlocking {
+            Mockito.verify(updateMissionAction, Mockito.never()).execute(any(), any())
+        }
+    }
+
+    @Test
+    fun `Should return BAD_REQUEST When updating a mission action with a wrong control field type`() {
+        // Given
+        givenGear("OTB", GearControlType.TRAWL)
+        val gearControl =
+            GearControlDataInput(
+                gearCode = "OTB",
+                gearName = null,
+                gearWasControlled = false,
+                comments = null,
+                control = objectMapper.readTree("""{"type":"TRAWL","declaredMeshMillimeters":{"invalid":true}}"""),
+            )
+
+        // When
+        putMissionActionWithGearControl(gearControl)
+            // Then
+            .andExpect(status().isBadRequest)
+
+        runBlocking {
+            Mockito.verify(updateMissionAction, Mockito.never()).execute(any(), any())
         }
     }
 

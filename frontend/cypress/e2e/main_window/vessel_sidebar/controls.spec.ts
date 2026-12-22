@@ -210,6 +210,28 @@ context('Vessel sidebar controls tab', () => {
     cy.get('[name="vessel-track-depth"]').should('have.value', '')
   })
 
+  it('Should display the expected gear control fields for a vessel control', () => {
+    openVesselBySearch('SOCRATE')
+
+    cy.get('*[data-cy="vessel-menu-controls"]').click({ timeout: 10000 })
+    cy.get('*[data-cy="vessel-controls"]', { timeout: 10000 }).should('be.visible')
+    cy.get('[data-cy="vessel-control-years"] > li[title="Année 2023"]')
+      .find('[data-cy="vessel-controls-year"]')
+      .click({ timeout: 10000 })
+
+    cy.get('*[data-cy="vessel-control"]')
+      .first()
+      .should('contain', 'Chaluts de fond à panneaux (OTB) – contrôlé')
+      .and('contain', "Engin à l'eau : Non")
+      .and('contain', "Marquage de l'engin conforme : Oui")
+      .and('contain', 'Maillage déclaré 70 mm, mesuré 65.5 mm')
+      .and('contain', 'Épaisseur moyenne de fil : 4 mm')
+      .and('contain', 'Type de fil : Simple')
+      .and('contain', "Présence d'un dispositif sélectif conforme")
+      .and('contain', 'Palangres calées (LLS) – non contrôlé')
+      .and('contain', "Marquage de l'engin conforme : N/A")
+      .and('contain', 'Engin en cale, non contrôlé')
+  })
   it('A control mission Should be opened in the side window', () => {
     // Given
     openVesselBySearch('Pheno')

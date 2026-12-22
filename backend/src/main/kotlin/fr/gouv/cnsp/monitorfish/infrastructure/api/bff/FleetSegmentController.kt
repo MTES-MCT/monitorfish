@@ -3,6 +3,7 @@ package fr.gouv.cnsp.monitorfish.infrastructure.api.bff
 import fr.gouv.cnsp.monitorfish.domain.use_cases.fleet_segment.ComputeFleetSegmentsFromControl
 import fr.gouv.cnsp.monitorfish.domain.use_cases.fleet_segment.GetAllFleetSegmentsByYear
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.ComputeFleetSegmentsDataInput
+import fr.gouv.cnsp.monitorfish.infrastructure.api.input.MissionActionInputMapper
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.FleetSegmentDataOutput
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController
 class FleetSegmentController(
     private val getAllFleetSegmentsByYearByYear: GetAllFleetSegmentsByYear,
     private val computeFleetSegmentsFromControl: ComputeFleetSegmentsFromControl,
+    private val missionActionInputMapper: MissionActionInputMapper,
 ) {
     @GetMapping("/{year}")
     @Operation(summary = "Get fleet segments")
@@ -42,7 +44,7 @@ class FleetSegmentController(
             computeFleetSegmentsFromControl.execute(
                 computeFleetSegmentsDataInput.vesselId,
                 computeFleetSegmentsDataInput.faoAreas,
-                computeFleetSegmentsDataInput.gears.map { it.toGearControl() },
+                computeFleetSegmentsDataInput.gears.map { missionActionInputMapper.toGearControl(it) },
                 computeFleetSegmentsDataInput.species.map { it.toSpeciesOnboardControl() },
                 computeFleetSegmentsDataInput.year,
             )

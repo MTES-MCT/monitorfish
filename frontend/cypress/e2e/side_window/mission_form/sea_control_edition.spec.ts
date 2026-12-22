@@ -54,12 +54,14 @@ context('Side Window > Mission Form > Sea Control Edition', () => {
           gearOnboard: [
             {
               comments: null,
-              controlledMesh: null,
-              declaredMesh: null,
+              control: {
+                controlledMeshMillimeters: null,
+                declaredMeshMillimeters: null,
+                type: 'TRAWL'
+              },
               gearCode: 'PTM',
               gearName: 'Chaluts-bœufs pélagiques',
-              gearWasControlled: null,
-              hasUncontrolledMesh: false
+              gearWasControlled: null
             }
           ],
           hasSomeGearsSeized: false,
@@ -146,12 +148,14 @@ context('Side Window > Mission Form > Sea Control Edition', () => {
           gearOnboard: [
             {
               comments: null,
-              controlledMesh: null,
-              declaredMesh: 70,
+              control: {
+                controlledMeshMillimeters: null,
+                declaredMeshMillimeters: 70,
+                type: 'TRAWL'
+              },
               gearCode: 'OTB',
               gearName: 'Chaluts de fond à panneaux',
-              gearWasControlled: null,
-              hasUncontrolledMesh: false
+              gearWasControlled: null
             }
           ],
           id: 4,

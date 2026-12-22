@@ -241,8 +241,6 @@ context('Side Window > Mission Form > Sea Control', () => {
     cy.fill('Ajouter un engin', 'MIS')
     cy.fill('Engin contrôlé', 'Oui', { index: 1 })
     cy.fill("Marquage de l'engin conforme", 'Oui', { index: 1 })
-    cy.fill('Maillage déclaré', 10, { index: 1 })
-    cy.fill('Maillage mesuré', 20, { index: 1 })
     cy.fill('MIS : autres mesures et dispositifs', 'Autres mesures.')
 
     cy.fill('Poids des espèces vérifié', 'Oui')
@@ -392,23 +390,23 @@ context('Side Window > Mission Form > Sea Control', () => {
           gearOnboard: [
             {
               comments: null,
-              controlledMesh: null,
-              declaredMesh: 50,
+              control: {
+                controlledMeshMillimeters: null,
+                declaredMeshMillimeters: 50,
+                type: 'TRAWL'
+              },
               gearCode: 'OTB',
               gearMarkingIsCompliant: 'NO',
               gearName: 'Chaluts de fond à panneaux',
-              gearWasControlled: false,
-              hasUncontrolledMesh: false
+              gearWasControlled: false
             },
             {
               comments: 'Autres mesures.',
-              controlledMesh: 20,
-              declaredMesh: 10,
+              control: { type: 'EMPTY' },
               gearCode: 'MIS',
               gearMarkingIsCompliant: 'YES',
               gearName: 'Engin divers',
-              gearWasControlled: true,
-              hasUncontrolledMesh: false
+              gearWasControlled: true
             }
           ],
 
@@ -583,7 +581,7 @@ context('Side Window > Mission Form > Sea Control', () => {
     /*
       TODO add these remaining tests :
       assert.include(interception.request.body.actionDatetimeUtc, now.utcDateAsShortString)
-      assert.isUndefined(interception.request.body.gearOnboard[0].controlledMesh)
+      assert.isUndefined(interception.request.body.gearOnboard[0].control.controlledMeshMillimeters)
      */
   })
 
@@ -646,12 +644,14 @@ context('Side Window > Mission Form > Sea Control', () => {
           gearOnboard: [
             {
               comments: null,
-              controlledMesh: null,
-              declaredMesh: 70,
+              control: {
+                controlledMeshMillimeters: null,
+                declaredMeshMillimeters: 70,
+                type: 'TRAWL'
+              },
               gearCode: 'OTB',
               gearName: 'Chaluts de fond à panneaux',
-              gearWasControlled: null,
-              hasUncontrolledMesh: false
+              gearWasControlled: null
             }
           ],
           hasSomeGearsSeized: false,
@@ -1120,43 +1120,43 @@ context('Side Window > Mission Form > Sea Control', () => {
     cy.wait(500)
 
     // OTB (Chaluts category) is prefilled at index 0 — wire and mesh fields should be shown.
-    cy.get('[id="gearOnboard[0].averageWireThickness"]').should('exist')
-    cy.get('[name="gearOnboard[0].wireType"]').should('exist')
-    cy.get('[id="gearOnboard[0].declaredMesh"]').should('exist')
-    cy.get('[id="gearOnboard[0].controlledMesh"]').should('exist')
+    cy.get('[id="gearOnboard[0].control.declaredAverageWireThicknessMillimeters"]').should('exist')
+    cy.get('[name="gearOnboard[0].control.declaredWireType"]').should('exist')
+    cy.get('[id="gearOnboard[0].control.declaredMeshMillimeters"]').should('exist')
+    cy.get('[id="gearOnboard[0].control.controlledMeshMillimeters"]').should('exist')
 
     cy.fill('Engin contrôlé', 'Oui', { index: 0 })
     cy.fill("Marquage de l'engin conforme", 'Non', { index: 0 })
+    cy.fill("Engin à l'eau", true, { index: 0 })
+    cy.get('[name="gearOnboard[0].gearInWater"]').should('be.checked')
     cy.fill('Maillage déclaré', 60, { index: 0 })
-    cy.fill('Epaisseur moy. de fil  ', 1.5)
+    cy.fill('Epaisseur moy. de fil', 1.5)
     cy.fill('Type de fil', 'Simple')
 
-    // Switching "Engin contrôlé" to "Non" auto-sets the gear marking compliance to N/A
-    // and disables (and clears) the wire fields
+    // Switching "Engin contrôlé" to "Non" auto-sets the gear marking compliance to N/A.
+    // Wire fields are declared fields, so they remain enabled.
     cy.fill('Engin contrôlé', 'Non', { index: 0 })
     cy.get('[name="gearOnboard[0].gearMarkingIsCompliant"][value="NOT_APPLICABLE"]').should('be.checked')
-    cy.get('[id="gearOnboard[0].averageWireThickness"]').should('be.disabled').should('have.value', '')
-    cy.get('[name="gearOnboard[0].wireType"]').closest('.rs-picker').should('have.class', 'rs-picker-disabled')
+    cy.get('[id="gearOnboard[0].control.declaredAverageWireThicknessMillimeters"]').should('not.be.disabled')
+    cy.get('[name="gearOnboard[0].control.declaredWireType"]')
+      .closest('.rs-picker')
+      .should('not.have.class', 'rs-picker-disabled')
 
-    // Switching back to "Oui" re-enables the wire fields; the marking compliance can be overridden
+    // Switching back to "Oui" allows overriding the marking compliance
     cy.fill('Engin contrôlé', 'Oui', { index: 0 })
-    cy.get('[id="gearOnboard[0].averageWireThickness"]').should('not.be.disabled')
-    cy.get('[name="gearOnboard[0].wireType"]').closest('.rs-picker').should('not.have.class', 'rs-picker-disabled')
     cy.fill("Marquage de l'engin conforme", 'Non', { index: 0 })
-    cy.fill('Epaisseur moy. de fil  ', 1.5)
-    cy.fill('Type de fil', 'Simple')
 
     // Add an LLS gear (Lignes et hameçons category) — wire and mesh fields should NOT appear
     cy.fill('Ajouter un engin', 'LLS')
     cy.wait(250)
-    cy.get('[id="gearOnboard[1].averageWireThickness"]').should('not.exist')
-    cy.get('[name="gearOnboard[1].wireType"]').should('not.exist')
-    cy.get('[id="gearOnboard[1].declaredMesh"]').should('not.exist')
-    cy.get('[id="gearOnboard[1].controlledMesh"]').should('not.exist')
+    cy.get('[id="gearOnboard[1].control.declaredAverageWireThicknessMillimeters"]').should('not.exist')
+    cy.get('[name="gearOnboard[1].control.declaredWireType"]').should('not.exist')
+    cy.get('[id="gearOnboard[1].control.declaredMeshMillimeters"]').should('not.exist')
+    cy.get('[id="gearOnboard[1].control.controlledMeshMillimeters"]').should('not.exist')
 
-    // LLS (Lignes et hameçons) is a marking-not-applicable category, so it shows no marking field
-    // and defaults gearMarkingIsCompliant to NOT_APPLICABLE.
+    // LLS (Palangres category) is not a marking-not-applicable category, so the marking field is shown.
     cy.fill('Engin contrôlé', 'Oui', { index: 1 })
+    cy.fill("Marquage de l'engin conforme", 'Oui', { index: 1 })
 
     cy.fill('Saisi par', 'Marlin')
 
@@ -1166,18 +1166,30 @@ context('Side Window > Mission Form > Sea Control', () => {
         body: {
           gearOnboard: [
             {
-              averageWireThickness: null,
+              control: {
+                controlledLengthMeters: null,
+                declaredHooksCount: null,
+                declaredLengthMeters: null,
+                type: 'LINE'
+              },
               gearCode: 'LLS',
-              gearMarkingIsCompliant: 'NOT_APPLICABLE',
-              gearWasControlled: true,
-              wireType: null
+              gearMarkingIsCompliant: 'YES',
+              gearWasControlled: true
             },
             {
-              averageWireThickness: 1.5,
+              control: {
+                controlledMeshMillimeters: null,
+                controlledMeshSquareMeshPanelMillimeters: null,
+                declaredAverageWireThicknessMillimeters: 1.5,
+                declaredMeshMillimeters: 60,
+                declaredMeshSquareMeshPanelMillimeters: null,
+                declaredWireType: 'SINGLE',
+                type: 'TRAWL'
+              },
               gearCode: 'OTB',
+              gearInWater: true,
               gearMarkingIsCompliant: 'NO',
-              gearWasControlled: true,
-              wireType: 'SINGLE'
+              gearWasControlled: true
             }
           ]
         }

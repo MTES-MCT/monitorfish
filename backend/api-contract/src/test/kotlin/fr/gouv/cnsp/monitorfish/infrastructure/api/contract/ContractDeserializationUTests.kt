@@ -12,6 +12,8 @@ import java.time.ZonedDateTime
 import java.util.Optional
 import kotlin.test.Test
 import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v2.PublicMissionActionDataOutput as PublicMissionActionDataOutputV2
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v3.PublicMissionActionDataOutput as PublicMissionActionDataOutputV3
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v3.TrawlData as TrawlDataV3
 
 class ContractDeserializationUTests {
     private val mapper =
@@ -119,6 +121,7 @@ class ContractDeserializationUTests {
               "weighingDerogationType": "WEIGHING_AFTER_TRANSPORT",
               "weighingDerogationValid": "NO",
               "goodsDestination": "LANDING_MEMBER_STATE",
+              "gearOnboard": [{ "gearCode": "OTB", "declaredMesh": 70.0, "wireType": "SINGLE" }],
               "speciesOnboard": [
                 { "speciesCode": "HKE", "presentationCodes": ["WHL"] },
                 { "speciesCode": "HKE", "presentationCodes": ["GUT"] }
@@ -144,7 +147,55 @@ class ContractDeserializationUTests {
             assertThat(weighingDerogationType).isEqualTo(WeighingDerogationType.WEIGHING_AFTER_TRANSPORT)
             assertThat(weighingDerogationValid).isEqualTo(ControlCheck.NO)
             assertThat(goodsDestination).isEqualTo(GoodsDestination.LANDING_MEMBER_STATE)
+            assertThat(gearOnboard.single().declaredMesh).isEqualTo(70.0)
+            assertThat(gearOnboard.single().wireType).isEqualTo(WireType.SINGLE)
             assertThat(speciesOnboard.map { it.presentationCodes }).containsExactly(listOf("WHL"), listOf("GUT"))
+        }
+    }
+
+    @Test
+    fun `v3 PublicMissionActionDataOutput Should be read from the flattened public API payload with typed gear controls`() {
+        // Given
+        val json =
+            """
+            {
+              "id": 12,
+              "flagState": "FR",
+              "missionId": 34,
+              "actionType": "SEA_CONTROL",
+              "actionDatetimeUtc": "2026-06-10T08:42:00Z",
+              "gearOnboard": [
+                {
+                  "gearCode": "OTB",
+                  "gearInWater": true,
+                  "control": {
+                    "type": "TRAWL",
+                    "declaredWireType": "SINGLE",
+                    "declaredMeshMillimeters": 70.0
+                  }
+                }
+              ],
+              "userTrigram": "LTH",
+              "hasSomeGearsSeized": false,
+              "hasSomeSpeciesSeized": false,
+              "completion": "TO_COMPLETE",
+              "isFromPoseidon": false,
+              "isLastHaul": false,
+              "tripNumber": "20210001"
+            }
+            """.trimIndent()
+
+        // When
+        val output = mapper.readValue<PublicMissionActionDataOutputV3>(json)
+
+        // Then
+        assertThat(output.tripNumber).isEqualTo("20210001")
+        with(output.missionAction) {
+            val gearControl = gearOnboard.single()
+            val control = gearControl.control as TrawlDataV3
+            assertThat(gearControl.gearInWater).isTrue()
+            assertThat(control.declaredMeshMillimeters).isEqualTo(70.0)
+            assertThat(control.declaredWireType).isEqualTo(WireType.SINGLE)
         }
     }
 

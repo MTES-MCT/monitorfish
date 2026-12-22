@@ -3,6 +3,7 @@ package fr.gouv.cnsp.monitorfish.infrastructure.database.repositories
 import com.neovisionaries.i18n.CountryCode
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Completion
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.ControlCheck
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.EmptyData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GoodsDestination
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.InfractionType
@@ -12,6 +13,7 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionA
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionVesselGroup
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.SpeciesOnboardControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WeighingDerogationType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WeightControlMethod
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WireType
@@ -131,13 +133,13 @@ class JpaMissionActionRepositoryITests : AbstractDBTests() {
         assertThat(firstControl.otherComments).isEqualTo("Commentaires post contrôle")
         assertThat(firstControl.gearOnboard).hasSize(2)
         assertThat(firstControl.gearOnboard.first().gearCode).isEqualTo("OTB")
-        assertThat(firstControl.gearOnboard.first().declaredMesh).isEqualTo(60.0)
-        assertThat(firstControl.gearOnboard.first().controlledMesh).isNull()
-        assertThat(firstControl.gearOnboard.first().hasUncontrolledMesh).isTrue
         assertThat(firstControl.gearOnboard.first().gearWasControlled).isFalse
         assertThat(firstControl.gearOnboard.first().gearMarkingIsCompliant).isEqualTo(ControlCheck.YES)
-        assertThat(firstControl.gearOnboard.first().averageWireThickness).isNull()
-        assertThat(firstControl.gearOnboard.first().wireType).isNull()
+        val firstGearControl = firstControl.gearOnboard.first().control as TrawlData
+        assertThat(firstGearControl.declaredMeshMillimeters).isEqualTo(60.0)
+        assertThat(firstGearControl.controlledMeshMillimeters).isNull()
+        assertThat(firstGearControl.declaredAverageWireThicknessMillimeters).isNull()
+        assertThat(firstGearControl.declaredWireType).isNull()
         assertThat(firstControl.speciesOnboard).hasSize(2)
         assertThat(firstControl.speciesOnboard.first().speciesCode).isEqualTo("MNZ")
         assertThat(firstControl.speciesOnboard.first().declaredWeight).isEqualTo(302.5)
@@ -196,13 +198,12 @@ class JpaMissionActionRepositoryITests : AbstractDBTests() {
         val dateTime = ZonedDateTime.now(ZoneId.of("UTC"))
         val gearControl =
             GearControl().also {
-                it.gearCode = "LLS"
-                it.gearName = "Palangres calées"
+                it.gearCode = "OTB"
+                it.gearName = "Chaluts de fond à panneaux"
                 it.gearWasControlled = true
-                it.hasUncontrolledMesh = false
                 it.gearMarkingIsCompliant = ControlCheck.YES
-                it.averageWireThickness = 1.5
-                it.wireType = WireType.SINGLE
+                it.control =
+                    TrawlData(declaredAverageWireThicknessMillimeters = 1.5, declaredWireType = WireType.SINGLE)
             }
         val newMission = getDummyMissionAction(dateTime).copy(gearOnboard = listOf(gearControl))
 
@@ -213,10 +214,37 @@ class JpaMissionActionRepositoryITests : AbstractDBTests() {
         // Then
         assertThat(loaded.gearOnboard).hasSize(1)
         val loadedGear = loaded.gearOnboard.first()
-        assertThat(loadedGear.gearCode).isEqualTo("LLS")
+        assertThat(loadedGear.gearCode).isEqualTo("OTB")
         assertThat(loadedGear.gearMarkingIsCompliant).isEqualTo(ControlCheck.YES)
-        assertThat(loadedGear.averageWireThickness).isEqualTo(1.5)
-        assertThat(loadedGear.wireType).isEqualTo(WireType.SINGLE)
+        val loadedControl = loadedGear.control as TrawlData
+        assertThat(loadedControl.declaredAverageWireThicknessMillimeters).isEqualTo(1.5)
+        assertThat(loadedControl.declaredWireType).isEqualTo(WireType.SINGLE)
+    }
+
+    @Test
+    @Transactional
+    fun `save Should persist EmptyData gear control and round-trip it correctly`() {
+        // Given
+        val dateTime = ZonedDateTime.now(ZoneId.of("UTC"))
+        val gearControl =
+            GearControl().also {
+                it.gearCode = "MIS"
+                it.gearName = "Engin divers"
+                it.gearWasControlled = false
+                it.gearMarkingIsCompliant = ControlCheck.NO
+                it.control = EmptyData
+            }
+        val newMission = getDummyMissionAction(dateTime).copy(gearOnboard = listOf(gearControl))
+
+        // When
+        val saved = jpaMissionActionsRepository.save(newMission)
+        val loaded = jpaMissionActionsRepository.findById(saved.id!!)
+
+        // Then
+        assertThat(loaded.gearOnboard).hasSize(1)
+        val loadedGear = loaded.gearOnboard.first()
+        assertThat(loadedGear.gearCode).isEqualTo("MIS")
+        assertThat(loadedGear.control).isEqualTo(EmptyData)
     }
 
     @Test

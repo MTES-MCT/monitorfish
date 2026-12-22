@@ -107,7 +107,7 @@ export function RegulatedGears({
           nextRegulatedGears[value] = { ...regulatedGears[value] }
         } else if (gearsByCode && gearsByCode[value]) {
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
-          const { isMeshRequiredForSegment, ...valueWithoutProperty } = gearsByCode[value]
+          const { controlType, isMeshRequiredForSegment, ...valueWithoutProperty } = gearsByCode[value]
 
           nextRegulatedGears[value] = valueWithoutProperty
         }

@@ -12,10 +12,13 @@ import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookMessagePurpose
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.Completion
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DiscardReason
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DiscardedSpeciesControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionAction
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.MissionActionType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.PatchableMissionAction
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.SpeciesOnboardControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlData
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WireType
 import fr.gouv.cnsp.monitorfish.domain.entities.vessel.Vessel
 import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendUsageErrorCode
 import fr.gouv.cnsp.monitorfish.domain.exceptions.BackendUsageException
@@ -93,6 +96,19 @@ class PublicMissionActionsControllerITests {
                             DiscardedSpeciesControl(speciesCode = "HKE", discardReason = DiscardReason.DIM),
                             DiscardedSpeciesControl(speciesCode = "XXX", discardReason = DiscardReason.RET),
                         ),
+                    gearOnboard =
+                        listOf(
+                            GearControl().apply {
+                                gearCode = "OTB"
+                                gearWasControlled = true
+                                gearInWater = true
+                                control =
+                                    TrawlData(
+                                        declaredMeshMillimeters = 70.0,
+                                        declaredWireType = WireType.SINGLE,
+                                    )
+                            },
+                        ),
                 ),
             ),
         )
@@ -164,6 +180,11 @@ class PublicMissionActionsControllerITests {
             .andExpect(jsonPath("$[0].discardedSpecies[0].discardReasonName", equalTo("de minimis")))
             .andExpect(jsonPath("$[0].discardedSpecies[1].speciesName").doesNotExist())
             .andExpect(jsonPath("$[0].discardedSpecies[1].discardReasonName", equalTo("espèces interdites")))
+            // Legacy flat gear shape is kept on v1
+            .andExpect(jsonPath("$[0].gearOnboard[0].declaredMesh", equalTo(70.0)))
+            .andExpect(jsonPath("$[0].gearOnboard[0].wireType", equalTo("SINGLE")))
+            .andExpect(jsonPath("$[0].gearOnboard[0].control").doesNotExist())
+            .andExpect(jsonPath("$[0].gearOnboard[0].gearInWater").doesNotExist())
 
         runBlocking {
             Mockito.verify(getMissionActions).execute(123)

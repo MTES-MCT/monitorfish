@@ -1,11 +1,12 @@
 /* eslint-disable sort-keys-fix/sort-keys-fix */
 
 import { HIDDEN_ERROR } from '@features/Mission/components/MissionForm/constants'
-import { hasApplicableLastHaulGear, hasGearMesh } from '@features/Mission/components/MissionForm/utils'
+import { hasApplicableLastHaulGear } from '@features/Mission/components/MissionForm/utils'
 import { MissionAction } from '@features/Mission/missionAction.types'
 import { customDayjs } from '@mtes-mct/monitor-ui'
 import { mainStore } from '@store'
-import { array, boolean, number, object, string } from 'yup'
+import { GearControlType } from 'domain/types/GearControlType'
+import { array, boolean, lazy, number, object, string } from 'yup'
 
 function makeEIsrDeclarativeObligationsSchema(isEISR: boolean) {
   return isEISR
@@ -154,20 +155,159 @@ const actionDatetimeUtcValidator = string()
     }
   })
 
+const positiveNumber = (label: string) =>
+  number().typeError(`Le champ « ${label} » doit être un nombre.`).min(0, `Le champ « ${label} » doit être positif.`)
+
+const positiveInteger = (label: string) => positiveNumber(label).integer(`Le champ « ${label} » doit être un entier.`)
+
+const controlTypeValidator = (controlType: GearControlType) =>
+  string().required(HIDDEN_ERROR).oneOf([controlType], HIDDEN_ERROR)
+
+const MESH_REQUIRED_MESSAGE = 'Au moins un maillage déclaré ou contrôlé est requis pour cet engin.'
+const RING_DIAMETER_REQUIRED_MESSAGE = "Au moins un diamètre d'anneaux déclaré ou mesuré est requis pour cet engin."
+
+function isMeshRequiredForGear(gearCode: string): boolean {
+  const { gears } = mainStore.getState().gear
+  const gear = gears.find(({ code }) => code === gearCode)
+
+  return !!gear?.isMeshRequiredForSegment
+}
+
+function makeDeclaredMeasurementSchema(
+  label: string,
+  gearCode: string,
+  controlledFieldName: string,
+  requiredMessage: string
+) {
+  return positiveNumber(label).when(controlledFieldName, {
+    is: (controlledValue: number | undefined) => controlledValue === undefined,
+    then: schema => (isMeshRequiredForGear(gearCode) ? schema.required(requiredMessage) : schema.notRequired()),
+    otherwise: schema => schema.notRequired()
+  })
+}
+
+function makeDeclaredMeshSchema(label: string, gearCode: string) {
+  return makeDeclaredMeasurementSchema(label, gearCode, 'controlledMeshMillimeters', MESH_REQUIRED_MESSAGE)
+}
+
+function makeTrawlControlSchema(gearCode: string) {
+  return object({
+    declaredMeshMillimeters: makeDeclaredMeshSchema('Maillage déclaré', gearCode),
+    controlledMeshMillimeters: positiveNumber('Maillage mesuré'),
+    declaredMeshSquareMeshPanelMillimeters: positiveNumber('Maillage déclaré PMC'),
+    controlledMeshSquareMeshPanelMillimeters: positiveNumber('Maillage mesuré PMC'),
+    declaredAverageWireThicknessMillimeters: positiveNumber('Épaisseur moyenne de fil'),
+    type: controlTypeValidator(GearControlType.TRAWL)
+  })
+}
+
+function makeOttControlSchema(gearCode: string) {
+  return object({
+    port: object({
+      declaredMeshMillimeters: makeDeclaredMeshSchema('Maillage déclaré', gearCode),
+      controlledMeshMillimeters: positiveNumber('Maillage mesuré'),
+      declaredMeshSquareMeshPanelMillimeters: positiveNumber('Maillage déclaré PMC'),
+      controlledMeshSquareMeshPanelMillimeters: positiveNumber('Maillage mesuré PMC'),
+      declaredAverageWireThicknessMillimeters: positiveNumber('Épaisseur moyenne de fil')
+    }),
+    starboard: object({
+      declaredMeshMillimeters: makeDeclaredMeshSchema('Maillage déclaré tribord', gearCode),
+      controlledMeshMillimeters: positiveNumber('Maillage mesuré tribord'),
+      declaredMeshSquareMeshPanelMillimeters: positiveNumber('Maillage déclaré PMC tribord'),
+      controlledMeshSquareMeshPanelMillimeters: positiveNumber('Maillage mesuré PMC tribord'),
+      declaredAverageWireThicknessMillimeters: positiveNumber('Épaisseur moyenne de fil tribord')
+    }),
+    type: controlTypeValidator(GearControlType.OTT)
+  })
+}
+
+function makeNetControlSchema(gearCode: string) {
+  return object({
+    declaredMeshMillimeters: makeDeclaredMeshSchema('Maillage déclaré', gearCode),
+    controlledMeshMillimeters: positiveNumber('Maillage mesuré'),
+    declaredLengthMeters: positiveNumber('Longueur déclarée'),
+    controlledLengthMeters: positiveNumber('Longueur mesurée'),
+    declaredDropHeightMeters: positiveNumber('Hauteur de chute déclarée'),
+    controlledDropHeightMeters: positiveNumber('Hauteur de chute mesurée'),
+    type: controlTypeValidator(GearControlType.NET)
+  })
+}
+
+function makeLineControlSchema() {
+  return object({
+    declaredLengthMeters: positiveNumber('Longueur déclarée'),
+    controlledLengthMeters: positiveNumber('Longueur mesurée'),
+    declaredHooksCount: positiveInteger("Nombre d'hameçons"),
+    type: controlTypeValidator(GearControlType.LINE)
+  })
+}
+
+function makeTrapControlSchema() {
+  return object({
+    declaredTrapsCount: positiveInteger('Nombre de casiers déclarés'),
+    controlledTrapsCount: positiveInteger('Nombre de casiers contrôlés'),
+    type: controlTypeValidator(GearControlType.TRAP)
+  })
+}
+
+function makeDredgeControlSchema(gearCode: string) {
+  return object({
+    declaredRingsDiameterMillimeters: makeDeclaredMeasurementSchema(
+      'Diamètre des anneaux déclaré',
+      gearCode,
+      'controlledRingsDiameterMillimeters',
+      RING_DIAMETER_REQUIRED_MESSAGE
+    ),
+    controlledRingsDiameterMillimeters: positiveNumber('Diamètre des anneaux mesuré'),
+    declaredTeethSpacingCentimeters: positiveNumber('Écartement des dents déclaré'),
+    controlledTeethSpacingCentimeters: positiveNumber('Écartement des dents mesuré'),
+    declaredBarsCount: positiveInteger('Nombre de bâtons'),
+    declaredDredgesCount: positiveInteger('Nombre de dragues'),
+    type: controlTypeValidator(GearControlType.DREDGE)
+  })
+}
+
+function makeEmptyControlSchema() {
+  return object({
+    type: controlTypeValidator(GearControlType.EMPTY)
+  })
+}
+
+function makeControlSchema(controlType: GearControlType, gearCode: string) {
+  switch (controlType) {
+    case GearControlType.TRAWL:
+      return makeTrawlControlSchema(gearCode)
+
+    case GearControlType.OTT:
+      return makeOttControlSchema(gearCode)
+
+    case GearControlType.NET:
+      return makeNetControlSchema(gearCode)
+
+    case GearControlType.LINE:
+      return makeLineControlSchema()
+
+    case GearControlType.TRAP:
+      return makeTrapControlSchema()
+
+    case GearControlType.DREDGE:
+      return makeDredgeControlSchema(gearCode)
+
+    default:
+      return makeEmptyControlSchema()
+  }
+}
+
 export function makeGearOnboardSchema(isEISR: boolean) {
   return object({
     gearWasControlled: boolean().required(HIDDEN_ERROR),
-    declaredMesh: number().when(['gearCode', 'controlledMesh'], ([gearCode, controlledMesh], schema) => {
-      const { gears } = mainStore.getState().gear
-      const gear = gears.find(({ code }) => code === gearCode)
-      if (!gear?.isMeshRequiredForSegment || !hasGearMesh(gearCode, gear.category) || controlledMesh !== undefined) {
-        return schema.notRequired()
-      }
+    gearMarkingIsCompliant: isEISR ? string().required(HIDDEN_ERROR) : string().notRequired(),
+    control: lazy((_value, options) => {
+      const gearOnboard = options.parent as { gearCode?: string } | undefined
+      const gear = mainStore.getState().gear.gears.find(({ code }) => code === gearOnboard?.gearCode)
 
-      return schema.required('Au moins un maillage déclaré ou contrôlé est requis pour cet engin.')
-    }),
-    controlledMesh: number(),
-    gearMarkingIsCompliant: isEISR ? string().required(HIDDEN_ERROR) : string().notRequired()
+      return makeControlSchema(gear?.controlType ?? GearControlType.EMPTY, gear?.code ?? '')
+    })
   })
 }
 

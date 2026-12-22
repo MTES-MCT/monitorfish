@@ -34,7 +34,7 @@ context('Side Window > Mission Form > Locked Control', () => {
 
     cy.get('[data-testid="yes-no-toogle-yes-button"]').should('be.disabled')
     cy.get('[data-testid="yes-no-toogle-no-button"]').should('be.disabled')
-    cy.get('[id="gearOnboard[0].declaredMesh"]').should('have.attr', 'readonly')
+    cy.get('[id="gearOnboard[0].control.declaredMeshMillimeters"]').should('have.attr', 'readonly')
     cy.get('[id="speciesQuantitySeized"]').should('have.attr', 'readonly')
     cy.get('[title="Retirer l\'espèce"]').should('have.length', 3).and('be.disabled')
     cy.get('[title="Retirer le rejet"]').should('have.length', 2).and('be.disabled')

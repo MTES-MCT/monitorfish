@@ -29,7 +29,7 @@ class JpaGearRepositoryITests : AbstractDBTests() {
         // When
         val gears = jpaGearRepository.findAll()
 
-        assertThat(gears).hasSize(84)
+        assertThat(gears).hasSize(85)
         assertThat(gears.first().code).isEqualTo("MIS")
         assertThat(gears.first().name).isEqualTo("Engin divers")
         assertThat(gears.first().category).isEqualTo("Engin inconnu")
@@ -40,8 +40,10 @@ class JpaGearRepositoryITests : AbstractDBTests() {
     fun `find Should return a gear`() {
         // When
         val gear = jpaGearRepository.findByCode("OTB")
+        val drhGear = jpaGearRepository.findByCode("DRH")
 
         assertThat(gear.name).isEqualTo("Chaluts de fond à panneaux")
+        assertThat(drhGear.name).isEqualTo("Dragues à main utilisées à bord d'un bateau")
     }
 
     @Test

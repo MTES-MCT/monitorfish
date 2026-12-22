@@ -1,0 +1,20 @@
+# ⚠️ Gear codes/control types are deployed manually to live environments: when changing this file
+# (or `fishing_gear_codes.csv`), update staging and production by running the
+# `fishing_gear_codes_flow` flow/deployment so each environment's `fishing_gear_codes` table
+# (and its `control_type` column) matches this mapping.
+# Changing a control type/category mapping may also require a database migration for existing
+# `mission_actions.gear_onboard` controls. See pipeline/src/data/README.md
+scope,value,control_type
+code,OTT,OTT
+code,FCN,NET
+code,MDR,NET
+category,Filets tournants,NET
+category,Filets maillants et filets emmêlants,NET
+category,Filets soulevés,NET
+category,Gangui,NET
+category,Lignes et hameçons,LINE
+category,Palangres,LINE
+category,Pièges et casiers,TRAP
+category,Dragues,DREDGE
+category,Chaluts,TRAWL
+category,Sennes traînantes,TRAWL

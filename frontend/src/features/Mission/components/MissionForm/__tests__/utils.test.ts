@@ -1,13 +1,15 @@
 import { Mission } from '@features/Mission/mission.types'
 import { expect } from '@jest/globals'
+import { GearControlType } from 'domain/types/GearControlType'
 
 import { MissionAction } from '../../../missionAction.types'
 import {
+  getGearControlMesh,
+  getGearControlMeshMeasurements,
   getMissionActionsToCreateUpdateOrDelete,
   getMissionDataFromMissionFormValues,
   getUpdatedMissionFromMissionMainFormValues,
-  hasApplicableLastHaulGear,
-  hasGearMesh
+  hasApplicableLastHaulGear
 } from '../utils'
 
 import MissionActionType = MissionAction.MissionActionType
@@ -39,16 +41,21 @@ describe('features/Mission/components/MissionForm/utils', () => {
         gangwayPresentAndCompliant: undefined,
         gearOnboard: [
           {
-            averageWireThickness: undefined,
             comments: undefined,
-            controlledMesh: undefined,
-            declaredMesh: 70.0,
+            control: {
+              controlledMeshMillimeters: undefined,
+              controlledMeshSquareMeshPanelMillimeters: undefined,
+              declaredAverageWireThicknessMillimeters: undefined,
+              declaredMeshMillimeters: 70.0,
+              declaredMeshSquareMeshPanelMillimeters: undefined,
+              declaredWireType: undefined,
+              type: GearControlType.TRAWL as const
+            },
             gearCode: 'OTB',
+            gearInWater: undefined,
             gearMarkingIsCompliant: undefined,
             gearName: 'Chaluts de fond à panneaux',
-            gearWasControlled: undefined,
-            hasUncontrolledMesh: false,
-            wireType: undefined
+            gearWasControlled: undefined
           }
         ],
         hasSomeGearsSeized: false,
@@ -139,16 +146,21 @@ describe('features/Mission/components/MissionForm/utils', () => {
         gangwayPresentAndCompliant: undefined,
         gearOnboard: [
           {
-            averageWireThickness: undefined,
             comments: undefined,
-            controlledMesh: undefined,
-            declaredMesh: 70.0,
+            control: {
+              controlledMeshMillimeters: undefined,
+              controlledMeshSquareMeshPanelMillimeters: undefined,
+              declaredAverageWireThicknessMillimeters: undefined,
+              declaredMeshMillimeters: 70.0,
+              declaredMeshSquareMeshPanelMillimeters: undefined,
+              declaredWireType: undefined,
+              type: GearControlType.TRAWL as const
+            },
             gearCode: 'OTB',
+            gearInWater: undefined,
             gearMarkingIsCompliant: undefined,
             gearName: 'Chaluts de fond à panneaux',
-            gearWasControlled: undefined,
-            hasUncontrolledMesh: false,
-            wireType: undefined
+            gearWasControlled: undefined
           }
         ],
         goodsDestination: undefined,
@@ -273,16 +285,21 @@ describe('features/Mission/components/MissionForm/utils', () => {
         gangwayPresentAndCompliant: undefined,
         gearOnboard: [
           {
-            averageWireThickness: undefined,
             comments: undefined,
-            controlledMesh: undefined,
-            declaredMesh: 70.0,
+            control: {
+              controlledMeshMillimeters: undefined,
+              controlledMeshSquareMeshPanelMillimeters: undefined,
+              declaredAverageWireThicknessMillimeters: undefined,
+              declaredMeshMillimeters: 70.0,
+              declaredMeshSquareMeshPanelMillimeters: undefined,
+              declaredWireType: undefined,
+              type: GearControlType.TRAWL as const
+            },
             gearCode: 'OTB',
+            gearInWater: undefined,
             gearMarkingIsCompliant: undefined,
             gearName: 'Chaluts de fond à panneaux',
-            gearWasControlled: undefined,
-            hasUncontrolledMesh: false,
-            wireType: undefined
+            gearWasControlled: undefined
           }
         ],
         hasSomeGearsSeized: false,
@@ -377,16 +394,21 @@ describe('features/Mission/components/MissionForm/utils', () => {
         gangwayPresentAndCompliant: undefined,
         gearOnboard: [
           {
-            averageWireThickness: undefined,
             comments: undefined,
-            controlledMesh: undefined,
-            declaredMesh: 70.0,
+            control: {
+              controlledMeshMillimeters: undefined,
+              controlledMeshSquareMeshPanelMillimeters: undefined,
+              declaredAverageWireThicknessMillimeters: undefined,
+              declaredMeshMillimeters: 70.0,
+              declaredMeshSquareMeshPanelMillimeters: undefined,
+              declaredWireType: undefined,
+              type: GearControlType.TRAWL as const
+            },
             gearCode: 'OTB',
+            gearInWater: undefined,
             gearMarkingIsCompliant: undefined,
             gearName: 'Chaluts de fond à panneaux',
-            gearWasControlled: undefined,
-            hasUncontrolledMesh: false,
-            wireType: undefined
+            gearWasControlled: undefined
           }
         ],
         goodsDestination: undefined,
@@ -525,17 +547,6 @@ describe('features/Mission/components/MissionForm/utils', () => {
     expect(result).toStrictEqual(missionFormWithoutIsValid)
   })
 
-  it('hasGearMesh() should return whether the mesh fields apply to a gear', () => {
-    expect(hasGearMesh('OTB', 'Chaluts')).toBe(true)
-    expect(hasGearMesh('DRB', 'Dragues')).toBe(true)
-    expect(hasGearMesh('LLS', 'Lignes et hameçons')).toBe(false)
-    expect(hasGearMesh('FPO', 'Pièges et casiers')).toBe(false)
-    expect(hasGearMesh('NO', "Pas d'engin")).toBe(false)
-    expect(hasGearMesh('HAR', 'Engins divers')).toBe(false)
-    expect(hasGearMesh('FCN', 'Engins divers')).toBe(true)
-    expect(hasGearMesh('MDR', 'Engins divers')).toBe(true)
-  })
-
   it('hasApplicableLastHaulGear() should return whether the last haul field applies to the onboard gears', () => {
     const gears = [
       { category: 'Chaluts', code: 'OTB' },
@@ -557,6 +568,67 @@ describe('features/Mission/components/MissionForm/utils', () => {
     expect(hasApplicableLastHaulGear([{ gearCode: 'NO' }], gears)).toBe(false)
     expect(hasApplicableLastHaulGear([{ gearCode: 'OTB' }], gears)).toBe(true)
     expect(hasApplicableLastHaulGear([{ gearCode: 'OTB' }, { gearCode: 'DRB' }], gears)).toBe(true)
+  })
+})
+
+describe('features/Mission/components/MissionForm/utils.getGearControlMesh()', () => {
+  it('Should take the smallest mesh of both sides for an OTT gear control', () => {
+    // Given
+    const gearControl = {
+      control: {
+        port: { controlledMeshMillimeters: 90 },
+        starboard: { declaredMeshMillimeters: 80 },
+        type: GearControlType.OTT
+      },
+      gearCode: 'OTT'
+    } as MissionAction.GearControl
+
+    // When
+    const mesh = getGearControlMesh(gearControl)
+
+    // Then
+    expect(mesh).toBe(80)
+  })
+
+  it('Should use the only filled side for an OTT gear control', () => {
+    // Given
+    const gearControl = {
+      control: {
+        port: { declaredMeshMillimeters: 70 },
+        starboard: {},
+        type: GearControlType.OTT
+      },
+      gearCode: 'OTT'
+    } as MissionAction.GearControl
+
+    // When
+    const mesh = getGearControlMesh(gearControl)
+
+    // Then
+    expect(mesh).toBe(70)
+  })
+})
+
+describe('features/Mission/components/MissionForm/utils.getGearControlMeshMeasurements()', () => {
+  it('Should read the rings diameter for a DREDGE gear control', () => {
+    // Given
+    const gearControl = {
+      control: {
+        controlledRingsDiameterMillimeters: 105,
+        declaredRingsDiameterMillimeters: 100,
+        type: GearControlType.DREDGE
+      },
+      gearCode: 'DRB'
+    } as MissionAction.GearControl
+
+    // When
+    const measurements = getGearControlMeshMeasurements(gearControl)
+
+    // Then
+    expect(measurements).toStrictEqual({
+      controlledMesh: 105,
+      declaredMesh: 100
+    })
   })
 })
 

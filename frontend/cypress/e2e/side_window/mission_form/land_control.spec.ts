@@ -87,6 +87,8 @@ context('Side Window > Mission Form > Land Control', () => {
     cy.fill('Ajouter un engin', 'MIS')
     cy.fill('Engin contrôlé', 'Oui')
     cy.fill("Marquage de l'engin conforme", 'Oui')
+    cy.fill("Engin à l'eau", true, { index: 0 })
+    cy.get('[name="gearOnboard[0].gearInWater"]').should('be.checked')
     cy.get('[name="gearOnboard[1].gearWasControlled"]').eq(1).click()
     cy.fill("Marquage de l'engin conforme", 'Non', { index: 1 })
 
@@ -226,23 +228,24 @@ context('Side Window > Mission Form > Land Control', () => {
           gearOnboard: [
             {
               comments: null,
-              controlledMesh: null,
-              declaredMesh: 70,
+              control: {
+                controlledMeshMillimeters: null,
+                declaredMeshMillimeters: 70,
+                type: 'TRAWL'
+              },
               gearCode: 'OTB',
+              gearInWater: true,
               gearMarkingIsCompliant: 'YES',
               gearName: 'Chaluts de fond à panneaux',
-              gearWasControlled: true,
-              hasUncontrolledMesh: false
+              gearWasControlled: true
             },
             {
               comments: null,
-              controlledMesh: null,
-              declaredMesh: null,
+              control: { type: 'EMPTY' },
               gearCode: 'MIS',
               gearMarkingIsCompliant: 'NO',
               gearName: 'Engin divers',
-              gearWasControlled: false,
-              hasUncontrolledMesh: false
+              gearWasControlled: false
             }
           ],
           goodsDestination: 'OTHER_MEMBER_STATE',

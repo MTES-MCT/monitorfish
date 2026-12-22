@@ -27,7 +27,12 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import BYTEA
 
-from config import EMAIL_IMAGES_LOCATION, TEST_DATA_LOCATION, default_risk_factors
+from config import (
+    EMAIL_IMAGES_LOCATION,
+    LIBRARY_LOCATION,
+    TEST_DATA_LOCATION,
+    default_risk_factors,
+)
 from src.db_config import create_engine
 from src.entities.communication_means import CommunicationMeans
 from src.entities.control_units import ControlUnit
@@ -1814,9 +1819,12 @@ def test_extract_species_names(reset_test_data, species_names):
     assert res == species_names
 
 
-def test_extract_fishing_gear_names(reset_test_data, fishing_gear_names):
+def test_extract_fishing_gear_names(reset_test_data):
     res = extract_fishing_gear_names()
-    assert res == fishing_gear_names
+    expected_fishing_gear_names = pd.read_csv(
+        LIBRARY_LOCATION / "data/fishing_gear_codes.csv", comment="#"
+    ).set_index("fishing_gear_code")["fishing_gear"]
+    assert res == expected_fishing_gear_names.to_dict()
 
 
 def test_extract_facade_email_addresses(reset_test_data, facade_email_addresses):

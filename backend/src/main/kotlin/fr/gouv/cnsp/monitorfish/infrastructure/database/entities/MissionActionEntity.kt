@@ -241,8 +241,12 @@ class MissionActionEntity(
         fun fromMissionAction(
             mapper: ObjectMapper,
             missionAction: MissionAction,
-        ): MissionActionEntity =
-            MissionActionEntity(
+        ): MissionActionEntity {
+            // Legacy flat gear fields are kept in the persisted JSONB until services consuming the old
+            // database shape can be upgraded: duplicate the typed measurements before writing.
+            missionAction.gearOnboard.forEach { it.syncLegacyFields() }
+
+            return MissionActionEntity(
                 id = missionAction.id,
                 missionId = missionAction.missionId,
                 vesselId = missionAction.vesselId,
@@ -323,6 +327,7 @@ class MissionActionEntity(
                 isLocked = missionAction.isLocked,
                 lastLockDatetimeUtc = missionAction.lastLockDatetimeUtc?.toInstant(),
             )
+        }
     }
 
     fun toMissionAction(mapper: ObjectMapper) =

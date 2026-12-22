@@ -8,13 +8,14 @@ import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.GetMiss
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.GetVesselControls
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.IsPointInInnArea
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.UpdateMissionAction
-import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v2.MissionActionDataOutput
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v3.MissionActionDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.input.AddMissionActionDataInput
+import fr.gouv.cnsp.monitorfish.infrastructure.api.input.MissionActionInputMapper
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.ActivityReportsDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.ControlsSummaryDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.IsInInnAreaDataOutput
 import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.MissionActionLockDataOutput
-import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.toMissionActionDataOutputV2
+import fr.gouv.cnsp.monitorfish.infrastructure.api.outputs.toMissionActionDataOutputV3
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -47,6 +48,7 @@ class MissionActionsController(
     private val getActivityReports: GetActivityReports,
     private val isPointInInnArea: IsPointInInnArea,
     private val getMissionActionsLocks: GetMissionActionsLocks,
+    private val missionActionInputMapper: MissionActionInputMapper,
 ) {
     @GetMapping("/controls")
     @Operation(summary = "Get vessel's controls")
@@ -107,7 +109,8 @@ class MissionActionsController(
     fun createMissionAction(
         @RequestBody
         actionInput: AddMissionActionDataInput,
-    ): MissionActionDataOutput = addMissionAction.execute(actionInput.toMissionAction()).toMissionActionDataOutputV2()
+    ): MissionActionDataOutput =
+        addMissionAction.execute(missionActionInputMapper.toMissionAction(actionInput)).toMissionActionDataOutputV3()
 
     @PutMapping(value = ["/{actionId}"], consumes = ["application/json"])
     @Operation(summary = "Update a mission action")
@@ -119,8 +122,9 @@ class MissionActionsController(
         @RequestBody
         actionInput: AddMissionActionDataInput,
     ): MissionActionDataOutput {
-        val updatedMissionAction = updateMissionAction.execute(actionId, actionInput.toMissionAction())
-        return updatedMissionAction.toMissionActionDataOutputV2()
+        val updatedMissionAction =
+            updateMissionAction.execute(actionId, missionActionInputMapper.toMissionAction(actionInput))
+        return updatedMissionAction.toMissionActionDataOutputV3()
     }
 
     @DeleteMapping(value = ["/{actionId}"])

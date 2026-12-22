@@ -5,7 +5,7 @@ import fr.gouv.cnsp.monitorfish.domain.entities.mission.MissionAndActions
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.MissionSource
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.MissionType
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.MultiPolygon
-import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v2.MissionActionDataOutput
+import fr.gouv.cnsp.monitorfish.infrastructure.api.contract.v3.MissionActionDataOutput
 import java.time.ZonedDateTime
 
 /**
@@ -61,7 +61,7 @@ data class MissionWithActionsDataOutput(
             controlUnits = missionAndActions.mission.controlUnits,
             actions =
                 missionAndActions.actions.map {
-                    it.toMissionActionDataOutputV2(useThreatHierarchyForForm = useThreatHierarchyForForm)
+                    it.toMissionActionDataOutputV3(useThreatHierarchyForForm = useThreatHierarchyForForm)
                 },
             hasRapportNavActions = missionAndActions.hasRapportNavActions,
         )

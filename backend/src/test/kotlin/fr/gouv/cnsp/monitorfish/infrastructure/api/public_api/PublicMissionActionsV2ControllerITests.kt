@@ -6,6 +6,9 @@ import com.nhaarman.mockitokotlin2.eq
 import com.nhaarman.mockitokotlin2.given
 import fr.gouv.cnsp.monitorfish.config.MapperConfiguration
 import fr.gouv.cnsp.monitorfish.config.SentryConfig
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlData
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.WireType
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.EnrichPublicMissionAction
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.EnrichedMissionAction
 import fr.gouv.cnsp.monitorfish.domain.use_cases.mission.mission_actions.GetMissionActions
@@ -55,7 +58,22 @@ class PublicMissionActionsV2ControllerITests {
     private val missionAction =
         TestUtils
             .getDummyMissionAction(ZonedDateTime.parse("2022-05-05T03:04:05.000Z"))
-            .copy(flagState = CountryCode.FR)
+            .copy(
+                flagState = CountryCode.FR,
+                gearOnboard =
+                    listOf(
+                        GearControl().apply {
+                            gearCode = "OTB"
+                            gearWasControlled = true
+                            gearInWater = true
+                            control =
+                                TrawlData(
+                                    declaredMeshMillimeters = 70.0,
+                                    declaredWireType = WireType.SINGLE,
+                                )
+                        },
+                    ),
+            )
 
     private fun <T> givenSuspended(block: suspend () -> T) = BDDMockito.given(runBlocking { block() })!!
 
@@ -84,6 +102,10 @@ class PublicMissionActionsV2ControllerITests {
             .andExpect(jsonPath("$[0].weighingDerogationValid", equalTo("NO")))
             .andExpect(jsonPath("$[0].goodsDestination", equalTo("OTHER_MEMBER_STATE")))
             .andExpect(jsonPath("$[0].weighingOperationsMonitoredByInspectors").doesNotExist())
+            .andExpect(jsonPath("$[0].gearOnboard[0].declaredMesh", equalTo(70.0)))
+            .andExpect(jsonPath("$[0].gearOnboard[0].wireType", equalTo("SINGLE")))
+            .andExpect(jsonPath("$[0].gearOnboard[0].control").doesNotExist())
+            .andExpect(jsonPath("$[0].gearOnboard[0].gearInWater").doesNotExist())
     }
 
     @Test

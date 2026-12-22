@@ -12,6 +12,5 @@ export const CategoryLabel: Record<(typeof SORTED_CATEGORY_LIST)[number], string
   'Lignes et hameçons': 'Toutes les lignes et hameçons',
   Palangres: 'Toutes les palangres',
   'Pièges et casiers': 'Tous les pièges et casiers',
-  'Sennes tournantes coulissantes': 'Toutes les sennes tournantes coulissantes',
   'Sennes traînantes': 'Toutes les sennes traînantes'
 }

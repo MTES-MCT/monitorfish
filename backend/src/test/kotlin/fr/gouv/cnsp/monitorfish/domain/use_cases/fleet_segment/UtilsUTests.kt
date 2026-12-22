@@ -3,8 +3,12 @@ package fr.gouv.cnsp.monitorfish.domain.use_cases.fleet_segment
 import fr.gouv.cnsp.monitorfish.domain.entities.fao_area.FaoArea
 import fr.gouv.cnsp.monitorfish.domain.entities.fleet_segment.ScipSpeciesType
 import fr.gouv.cnsp.monitorfish.domain.entities.logbook.LogbookFishingCatch
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.DredgeData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.GearControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.NetData
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.OttData
 import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.SpeciesOnboardControl
+import fr.gouv.cnsp.monitorfish.domain.entities.mission.mission_actions.TrawlData
 import fr.gouv.cnsp.monitorfish.domain.entities.species.Species
 import fr.gouv.cnsp.monitorfish.domain.use_cases.fleet_segment.dtos.SpeciesCatchForSegmentCalculation
 import org.assertj.core.api.Assertions.assertThat
@@ -98,11 +102,11 @@ class UtilsUTests {
                 },
                 GearControl().also {
                     it.gearCode = "OTB"
-                    it.declaredMesh = 80.0
+                    it.control = TrawlData(declaredMeshMillimeters = 80.0)
                 },
                 GearControl().also {
                     it.gearCode = "OTM"
-                    it.controlledMesh = 80.0
+                    it.control = TrawlData(controlledMeshMillimeters = 80.0)
                 },
             )
         val species =
@@ -583,7 +587,7 @@ class UtilsUTests {
             listOf(
                 GearControl().also {
                     it.gearCode = "GES"
-                    it.declaredMesh = 20.0
+                    it.control = NetData(declaredMeshMillimeters = 20.0)
                 },
             )
         val expectedResults =
@@ -612,5 +616,67 @@ class UtilsUTests {
         assertThat(speciesCatches)
             .usingRecursiveFieldByFieldElementComparator()
             .containsExactlyElementsOf(expectedResults)
+    }
+
+    @Test
+    fun `getSpeciesCatchesForSegmentCalculation Should use the smallest mesh of both sides for an OTT`() {
+        // Given
+        val gears =
+            listOf(
+                GearControl().also {
+                    it.gearCode = "OTT"
+                    it.control =
+                        OttData(
+                            port = TrawlData(controlledMeshMillimeters = 90.0),
+                            starboard = TrawlData(declaredMeshMillimeters = 80.0),
+                        )
+                },
+                GearControl().also {
+                    it.gearCode = "OTT"
+                    it.control =
+                        OttData(
+                            port = TrawlData(declaredMeshMillimeters = 70.0),
+                            starboard = TrawlData(),
+                        )
+                },
+            )
+
+        // When
+        val speciesCatches =
+            getSpeciesCatchesForSegmentCalculation(
+                listOf("27.7.a"),
+                gears,
+                listOf(),
+                listOf(),
+            )
+
+        // Then
+        assertThat(speciesCatches).hasSize(2)
+        assertThat(speciesCatches.map { it.mesh }).containsExactly(80.0, 70.0)
+    }
+
+    @Test
+    fun `getSpeciesCatchesForSegmentCalculation Should use the rings diameter as mesh for a dredge`() {
+        // Given
+        val gears =
+            listOf(
+                GearControl().also {
+                    it.gearCode = "DRB"
+                    it.control = DredgeData(declaredRingsDiameterMillimeters = 100.0)
+                },
+            )
+
+        // When
+        val speciesCatches =
+            getSpeciesCatchesForSegmentCalculation(
+                listOf("27.7.a"),
+                gears,
+                listOf(),
+                listOf(),
+            )
+
+        // Then
+        assertThat(speciesCatches).hasSize(1)
+        assertThat(speciesCatches.first().mesh).isEqualTo(100.0)
     }
 }

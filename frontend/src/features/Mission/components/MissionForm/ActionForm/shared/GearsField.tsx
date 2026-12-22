@@ -248,7 +248,7 @@ export function GearsField() {
                     >{`${gearOnboard.gearCode} - ${gearOnboard.gearName}`}</SingleTag>
                   )}
 
-                  <FieldGroup isInline>
+                  <GearControlsRow isInline>
                     <MultiRadio
                       error={typedError?.[index]?.gearWasControlled as unknown as string | undefined}
                       isErrorMessageHidden
@@ -266,7 +266,7 @@ export function GearsField() {
                       name={`gearOnboard[${index}].gearInWater`}
                       readOnly={isLocked}
                     />
-                  </FieldGroup>
+                  </GearControlsRow>
 
                   {isEISREnabled && !GEAR_MARKING_NOT_APPLICABLE_CATEGORIES.includes(gearCategory) && (
                     <FormikMultiRadio
@@ -350,11 +350,21 @@ const StyledFieldError = styled(FieldError)`
   margin: 0;
 `
 
+const GearControlsRow = styled(FieldGroup)`
+  /*
+    FieldGroup isInline offsets its last child by 13px for labeled inputs.
+    Here the last child is a standalone checkbox aligned with the MultiRadio options.
+  */
+  > div:last-child {
+    margin-bottom: 0;
+  }
+
+  .rs-radio-checker,
+  .rs-radio-checker * {
+    line-height: 18px;
+  }
+`
+
 const GearInWaterCheckbox = styled(FormikCheckbox)`
   margin-left: 16px;
-  /*
-    The negative margin is needed because the MultiRadio is cut vertically thus the checkbox is not aligned with it.
-    Furthermore, the radio options text is not vertically aligned with the options pickers. Need to investigate monitor-ui.
-  */
-  margin-bottom: -4px !important;
 `

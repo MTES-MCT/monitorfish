@@ -43,12 +43,6 @@ export const LogbookMessageType: Record<Logbook.MessageType, LogbookMessageTypeL
     isFilterable: true,
     name: 'Départ'
   },
-  DIM: {
-    code: Logbook.MessageType.DIM,
-    displayCode: 'DIM',
-    isFilterable: false,
-    name: 'Rejets minimis'
-  },
   DIS: {
     code: Logbook.MessageType.DIS,
     displayCode: 'DIS',

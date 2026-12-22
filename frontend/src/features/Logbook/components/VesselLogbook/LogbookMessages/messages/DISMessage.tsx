@@ -23,8 +23,6 @@ export function DISMessage({ messageValue }: DISMessageProps) {
       catchType
     }))
   }, [messageValue])
-  // Only title the groups when the message mixes de minimis and other discarded catches
-  const hasManyCatchGroups = catchGroups.length > 1
 
   return (
     <>
@@ -42,11 +40,9 @@ export function DISMessage({ messageValue }: DISMessageProps) {
           </Zone>
           {catchGroups.map(({ catchesWithProperties, catchType }) => (
             <SpeciesList key={catchType} $hasCatches={!!catchesWithProperties.length}>
-              {hasManyCatchGroups && (
-                <CatchTypeTitle data-cy={`logbook-catch-type-${catchType}`}>
-                  {CATCH_TYPE_LABELS[catchType]}
-                </CatchTypeTitle>
-              )}
+              <CatchTypeTitle data-cy={`logbook-catch-type-${catchType}`}>
+                {CATCH_TYPE_LABELS[catchType]}
+              </CatchTypeTitle>
               {catchesWithProperties.map((speciesCatch, index) => (
                 <SpecyCatch
                   // eslint-disable-next-line react/no-array-index-key

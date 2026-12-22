@@ -1,8 +1,8 @@
--- Logbook of ATLANTIQUE HÉRÉSIE HUIT (ABC000022972) with 3 DIS messages, to check how DIM catches are displayed:
--- - ERSMIXEDDIS1 (ERS): DIM and OTH presentations mixed in the same DIS => labelled "DIS", with a "Rejets (DIS)" group
---   and a "Rejets de minimis (DIM)" group,
--- - FLUXMIXEDDIS1 (FLUX): `DEMINIMIS`, `DISCARDED` and untyped catches mixed in the same DIS => same display,
--- - FLUXDIMDIS1 (FLUX): only a `DEMINIMIS` catch => labelled "DIM", without group titles.
+-- Logbook of ATLANTIQUE HÉRÉSIE HUIT (ABC000022972) with 3 DIS messages, to check how DIM catches are displayed.
+-- All of them are labelled "DIS", and their catches are split into a "Rejets (DIS)" and a "Rejets de minimis (DIM)" group:
+-- - ERSMIXEDDIS1 (ERS): DIM and OTH presentations mixed in the same DIS => both groups,
+-- - FLUXMIXEDDIS1 (FLUX): `DEMINIMIS`, `DISCARDED` and untyped catches mixed in the same DIS => both groups,
+-- - FLUXDIMDIS1 (FLUX): only a `DEMINIMIS` catch => only the "Rejets de minimis (DIM)" group.
 
 INSERT INTO trips_snapshot (cfr, trip_number, start_datetime_utc, end_datetime_utc, first_operation_datetime_utc, last_operation_datetime_utc)
 VALUES ('ABC000022972', '20261211', NOW() AT TIME ZONE 'UTC' - INTERVAL '30 hours', NOW() AT TIME ZONE 'UTC' - INTERVAL '2 hours',

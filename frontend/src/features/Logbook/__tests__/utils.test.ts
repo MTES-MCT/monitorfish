@@ -149,14 +149,11 @@ describe('Logbook/utils.ts', () => {
     const makeDisMessage = (catches: Array<Partial<Logbook.Catch>>) =>
       ({ message: { catches }, messageType: Logbook.MessageType.DIS }) as unknown as Logbook.Message
 
-    it('getLogbookMessageType Should return DIM when all catches are de minimis (DIM presentation or DEMINIMIS type)', () => {
-      expect(getLogbookMessageType(makeDisMessage([{ presentation: 'DIM', species: 'HKE' }]))).toEqual('DIM')
+    it('getLogbookMessageType Should always return DIS for DIS messages, even when all catches are de minimis', () => {
+      expect(getLogbookMessageType(makeDisMessage([{ presentation: 'DIM', species: 'HKE' }]))).toEqual('DIS')
       expect(
         getLogbookMessageType(makeDisMessage([{ catchType: Logbook.CatchType.DEMINIMIS, species: 'HKE' }]))
-      ).toEqual('DIM')
-    })
-
-    it('getLogbookMessageType Should return DIS when the message mixes de minimis and other catches', () => {
+      ).toEqual('DIS')
       expect(
         getLogbookMessageType(
           makeDisMessage([
@@ -164,20 +161,6 @@ describe('Logbook/utils.ts', () => {
             { presentation: 'OTH', species: 'SOL' }
           ])
         )
-      ).toEqual('DIS')
-      expect(
-        getLogbookMessageType(
-          makeDisMessage([
-            { catchType: Logbook.CatchType.DEMINIMIS, species: 'HKE' },
-            { catchType: Logbook.CatchType.DISCARDED, species: 'SOL' }
-          ])
-        )
-      ).toEqual('DIS')
-    })
-
-    it('getLogbookMessageType Should return DIS for regular discards and for a message without catches', () => {
-      expect(
-        getLogbookMessageType(makeDisMessage([{ catchType: Logbook.CatchType.DISCARDED, species: 'HKE' }]))
       ).toEqual('DIS')
       expect(getLogbookMessageType(makeDisMessage([]))).toEqual('DIS')
     })

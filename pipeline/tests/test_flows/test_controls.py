@@ -21,6 +21,18 @@ from tests.mocks import mock_extract_side_effect
 
 y = datetime.now(timezone.utc).replace(tzinfo=None).year
 
+
+def legacy_gear_fields(declared_mesh=None, controlled_mesh=None):
+    """Legacy flat fields kept in the persisted JSONB until old DB-shape consumers upgrade."""
+    return {
+        "declaredMesh": declared_mesh,
+        "controlledMesh": controlled_mesh,
+        "hasUncontrolledMesh": controlled_mesh is None,
+        "averageWireThickness": None,
+        "wireType": None,
+    }
+
+
 controls_df = pd.DataFrame(
     {
         "id": [56027, 55302, 56216, 56149, 55734, 55301, 55269, 55799, 55238, 55423],
@@ -415,6 +427,7 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "LHM",
                             "gearWasControlled": False,
+                            **legacy_gear_fields(),
                             "control": {
                                 "type": "LINE",
                             },
@@ -424,6 +437,7 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "DRB",
                             "gearWasControlled": None,
+                            **legacy_gear_fields(96.0, 96.0),
                             "control": {
                                 "type": "DREDGE",
                                 "declaredRingsDiameterMillimeters": 96.0,
@@ -435,6 +449,7 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "GND",
                             "gearWasControlled": False,
+                            **legacy_gear_fields(),
                             "control": {
                                 "type": "NET",
                             },
@@ -444,6 +459,7 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "NO",
                             "gearWasControlled": False,
+                            **legacy_gear_fields(),
                             "control": {
                                 "type": "EMPTY",
                             },
@@ -453,6 +469,7 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "GTR",
                             "gearWasControlled": True,
+                            **legacy_gear_fields(100.0, 105.0),
                             "control": {
                                 "type": "NET",
                                 "declaredMeshMillimeters": 100.0,
@@ -462,6 +479,7 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "GNS",
                             "gearWasControlled": True,
+                            **legacy_gear_fields(100.0, 104.0),
                             "control": {
                                 "type": "NET",
                                 "declaredMeshMillimeters": 100.0,
@@ -471,6 +489,7 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "GNS",
                             "gearWasControlled": True,
+                            **legacy_gear_fields(90.0, 93.0),
                             "control": {
                                 "type": "NET",
                                 "declaredMeshMillimeters": 90.0,
@@ -482,6 +501,7 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "PTM",
                             "gearWasControlled": True,
+                            **legacy_gear_fields(40.0, 38.5),
                             "control": {
                                 "type": "TRAWL",
                                 "declaredMeshMillimeters": 40.0,
@@ -491,6 +511,7 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "OTT",
                             "gearWasControlled": False,
+                            **legacy_gear_fields(),
                             "control": {
                                 "type": "OTT",
                                 "port": {},
@@ -502,6 +523,7 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "OTT",
                             "gearWasControlled": True,
+                            **legacy_gear_fields(80.0, 85.2),
                             "control": {
                                 "type": "OTT",
                                 "port": {
@@ -514,6 +536,7 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "OTT",
                             "gearWasControlled": True,
+                            **legacy_gear_fields(80.0, 85.2),
                             "control": {
                                 "type": "OTT",
                                 "port": {
@@ -528,11 +551,13 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "GNS",
                             "gearWasControlled": False,
+                            **legacy_gear_fields(90.0, None),
                             "control": {"type": "NET", "declaredMeshMillimeters": 90.0},
                         },
                         {
                             "gearCode": "TBN",
                             "gearWasControlled": False,
+                            **legacy_gear_fields(),
                             "control": {
                                 "type": "TRAWL",
                             },
@@ -543,6 +568,7 @@ expected_loaded_mission_actions_df = (
                         {
                             "gearCode": "OTM",
                             "gearWasControlled": False,
+                            **legacy_gear_fields(),
                             "control": {
                                 "type": "TRAWL",
                             },

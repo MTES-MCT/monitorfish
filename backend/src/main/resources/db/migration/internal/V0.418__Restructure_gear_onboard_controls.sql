@@ -10,8 +10,10 @@
 -- Dredge mesh: on master, "Dragues" stored their ring diameter in the generic `declaredMesh`/
 -- `controlledMesh` fields. These are migrated to `declaredRingsDiameterMillimeters`/`controlledRingsDiameterMillimeters`.
 --
--- Fields that are deliberately dropped (not carried over into the new shape):
---   - `hasUncontrolledMesh`: removed from the model with no replacement.
+-- Legacy flat fields (`declaredMesh`, `controlledMesh`, `hasUncontrolledMesh`, `averageWireThickness`,
+-- `wireType`) are deliberately KEPT alongside the new `control` object: a service consuming the old
+-- JSONB shape has not been upgraded yet. Existing flat values are left untouched; new writes duplicate
+-- the typed measurements into them until that consumer can migrate.
 --
 -- ⚠️ FROZEN SNAPSHOT: the `control_type` CASE backfill below mirrors
 -- `pipeline/src/data/fishing_gear_control_types.csv` at the time this migration was written.
@@ -46,7 +48,7 @@ SET gear_onboard =
         FROM (
             SELECT
                 with_control.ord,
-                with_control.gear - '{declaredMesh, controlledMesh, averageWireThickness, wireType, hasUncontrolledMesh}'::text[]
+                with_control.gear
                     || jsonb_build_object(
                         'control',
                         with_control.control || jsonb_build_object('type', with_control.control_type)

@@ -54,3 +54,53 @@ data class DredgeData(
 ) : GearControlData()
 
 data object EmptyData : GearControlData()
+
+/**
+ * Compatibility projection for consumers still reading the legacy flat gear fields (public API
+ * v1/v2 and the old database JSONB shape kept alongside the typed `control` object).
+ *
+ * OTT uses the port side, where the migration moved the legacy flat mesh values.
+ */
+internal data class LegacyGearControlMeasurements(
+    val declaredMesh: Double?,
+    val controlledMesh: Double?,
+    val averageWireThickness: Double?,
+    val wireType: WireType?,
+)
+
+internal fun GearControlData.toLegacyGearControlMeasurements(): LegacyGearControlMeasurements =
+    when (this) {
+        is TrawlData -> toLegacyGearControlMeasurements()
+        is OttData -> port.toLegacyGearControlMeasurements()
+        is NetData ->
+            LegacyGearControlMeasurements(
+                declaredMesh = declaredMeshMillimeters,
+                controlledMesh = controlledMeshMillimeters,
+                averageWireThickness = null,
+                wireType = null,
+            )
+
+        is DredgeData ->
+            LegacyGearControlMeasurements(
+                declaredMesh = declaredRingsDiameterMillimeters,
+                controlledMesh = controlledRingsDiameterMillimeters,
+                averageWireThickness = null,
+                wireType = null,
+            )
+
+        is LineData, is TrapData, is EmptyData ->
+            LegacyGearControlMeasurements(
+                declaredMesh = null,
+                controlledMesh = null,
+                averageWireThickness = null,
+                wireType = null,
+            )
+    }
+
+private fun TrawlData.toLegacyGearControlMeasurements() =
+    LegacyGearControlMeasurements(
+        declaredMesh = declaredMeshMillimeters,
+        controlledMesh = controlledMeshMillimeters,
+        averageWireThickness = declaredAverageWireThicknessMillimeters,
+        wireType = declaredWireType,
+    )

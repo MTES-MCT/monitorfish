@@ -153,6 +153,10 @@ def _build_gear_control(
     shape, mirroring the format migrated by the backend.
     """
     control_type = gear_control_types.get(gear_code, "EMPTY")
+    legacy_declared_mesh = float(declared_mesh) if pd.notna(declared_mesh) else None
+    legacy_controlled_mesh = (
+        float(controlled_mesh) if pd.notna(controlled_mesh) else None
+    )
 
     mesh_control = {}
     if pd.notna(declared_mesh):
@@ -173,11 +177,19 @@ def _build_gear_control(
     else:
         control = {"type": control_type}
 
+    # Legacy flat fields are kept in the persisted `gear_onboard` JSONB until the service
+    # consuming the old database shape can be upgraded. They duplicate the new `control`
+    # measurements and must not be used as the source of truth.
     return {
         "gearCode": gear_code,
         "gearWasControlled": (
             None if pd.isna(gear_was_controlled) else bool(gear_was_controlled)
         ),
+        "declaredMesh": legacy_declared_mesh,
+        "controlledMesh": legacy_controlled_mesh,
+        "hasUncontrolledMesh": legacy_controlled_mesh is None,
+        "averageWireThickness": None,
+        "wireType": None,
         "control": control,
     }
 

@@ -44,6 +44,17 @@ class PublicMissionActionsV2Controller(
             enrichPublicMissionAction.execute(it).toPublicMissionActionDataOutputV2()
         }
 
+    @GetMapping("/find")
+    @Operation(summary = "Get mission actions of specified missions")
+    fun getMissionActionsOfMissions(
+        @Parameter(description = "Mission ids")
+        @RequestParam(name = "missionIds")
+        missionIds: List<Int>,
+    ): List<PublicMissionActionDataOutputV2> =
+        getMissionActions.executeForMissions(missionIds).map {
+            enrichPublicMissionAction.execute(it).toPublicMissionActionDataOutputV2()
+        }
+
     @PatchMapping(value = ["/{actionId}"], consumes = ["application/json"])
     @Operation(summary = "Update a mission action")
     @ResponseStatus(HttpStatus.OK)

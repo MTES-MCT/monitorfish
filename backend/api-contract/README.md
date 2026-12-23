@@ -9,6 +9,7 @@ copying them.
 | `GET /api/v1/mission_actions/find?missionIds=` | `List<PublicMissionActionDataOutput>`                     |
 | `PATCH /api/v1/mission_actions/{id}` | body `PatchableMissionActionDataInput`, response `PublicMissionActionDataOutput` |
 | `GET /api/v2/mission_actions`       | `List<v2.PublicMissionActionDataOutput>` (or `List<v2.MissionActionDataOutput>`) |
+| `GET /api/v2/mission_actions/find?missionIds=` | `List<v2.PublicMissionActionDataOutput>`                  |
 | `PATCH /api/v2/mission_actions/{id}` | body `PatchableMissionActionDataInput`, response `v2.PublicMissionActionDataOutput` |
 | `GET /api/v1/vessels`               | `List<VesselIdentityDataOutput>`                                      |
 | `GET /api/v1/ports`                 | `List<PortDataOutput>`                                                |

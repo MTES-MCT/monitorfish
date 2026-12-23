@@ -87,6 +87,25 @@ class PublicMissionActionsV2ControllerITests {
     }
 
     @Test
+    fun `Should get the mission actions of several missions with the v2 weighing fields`() {
+        // Given
+        given(getMissionActions.executeForMissions(listOf(123, 456)))
+            .willReturn(listOf(missionAction.copy(missionId = 123), missionAction.copy(missionId = 456)))
+        givenEnrichedMissionAction()
+
+        // When
+        api
+            .perform(get("/api/v2/mission_actions/find?missionIds=123,456"))
+            // Then
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.length()", equalTo(2)))
+            .andExpect(jsonPath("$[0].missionId", equalTo(123)))
+            .andExpect(jsonPath("$[1].missionId", equalTo(456)))
+            .andExpect(jsonPath("$[0].weighingDerogation", equalTo("YES")))
+            .andExpect(jsonPath("$[0].weighingOperationsMonitoredByInspectors").doesNotExist())
+    }
+
+    @Test
     fun `Should patch a mission action`() {
         // Given
         given(patchMissionAction.execute(eq(123), any())).willReturn(missionAction)

@@ -20,7 +20,7 @@ plugins {
     kotlin("plugin.jpa") version "2.4.21"
     kotlin("plugin.serialization") version "2.4.21"
 
-    id("org.jlleitschuh.gradle.ktlint") version "13.1.0"
+    id("org.jlleitschuh.gradle.ktlint") version "15.0.0"
 }
 
 group = "fr.gouv.cnsp"

@@ -49,7 +49,7 @@ springBoot {
 
 dependencyManagement {
     imports {
-        mavenBom("org.springframework.cloud:spring-cloud-dependencies:2025.1.5")
+        mavenBom("org.springframework.cloud:spring-cloud-dependencies:2026.0.0")
     }
 
     // Ktor 3.5 is compiled against kotlinx-coroutines 1.11. An imported BOM otherwise pins the

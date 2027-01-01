@@ -2,23 +2,23 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jlleitschuh.gradle.ktlint.KtlintExtension
 
-val springBootVersion = "4.2.0"
-val kotlinVersion = "2.4.21"
-val springSecurityVersion = "7.2.0"
+val springBootVersion = "4.2.1"
+val kotlinVersion = "2.5.0"
+val springSecurityVersion = "7.2.1"
 
 plugins {
     `java-library`
     `maven-publish`
 
-    id("org.springframework.boot") version "4.2.0"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
-    id("org.jetbrains.kotlin.plugin.spring") version "2.4.21"
-    id("org.jetbrains.kotlin.plugin.allopen") version "2.4.21"
+    id("org.jetbrains.kotlin.plugin.spring") version "2.5.0"
+    id("org.jetbrains.kotlin.plugin.allopen") version "2.5.0"
 
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.noarg") version "2.4.21"
-    kotlin("plugin.jpa") version "2.4.21"
-    kotlin("plugin.serialization") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.noarg") version "2.5.0"
+    kotlin("plugin.jpa") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
 
     id("org.jlleitschuh.gradle.ktlint") version "13.1.0"
 }
@@ -119,19 +119,19 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
     // HTTP client
-    implementation("io.ktor:ktor-client-core-jvm:3.6.2")
-    implementation("io.ktor:ktor-client-java-jvm:3.6.2")
-    implementation("io.ktor:ktor-client-content-negotiation-jvm:3.6.2")
-    implementation("io.ktor:ktor-serialization-kotlinx-json-jvm:3.6.2")
+    implementation("io.ktor:ktor-client-core-jvm:3.6.3")
+    implementation("io.ktor:ktor-client-java-jvm:3.6.3")
+    implementation("io.ktor:ktor-client-content-negotiation-jvm:3.6.3")
+    implementation("io.ktor:ktor-serialization-kotlinx-json-jvm:3.6.3")
 
     // Data / persistence
-    implementation("org.flywaydb:flyway-core:13.13.0")
-    implementation("org.flywaydb:flyway-database-postgresql:13.13.0")
+    implementation("org.flywaydb:flyway-core:13.15.0")
+    implementation("org.flywaydb:flyway-database-postgresql:13.15.0")
     implementation("org.hibernate.validator:hibernate-validator:9.2.0.Final")
     // Version managed by the Spring Boot BOM so it stays aligned with the managed hibernate-core
     // (an explicit newer hibernate-spatial pulls APIs absent from the BOM's hibernate-core).
     implementation("org.hibernate.orm:hibernate-spatial")
-    implementation("io.hypersistence:hypersistence-utils-hibernate-71:3.16.0")
+    implementation("io.hypersistence:hypersistence-utils-hibernate-71:3.16.2")
     api("org.locationtech.jts:jts-core:1.20.0")
     implementation("org.n52.jackson:jackson-datatype-jts:3.0.5")
     implementation("org.locationtech.proj4j:proj4j:1.5.0")
@@ -139,31 +139,31 @@ dependencies {
     runtimeOnly("org.postgresql:postgresql:42.7.15")
 
     // Serialization / API
-    api("com.fasterxml.jackson.module:jackson-module-kotlin:2.22.4")
+    api("com.fasterxml.jackson.module:jackson-module-kotlin:2.23.1")
     // Required to (de)serialize java.util.Optional (e.g. PatchableMissionActionDataInput): since the
     // Spring Boot 4 upgrade the starters ship Jackson 3 and no longer pull this Jackson 2 module.
-    api("com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.22.4")
+    api("com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.23.1")
     // Used to be pulled transitively by springdoc, which no longer depends on Jackson 2 since 3.2.
-    api("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.22.4")
+    api("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.23.1")
     implementation("jakarta.validation:jakarta.validation-api:3.1.1")
-    api("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
+    api("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1")
 
     // Utilities
     api("com.neovisionaries:nv-i18n:1.29")
     implementation("com.github.ben-manes.caffeine:caffeine:3.3.1")
-    implementation("io.sentry:sentry:8.65.1")
-    implementation("io.sentry:sentry-log4j2:8.65.1")
+    implementation("io.sentry:sentry:8.69.1")
+    implementation("io.sentry:sentry-log4j2:8.69.1")
 
     // Runtime
     developmentOnly("org.springframework.boot:spring-boot-devtools:$springBootVersion")
 
     // Test
-    testImplementation("io.ktor:ktor-client-mock-jvm:3.6.2")
+    testImplementation("io.ktor:ktor-client-mock-jvm:3.6.3")
     testImplementation("org.springframework.kafka:spring-kafka-test") {
         exclude(group = "ch.qos.logback", module = "logback-classic")
     }
     testImplementation("com.nhaarman.mockitokotlin2:mockito-kotlin:2.2.0")
-    testImplementation("org.awaitility:awaitility:4.3.0")
+    testImplementation("org.awaitility:awaitility:4.4.1")
     testImplementation("org.assertj:assertj-core:3.27.7")
     testImplementation("org.testcontainers:testcontainers:2.0.5")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter:2.0.5")

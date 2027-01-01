@@ -38,9 +38,9 @@ dependencies {
 
     testImplementation(kotlin("test"))
     testImplementation("org.assertj:assertj-core:3.27.7")
-    testImplementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.22.4")
-    testImplementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.22.4")
-    testImplementation("com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.22.4")
+    testImplementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.23.1")
+    testImplementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.23.1")
+    testImplementation("com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.23.1")
 }
 
 publishing {
